@@ -38,6 +38,9 @@ jobs:
       - name: AI tests (about 50 sentences, mocked AI, KEYWORDS match)
         run: node tests/ai-tests.js
 
+      - name: Part 2 tests (AI proposes changes as cards, every action, undo)
+        run: node tests/action-tests.js
+
       - name: Time and plan tests
         run: |
           node tests/time-tests.js
