@@ -18,9 +18,9 @@ No keys are stored in this repo. They live only in Supabase secrets.
 ## C. Deploy the function
 1. Left menu: **Edge Functions** > **Deploy a new function** > **Via Editor**.
 2. Function name: `ai` (exactly).
-3. Delete the sample code. Open `supabase/functions/ai/index.ts`, copy all, paste.
-4. The function imports `./core.ts`. In the editor click **+ Add file** (top left of the file list), name it `core.ts`, paste the contents of `supabase/functions/ai/core.ts`.
-5. Click **Deploy function**.
+3. Delete the sample code. Open `supabase/functions/ai/index.ts` (ONE file, nothing else to add), copy all, paste.
+4. Click **Deploy function**.
+5. (Developers: `index.ts` is generated from `core.ts` + `server.ts` by `node scripts/build-ai-function.mjs`.)
 6. Open the function > **Details** (or Settings). Make sure **Verify JWT** is **ON**.
 7. Who is allowed: the same rule as the old `get_ai_keys`: `is_admin()` OR (approved AND `ai_access`). The function calls `public.is_admin()` with the caller's own login token. If an admin is refused, run `grant execute on function public.is_admin() to authenticated;` in the SQL Editor.
 8. Browsers may only call the function from the live site (`https://daily-log-5jbg.onrender.com`) and the app (`https://localhost`).
