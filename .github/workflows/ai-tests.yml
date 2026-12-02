@@ -1,0 +1,40 @@
+name: AI tests
+
+# Plain tests. No secrets, no network calls to Groq or Gemini (the AI is mocked).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Install a headless browser for the page tests
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Edge Function tests (Deno, mocked providers)
+        run: deno test --no-check supabase/functions/ai/test.ts
+
+      - name: AI tests (about 50 sentences, mocked AI, KEYWORDS match)
+        run: node tests/ai-tests.js
+
+      - name: Time and plan tests
+        run: |
+          node tests/time-tests.js
+          node tests/plan-tests.js
+          node tests/signal-tests.js
