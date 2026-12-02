@@ -1,0 +1,86 @@
+name: Build Android TEST app
+
+# Test build: the website is bundled INSIDE the app (it does not load the live site).
+# It installs next to the normal app (different app id) and is published as the
+# pre-release "app-test". It never touches "app-latest".
+on:
+  push:
+    branches: [fix/task1]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install packages
+        run: npm install --no-audit --no-fund
+
+      - name: Bundle the website inside the app (no live site)
+        run: |
+          rm -rf www && mkdir www
+          cp ../index.html ../sw.js ../manifest.webmanifest ../gsap.min.js ../ScrollTrigger.min.js www/
+          cp ../*.png ../*.webp www/
+          python3 - <<'PY'
+          import json
+          c = json.load(open('capacitor.config.json'))
+          c.pop('server', None)
+          c['server'] = {'androidScheme': 'https'}
+          json.dump(c, open('capacitor.config.json', 'w'), indent=2)
+          PY
+          cat capacitor.config.json
+
+      - name: Create the Android project
+        run: npx cap add android
+
+      - name: Apply icon, splash, permissions, version, test name
+        run: python3 scripts/patch.py
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          APP_VARIANT: test
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Use the fixed signing key
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+
+      - name: Build the APK
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk DailyLogTest.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DailyLogTest-apk
+          path: android-app/DailyLogTest.apk
+
+      - name: Publish the test download (pre-release app-test only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app-test --yes --cleanup-tag || true
+          gh release create app-test DailyLogTest.apk --prerelease \
+            --title "Daily Log TEST (build ${{ github.run_number }})" \
+            --notes "Test build of branch fix/task1. Website is bundled inside. Installs next to the normal app." \
+            --target "${{ github.sha }}"

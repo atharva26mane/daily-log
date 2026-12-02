@@ -22,9 +22,10 @@ print('splash files replaced:', n)
 # 3) manifest: permissions + link that brings the user back after Google sign-in
 mp = os.path.join(app, 'src', 'main', 'AndroidManifest.xml')
 m = open(mp, encoding='utf-8').read()
-perms = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in ['VIBRATE', 'CAMERA', 'POST_NOTIFICATIONS', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'])
+perms = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in ['VIBRATE', 'CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION'])
 perms += '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
-if 'ACCESS_FINE_LOCATION' not in m:
+perms += '    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n'
+if 'RECORD_AUDIO' not in m:
     m = m.replace('</manifest>', perms + '</manifest>')
 flt = ('            <intent-filter>\n'
        '                <action android:name="android.intent.action.VIEW" />\n'
@@ -68,3 +69,15 @@ g = re.sub(r'versionCode\s+\d+', 'versionCode ' + run, g)
 g = re.sub(r'versionName\s+"[^"]*"', 'versionName "1.0.' + run + '"', g)
 open(gp, 'w', encoding='utf-8').write(g)
 print('patched OK, build', run)
+
+# 5) test build only (APP_VARIANT=test): own app id and name, so it installs NEXT TO the working app
+if os.environ.get('APP_VARIANT') == 'test':
+    g = open(gp, encoding='utf-8').read()
+    g = re.sub(r'applicationId\s+"[^"]*"', 'applicationId "com.atharva.dailylog.test"', g)
+    open(gp, 'w', encoding='utf-8').write(g)
+    sp = os.path.join(res, 'values', 'strings.xml')
+    t = open(sp, encoding='utf-8').read()
+    t = re.sub(r'(<string name="app_name">)[^<]*', r'\1Daily Log TEST', t)
+    t = re.sub(r'(<string name="title_activity_main">)[^<]*', r'\1Daily Log TEST', t)
+    open(sp, 'w', encoding='utf-8').write(t)
+    print('test variant applied')

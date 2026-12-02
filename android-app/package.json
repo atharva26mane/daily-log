@@ -5,6 +5,7 @@
   "description": "Android wrapper for the Daily Log web app",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
+    "@capacitor-community/speech-recognition": "^6.0.1",
     "@capacitor/app": "^6.0.2",
     "@capacitor/browser": "^6.0.5",
     "@capacitor/cli": "^6.2.0",

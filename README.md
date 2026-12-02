@@ -16,3 +16,9 @@ Use **Backup > Export JSON Backup** often, and keep the file somewhere safe.
 
 ## Hosting
 Hosted as a free static site (Render or Netlify). Publish directory: the repo root. No build step.
+
+## Tests
+`node tests/time-tests.js` checks the time reading (3.45 pm, 3:45, 15:45, quarter to 4, tomorrow 9 am) and the AI-sentence check. It needs Playwright.
+
+## Test APK
+Pushes to branch `fix/task1` build a separate test app (pre-release `app-test`). The website is bundled inside it and it installs next to the normal app. The normal `app-latest` build is not touched.

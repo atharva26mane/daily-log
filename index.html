@@ -246,6 +246,7 @@
     .chat-hint { color: var(--moss); font-size: 15px; padding: 14px; border: 1px dashed rgba(64,81,59,0.4); border-radius: 16px; max-width: 40ch; }
     .bubble { max-width: 92%; padding: 11px 14px; border-radius: 18px; font-size: 16px; word-break: break-word; }
     .bubble.user { align-self: flex-end; background: var(--forest); color: var(--cream); border-bottom-right-radius: 6px; }
+    .ai-dbg { font: 11px/1.3 monospace; opacity: .6; margin-top: 6px; word-break: break-all; }
     .bubble.ai { align-self: flex-start; background: var(--mist); color: var(--ink); border-bottom-left-radius: 6px; }
     .bubble.thinking { color: var(--moss); }
     .prop-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -564,6 +565,21 @@
     #undo-bar { position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); display: flex; align-items: center; gap: 14px; background: #40513b; color: #fefae0; padding: 8px 8px 8px 18px; border-radius: 999px; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 9100; transition: opacity 200ms ease, transform 260ms cubic-bezier(0.32, 0.72, 0, 1); box-shadow: 0 8px 22px rgba(0,0,0,0.3); }
     #undo-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
     #undo-bar button { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: #fefae0; color: #40513b; font: inherit; font-weight: 700; cursor: pointer; }
+    /* swipe on Home to-dos */
+    #todo-today .td-item { position: relative; overflow: hidden; touch-action: pan-y; }
+    #todo-today .td-item > * { transform: translateX(var(--sx, 0px)); transition: transform 230ms cubic-bezier(0.32, 0.72, 0, 1); }
+    #todo-today .td-item.drag > * { transition: none; }
+    #todo-today .td-item.swiping::after { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 700; pointer-events: none; }
+    #todo-today .td-item[data-dir="del"].swiping { background: rgba(224,112,96,0.2); }
+    #todo-today .td-item[data-dir="del"].swiping::after { content: "Delete"; right: 8px; color: #a5402f; }
+    #todo-today .td-item[data-dir="del"].armed { background: rgba(224,112,96,0.38); }
+    #todo-today .td-item[data-dir="edit"].swiping { background: rgba(143,208,242,0.28); }
+    #todo-today .td-item[data-dir="edit"].swiping::after { content: "Edit"; left: 8px; color: #2c6f93; }
+    #todo-today .td-item[data-dir="edit"].armed { background: rgba(143,208,242,0.5); }
+    #td-undo { position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); display: flex; align-items: center; gap: 14px; background: #40513b; color: #fefae0; padding: 8px 8px 8px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 200ms, transform 200ms; z-index: 90; font-weight: 600; }
+    #td-undo.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #td-undo button { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: #fefae0; color: #40513b; font: inherit; font-weight: 700; cursor: pointer; }
+    body.no-copy #today-bottom-bar { display: none !important; }
     /* weather sky */
     .wx-rain, .wx-snow, .wx-fog, .wx-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
     .wx-rain i { position: absolute; top: -20px; width: 1.5px; height: 16px; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(235,245,252,0.75)); transform: rotate(12deg); animation: rainfall linear infinite; }
@@ -1947,6 +1963,7 @@
         <button class="set-row set-link" id="set-backup-row"><span class="set-name">Backup and restore</span><span class="set-val">Export / import</span></button>
         <button class="set-row set-link" id="set-ts-row" type="button"><span class="set-name">Text size</span><span class="set-val" id="set-ts-val">Normal</span></button>
         <button class="set-row set-link" id="set-hap-row" type="button"><span class="set-name">Vibration</span><span class="set-val" id="set-hap-val">On</span></button>
+        <div class="set-row"><span class="set-name">Show Copy button</span><label class="switch"><input type="checkbox" id="set-copy-sw" checked /><span></span></label></div>
         <button class="set-row set-link" id="set-tilt-row" type="button"><span class="set-name">Tilt test</span><span class="set-val" id="set-tilt-val">Tap to test</span></button>
         <button class="set-row set-link" id="set-snd-row" type="button"><span class="set-name">Water sound</span><span class="set-val" id="set-snd-val">Off</span></button>
       </div>
@@ -2573,7 +2590,20 @@
     const AI_MODEL_STORAGE = 'daily_log_gemini_model_v1';
     const AI_TIMEOUT_MS = 8000;
     const CHAT_TIMEOUT_MS = 25000;
-    let aiLastError = '';
+    let aiLastError = '', aiLastWhy = '';
+    // Plain words for the user. The real detail stays in aiLastError (debug line only).
+    function aiFriendly(why) {
+      if (why === 'offline' && navigator.onLine === false) return 'No internet.';
+      return ({
+        busy: 'AI is busy, try again in a minute.',
+        offline: 'No internet, or AI cannot be reached. Try again.',
+        slow: 'AI took too long. Try again.',
+        key: 'AI is not set up on this phone.',
+        nokey: 'AI is not set up on this phone.'
+      })[why] || 'AI could not answer. Try again.';
+    }
+    window.__aiFriendly = function () { return aiFriendly(aiLastWhy); };
+    window.__aiDebug = function () { return aiLastError; };
 
     const GROQ_KEY_STORAGE = 'daily_log_groq_key_v1';
     const GROQ_MODELS = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
@@ -2642,6 +2672,7 @@
           let msg = '';
           try { const j = await res.json(); msg = (j.error || {}).message || ''; } catch (e) {}
           return { error: kind + ' ' + model + ': error ' + res.status + (msg ? ' - ' + msg.slice(0, 120) : ''),
+                   why: res.status === 429 || res.status >= 500 ? 'busy' : (res.status === 401 || res.status === 403) ? 'key' : 'other',
                    retry: res.status === 429 || res.status >= 500, next: res.status === 404 || res.status === 400 };
         }
         const data = await res.json();
@@ -2649,10 +2680,11 @@
           ? (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
           : (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts &&
              data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text);
-        if (!raw) return { error: kind + ' ' + model + ': empty answer', next: true };
+        if (!raw) return { error: kind + ' ' + model + ': empty answer', why: 'other', next: true };
         return { text: raw };
       } catch (e) {
-        return { error: kind + ': ' + (e && e.name === 'AbortError' ? 'took too long' : 'no internet or blocked'), retry: true };
+        const slow = e && e.name === 'AbortError';
+        return { error: kind + ': ' + (slow ? 'took too long' : 'no internet or blocked'), why: slow ? 'slow' : 'offline', retry: true };
       } finally {
         clearTimeout(timer);
       }
@@ -2660,7 +2692,7 @@
 
     // Tries Groq first, then Gemini. Retries once when a service is busy. Returns the answer text or null.
     async function aiGenerate(body, timeoutMs) {
-      aiLastError = '';
+      aiLastError = ''; aiLastWhy = '';
       const plan = [];
       const gq = getGroqKey(), gm = getGeminiKey();
       if (gq) GROQ_MODELS.forEach(m => plan.push(['groq', m, gq]));
@@ -2672,17 +2704,17 @@
         } catch (e) {}
         order.forEach(m => plan.push(['gemini', m, gm]));
       }
-      if (!plan.length) { aiLastError = 'No key saved'; return null; }
+      if (!plan.length) { aiLastError = 'No key saved'; aiLastWhy = 'nokey'; return null; }
       let skipKind = '';
       for (const [kind, model, key] of plan) {
         if (kind === skipKind) continue;
         let r = await callProvider(kind, model, key, body, timeoutMs);
-        if (r.error && r.retry) { aiLastError = r.error; await sleep(900); r = await callProvider(kind, model, key, body, timeoutMs); }
+        if (r.error && r.retry) { aiLastError = r.error; aiLastWhy = r.why || ''; await sleep(900); r = await callProvider(kind, model, key, body, timeoutMs); }
         if (r.text) {
           if (kind === 'gemini') { try { localStorage.setItem(AI_MODEL_STORAGE, model); } catch (e) {} }
           return r.text;
         }
-        aiLastError = r.error || aiLastError;
+        aiLastError = r.error || aiLastError; aiLastWhy = r.why || aiLastWhy;
         if (!r.next) skipKind = kind; // busy, wrong key or offline: skip this service, go to the next one
       }
       return null;
@@ -2722,7 +2754,7 @@
       let cat = '';
       try { cat = JSON.parse(raw).category; } catch (e) { cat = String(raw).trim().toLowerCase(); }
       if (ids.includes(cat)) return cat;
-      aiLastError = 'unexpected answer';
+      aiLastError = 'unexpected answer'; aiLastWhy = 'other';
       return null;
     }
 
@@ -2887,10 +2919,19 @@
         }
         const openBtn = m.open && window.__openLabel ? '<button class="open-btn" type="button" data-open="' + m.open + '">' + escapeHtml(window.__openLabel(m.open)) + '</button>' : '';
         const mem = m.noted && m.noted.length ? '<span class="ai-mem">Noted: ' + m.noted.map(escapeHtml).join('; ') + '. You can change this in Settings.</span>' : '';
-        return '<div class="bubble ai">' + escapeHtml(m.text).replace(/\n/g, '<br>') + props + openBtn + mem + '</div>';
+        return '<div class="bubble ai">' + escapeHtml(m.text).replace(/\n/g, '<br>') + (m.debug ? '<div class="ai-dbg" hidden>' + escapeHtml(m.debug) + '</div>' : '') + props + openBtn + mem + '</div>';
       }).join('') + (chatBusy ? '<div class="bubble ai thinking" aria-label="Thinking"><i></i><i></i><i></i></div>' : '');
       log.scrollTop = log.scrollHeight;
     }
+    // Debug line stays hidden. Tap an AI message 3 times quickly to show it.
+    (function () {
+      let taps = [];
+      document.getElementById('chat-log').addEventListener('click', function (e) {
+        const b = e.target.closest('.bubble.ai'); if (!b || e.target.closest('button')) return;
+        const now = Date.now(); taps = taps.filter(t => now - t < 900); taps.push(now);
+        if (taps.length >= 3) { taps = []; const d = b.querySelector('.ai-dbg'); if (d) d.hidden = !d.hidden; }
+      });
+    })();
 
     async function sendChat() {
       if (chatBusy) return;
@@ -2990,14 +3031,15 @@
       let out = null;
       if (raw) { try { out = JSON.parse(raw); } catch (e) { out = null; } }
       if (!out || typeof out.reply !== 'string') {
-        chatHistory.push({ role: 'model', local: true, text: 'Sorry, I could not answer. ' + (aiLastError || 'Please try again.') });
+        chatHistory.push({ role: 'model', local: true, text: aiFriendly(aiLastWhy), debug: aiLastError || 'no answer' });
+        try { console.debug('[ai debug]', aiLastError); localStorage.setItem('daily_log_ai_debug', aiLastError || ''); } catch (e) {}
         renderChat();
         return;
       }
 
       const entries = Array.isArray(out.entries) ? out.entries.filter(e => e && typeof e.text === 'string' && e.text.trim()) : [];
       const remProps = (Array.isArray(out.reminders) ? out.reminders : []).filter(e => e && typeof e.label === 'string' && e.label.trim()).map(e => ({
-        cat: 'reminder', text: e.label.trim().slice(0, 40), time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : '08:30',
+        cat: 'reminder', text: e.label.trim().slice(0, 40), time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : '',
         repeat: ['daily', 'weekdays', 'weekends', 'today', 'tomorrow'].includes(e.repeat) ? e.repeat : 'daily', replaces: (e.replaces || '').trim(), remove: e.remove === true, day: 'today', status: 'pending'
       }));
       const todoProps = (Array.isArray(out.todos) ? out.todos : []).filter(e => e && typeof e.text === 'string' && e.text.trim()).map(e => ({
@@ -3005,6 +3047,18 @@
         time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : '', day: 'today', status: 'pending'
       }));
       if (window.__nlpFix) { todoProps.forEach(p => window.__nlpFix(p, text, todoProps.length)); remProps.forEach(p => window.__nlpFix(p, text, remProps.length)); }
+      // The cards must show the time the user said. If a card has no time, or its time does not match the
+      // time in the AI's own sentence, ask the user instead of guessing.
+      if (out.action !== 'add_pending') {
+        const noTime = remProps.some(p => !p.time && !p.remove);
+        const cards = todoProps.concat(remProps);
+        if (noTime || !window.__timesMatch || !window.__timesMatch(out.reply, cards)) {
+          chatHistory.push({ role: 'model', local: true, text: 'I am not sure about the time. What time should I use? For example "3:45 pm".',
+            debug: 'time check failed. reply="' + String(out.reply).slice(0, 120) + '" cards=' + cards.map(p => p.cat + '@' + (p.time || 'none')).join(',') });
+          renderChat();
+          return;
+        }
+      }
       const planProps = [];
       if (out.plan && window.__planClean) { const pl = window.__planClean(out.plan); if (pl) planProps.push({ cat: 'plan', text: pl.title, plan: pl, day: 'today', time: '', status: 'pending' }); }
       const openT = ['todo', 'plans', 'reminders', 'leaderboard', 'settings', 'water', 'waterplan', 'bottle', 'snippets'].includes(out.open) ? out.open : '';
@@ -4043,7 +4097,7 @@
       const r = await aiClassify('idli 3 sambar');
       aiStatus.textContent = r
         ? 'Works! Test line "idli 3 sambar" went to: ' + r + '. AI is ON.'
-        : 'Test failed. ' + (aiLastError || 'Check the key and internet.');
+        : 'Test failed. ' + aiFriendly(aiLastWhy);
     });
 
     // Auto-refresh when crossing 4 AM
@@ -5715,7 +5769,32 @@
 
   // --- voice input ---
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('chat-mic-btn'), rec = null, live = false;
-  if (SR) {
+  // In the Android app the WebView has no browser speech recognition, so use the phone's own (native plugin).
+  var NSR = null; try { NSR = window.__NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition; } catch (e) { NSR = null; }
+  function micUi(on) { live = on; mic.classList.toggle('live', on); mic.setAttribute('aria-label', on ? 'Stop' : 'Speak'); if (!on) inp.focus(); }
+  if (NSR) {
+    mic.hidden = false;
+    var nBase = '', nWired = false;
+    mic.addEventListener('click', async function () {
+      if (live) { try { await NSR.stop(); } catch (e) {} micUi(false); return; }
+      try {
+        var av = await NSR.available();
+        if (!av || !av.available) { showToast('Voice is not available on this phone'); return; }
+        var pr = await NSR.checkPermissions();
+        if (!pr || pr.speechRecognition !== 'granted') pr = await NSR.requestPermissions();
+        if (!pr || pr.speechRecognition !== 'granted') { showToast('Allow the microphone for Daily Log in phone settings'); return; }
+        if (!nWired) {
+          nWired = true;
+          NSR.addListener('partialResults', function (d) { if (d && d.matches && d.matches[0]) { inp.value = nBase + d.matches[0]; sync(); } });
+          NSR.addListener('listeningState', function (d) { if (d && d.status === 'stopped') micUi(false); });
+        }
+        nBase = inp.value ? inp.value.trim() + ' ' : '';
+        micUi(true);
+        var r = await NSR.start({ language: 'en-IN', maxResults: 1, partialResults: true, popup: false });
+        if (r && r.matches && r.matches[0]) { inp.value = nBase + r.matches[0]; sync(); }
+      } catch (e) { micUi(false); showToast('Voice did not work, try typing'); }
+    });
+  } else if (SR) {
     mic.hidden = false;
     mic.addEventListener('click', function () {
       if (live && rec) { rec.stop(); return; }
@@ -5756,6 +5835,11 @@
   function drawHap() { $('set-hap-val').textContent = LS.get(HK) === 'off' ? 'Off' : 'On'; }
   $('set-hap-row').addEventListener('click', function () { LS.set(HK, LS.get(HK) === 'off' ? 'on' : 'off'); drawHap(); if (LS.get(HK) !== 'off' && navigator.vibrate) navigator.vibrate(20); });
   drawHap();
+  // Show Copy button (on by default). Off hides Copy Today and Last 3 days.
+  var CK2 = 'daily_log_copybtn_v1';
+  function drawCopy() { var on = LS.get(CK2) !== 'off'; document.body.classList.toggle('no-copy', !on); $('set-copy-sw').checked = on; }
+  $('set-copy-sw').addEventListener('change', function () { LS.set(CK2, this.checked ? 'on' : 'off'); drawCopy(); });
+  drawCopy();
 
   // --- text size ---
   var TK = 'daily_log_ts_v1', SIZES = [['', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']];
@@ -5962,6 +6046,52 @@
     add(v, whenSel, timeSel); inp.value = ''; timeSel = ''; $('td-time').value = ''; renderSheet(); inp.focus();
     if (navigator.vibrate) navigator.vibrate(10);
   });
+
+  // ---------- swipe on Home to-dos: left = delete (5 s undo), right = edit ----------
+  (function () {
+    var card = $('todo-today'), st = null, last = 0, buzzed = false, undo = null, timer = null;
+    var bar = document.createElement('div'); bar.id = 'td-undo'; bar.innerHTML = '<span>To-do deleted</span><button type="button">Undo</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('button').addEventListener('click', function () {
+      if (!undo) return;
+      var u = undo; undo = null; clearTimeout(timer); bar.classList.remove('show');
+      items().splice(Math.min(u.idx, items().length), 0, u.item); persist();
+    });
+    function del(id) {
+      var a = items(), i = a.findIndex(function (x) { return x.id === id; }); if (i < 0) return;
+      undo = { idx: i, item: a[i] }; a.splice(i, 1); persist();
+      bar.classList.add('show'); clearTimeout(timer); timer = setTimeout(function () { bar.classList.remove('show'); undo = null; }, 5000);
+    }
+    function edit(id) { var t = find(id); if (!t) return; showDone = !!t.done; openSheet(); openId = id; renderSheet(); }
+    card.addEventListener('touchstart', function (e) {
+      var li = e.target.closest('.td-item[data-id]');
+      if (!li || e.touches.length !== 1) { st = null; return; }
+      st = { li: li, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false }; buzzed = false;
+    }, { passive: true });
+    card.addEventListener('touchmove', function (e) {
+      if (!st) return;
+      var dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+      if (!st.on) { if (Math.abs(dx) < 10) return; if (Math.abs(dy) > Math.abs(dx)) { st = null; return; } st.on = true; st.li.classList.add('swiping', 'drag'); }
+      if (e.cancelable) e.preventDefault();
+      st.dx = Math.max(-150, Math.min(150, dx));
+      st.li.dataset.dir = st.dx < 0 ? 'del' : 'edit'; st.li.style.setProperty('--sx', st.dx + 'px');
+      var armed = Math.abs(st.dx) > 88; st.li.classList.toggle('armed', armed);
+      if (armed && !buzzed) { buzzed = true; if (navigator.vibrate) navigator.vibrate(8); } else if (!armed) buzzed = false;
+    }, { passive: false });
+    function end() {
+      if (!st || !st.on) { st = null; return; }
+      var s = st; st = null; last = Date.now(); s.li.classList.remove('drag');
+      var act = Math.abs(s.dx) > 88 ? (s.dx < 0 ? 'del' : 'edit') : null, id = s.li.dataset.id;
+      s.li.style.setProperty('--sx', act === 'del' ? '-110%' : '0px');
+      setTimeout(function () {
+        s.li.classList.remove('swiping', 'armed'); s.li.style.removeProperty('--sx'); delete s.li.dataset.dir;
+        if (act === 'del') del(id); else if (act === 'edit') edit(id);
+      }, act ? 180 : 230);
+    }
+    card.addEventListener('touchend', end, { passive: true });
+    card.addEventListener('touchcancel', end, { passive: true });
+    card.addEventListener('click', function (e) { if (Date.now() - last < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
 
   window.__todoRender = render; window.__todoAdd = add; window.__todoDueFor = dueFor; window.__todoOpen = openSheet; window.__todoDays = days;
   window.__todoStat = function () { var t = getTodayKey(), all = items(), pend = all.filter(function (x) { return !x.done && x.due <= t; }).length, done = all.filter(function (x) { return x.done && x.due <= t && x.doneAt && dk(new Date(x.doneAt)) === dk(new Date()); }).length; return { done: done, total: done + pend }; };
@@ -6681,12 +6811,68 @@
   var WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
 
   // ---------- dates and times are worked out by code, not guessed by the AI ----------
+  // Finds every clock time in a sentence. Returns [{ time:'HH:MM', ambiguous:bool, at:index }] in order.
+  // ambiguous = the sentence gave no am/pm and no 24-hour hint ("at 3.45"), so we guess pm for 1 to 6.
+  function findTimes(raw) {
+    var t = ' ' + String(raw || '').toLowerCase()
+      .replace(/(\d)\.([0-5]\d)(?=\s*[ap]\.?m\b)/g, '$1:$2')            // 3.45 pm -> 3:45 pm
+      .replace(/(\b(?:at|by|@)\s*\d{1,2})\.([0-5]\d)\b/g, '$1:$2')       // at 3.45 -> at 3:45
+      .replace(/[.,!?]/g, ' ') + ' ';
+    var found = [], m, re;
+    var evening = /\b(evening|afternoon|night|tonight)\b/.test(t), morning = /\bmorning\b/.test(t);
+    function put(at, h, mi, ap, bare) {
+      if (mi < 0 || mi > 59) return;
+      var amb = false;
+      if (ap) { if (h < 1 || h > 12) return; h = h % 12 + (ap === 'p' ? 12 : 0); }
+      else if (bare) {
+        if (h < 0 || h > 23) return;
+        if (h >= 1 && h <= 12) {
+          if (morning) h = h % 12; else if (evening) h = h % 12 + 12;
+          else { amb = true; if (h <= 6) h += 12; }
+        }
+      } else if (h < 0 || h > 23) return;
+      found.push({ time: pad(h) + ':' + pad(mi), ambiguous: amb, at: at });
+    }
+    re = /\b(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\b/g;
+    while ((m = re.exec(t))) put(m.index, +m[1], +(m[2] || 0), m[3]);
+    re = /\b(0\d|1[3-9]|2[0-3]|[01]?\d):([0-5]\d)\b(?!\s*[ap]\.?m)/g;
+    while ((m = re.exec(t))) { var h0 = +m[1], lead = /^0\d$/.test(m[1]); put(m.index, h0, +m[2], '', !(lead || h0 === 0 || h0 >= 13)); }
+    re = /\b(quarter|half|\d{1,2})\s+(to|past)\s+(\d{1,2})\b(?!\s*[:.]\d)(?:\s*([ap])\.?m\b)?/g;
+    while ((m = re.exec(t))) {
+      var n = m[1] === 'quarter' ? 15 : m[1] === 'half' ? 30 : +m[1], hh = +m[3];
+      if (m[2] === 'to') { hh = hh - 1; n = 60 - n; if (m[1] === 'half') n = 30; }
+      if (hh < 0) hh = 23;
+      if (m[4]) put(m.index, hh === 0 ? 12 : hh, n, m[4]); else put(m.index, hh === 0 ? 12 : hh, n, '', true);
+    }
+    re = /\b(\d{1,2})\s*o'?clock\b/g;
+    while ((m = re.exec(t))) put(m.index, +m[1], 0, '', true);
+    re = /\b(?:at|by|@)\s*(\d{1,2})\b(?!\s*[:.]?\d|\s*[ap]\.?m\b|\s*(?:o'?clock|to|past)\b)/g;
+    while ((m = re.exec(t))) { var h1 = +m[1]; if (h1 >= 1 && h1 <= 12) put(m.index, h1, 0, '', true); }
+    re = /\b(noon|midday|midnight)\b/g;
+    while ((m = re.exec(t))) found.push({ time: m[1] === 'midnight' ? '00:00' : '12:00', ambiguous: false, at: m.index });
+    found.sort(function (x, y) { return x.at - y.at; });
+    return found.filter(function (f, i) { return !i || f.at !== found[i - 1].at; });
+  }
+  window.__nlpTimes = findTimes;
+  // Every time in the AI's own sentence, as a set of HH:MM. A time without am/pm counts as both am and pm.
+  function replyTimes(reply) {
+    var out = [];
+    findTimes(reply).forEach(function (f) {
+      out.push(f.time);
+      if (f.ambiguous) { var h = +f.time.slice(0, 2); out.push(pad((h + 12) % 24) + f.time.slice(2)); }
+    });
+    var t = String(reply || '').toLowerCase(), m, re = /\b(\d{1,2}):([0-5]\d)\b(?!\s*[ap]\.?m)/g;
+    while ((m = re.exec(t))) { out.push(pad(+m[1] % 24) + ':' + m[2]); if (+m[1] >= 1 && +m[1] <= 12) out.push(pad((+m[1] + 12) % 24) + ':' + m[2]); }
+    return out;
+  }
+  // Do all cards agree with the time the AI wrote in its sentence?
+  window.__timesMatch = function (reply, cards) {
+    var rt = replyTimes(reply);
+    return cards.every(function (c) { return !c.time || !rt.length || rt.indexOf(c.time) >= 0; });
+  };
   function parseWhen(text) {
     var t = ' ' + String(text || '').toLowerCase().replace(/[.,!?]/g, ' ') + ' ', today = getTodayKey(), out = { due: null, time: '', ambiguous: false }, m;
-    if ((m = t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[ap]\.?m)/))) out.time = pad(+m[1]) + ':' + m[2];
-    if (!out.time && (m = t.match(/\b(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\b/))) { var h = +m[1] % 12; out.time = pad(m[3] === 'p' ? h + 12 : h) + ':' + (m[2] || '00'); }
-    if (!out.time && (m = t.match(/\b(?:at|by|@)\s*(\d{1,2})(?::([0-5]\d))?\b/)) && +m[1] >= 1 && +m[1] <= 12) { var hh = +m[1]; var h24 = hh === 12 ? 12 : (hh <= 6 ? hh + 12 : hh); out.time = pad(h24) + ':' + (m[2] || '00'); out.ambiguous = true; }
-    if (!out.time && /\bnoon\b/.test(t)) out.time = '12:00';
+    var ft = findTimes(text)[0]; if (ft) { out.time = ft.time; out.ambiguous = ft.ambiguous; }
     if (/\bday after tomorrow\b/.test(t)) out.due = shiftDateKey(today, 2);
     else if (/\b(tomorrow|tmrw|tomo)\b/.test(t)) out.due = shiftDateKey(today, 1);
     else if ((m = t.match(/\bin (\d+|a|an|one|two|three|four|five|six|seven) (day|week|month)s?\b/))) { var n = NUM[m[1]] || +m[1]; out.due = m[2] === 'day' ? shiftDateKey(today, n) : m[2] === 'week' ? shiftDateKey(today, 7 * n) : shiftDateKey(today, 30 * n); }
