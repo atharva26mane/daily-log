@@ -563,6 +563,7 @@
     .entry-item[data-dir="edit"].swiping::after { content: "Edit"; left: 6px; color: #2c6f93; }
     .entry-item[data-dir="edit"].armed { background: rgba(143,208,242,0.5); }
     #undo-bar, #ai-undo { position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); display: flex; align-items: center; gap: 14px; background: #40513b; color: #fefae0; padding: 8px 8px 8px 18px; border-radius: 999px; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 9100; transition: opacity 200ms ease, transform 260ms cubic-bezier(0.32, 0.72, 0, 1); box-shadow: 0 8px 22px rgba(0,0,0,0.3); }
+    #ai-undo { bottom: calc(120px + var(--safe-bottom)); z-index: 9100; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
     #undo-bar.show, #ai-undo.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
     #undo-bar button, #ai-undo button { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: #fefae0; color: #40513b; font: inherit; font-weight: 700; cursor: pointer; }
     /* swipe on Home to-dos */
@@ -2845,7 +2846,7 @@
     const QUEST_RE = /\?|^\s*(how|what|when|why|which|where|should|can|could|is|are|kya|kab|kaise|kitna)\b/i;
     // Sentences about feelings or cause and effect are for the AI, not for keyword matching.
     const REL_RE = /\b(felt|feel|feeling|after|before|because|while|since|during|due to|made me|makes me)\b/i;
-    const CMD_RE = /^(?:please\s+)?(?:change|edit|set|turn|switch|move|update|delete|remove|rename|cancel|hide|show|enable|disable|make|fix|undo|correct)\b|\b(?:wake|sleep|bed|breakfast|lunch|dinner)\s*(?:time|goal)\b|\bwater\s+(?:goal|plan)\b|\b(?:goal|settings?|theme|signals?|categor(?:y|ies)|text size|copy button|vibration)\b/i;
+    const CMD_RE = /\b(?:change|edit|set|turn|switch|move|update|delete|remove|erase|rename|cancel|hide|enable|disable|undo|correct|fix)\b|\b(?:wake|sleep|bed|breakfast|lunch|dinner)\s*(?:time|goal)\b|\bwater\s+(?:goal|plan)\b|\b(?:goal|settings?|theme|signals?|categor(?:y|ies)|text size|copy button|vibration)\b/i;
     const COMPOUND_RE = /\b(and|then|also|aur)\b|[,;&+]/i;
     const REM_LEAD = /^(?:remind me to|remind me|reminder to)\s+/i;
     const TODO_LEAD = /^(?:to-?do:?\s*|to do:?\s*|need to\s+|have to\s+|remember to\s+|don'?t forget to\s+)|^(?=(?:buy|call)\b)/i;
@@ -2979,6 +2980,26 @@
     // The AI can only name actions from AI_ACTIONS. Every action checks its inputs twice
     // (when the card is made, and again when you tap Apply). Nothing changes without your tap.
     // =========================================================================
+    // "6:45 am", "6.45pm", "06:45", "18:30", or a bare "6:45" (field decides: sleep and dinner are evening, lunch 1-4 is afternoon). Returns HH:MM or null.
+    const BARE_PM = { bed: h => (h >= 1 && h <= 11 ? h + 12 : h === 12 ? 0 : h), dinner: h => (h >= 1 && h <= 11 ? h + 12 : h), lunch: h => (h >= 1 && h <= 4 ? h + 12 : h) };
+    function clock(v, field) {
+      const m = /^(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?\s*(?:([ap])\.?\s*m\.?)?$/i.exec(String(v == null ? '' : v).trim());
+      if (!m) return null;
+      let h = +m[1]; const mi = m[2] == null ? 0 : +m[2], ap = m[3] ? m[3].toLowerCase() : '';
+      if (mi > 59) return null;
+      if (ap) { if (h < 1 || h > 12) return null; h = (h % 12) + (ap === 'p' ? 12 : 0); }
+      else { if (h > 23) return null; if (!(/^0\d/.test(m[1]) || h >= 13 || h === 0) && BARE_PM[field]) h = BARE_PM[field](h); }
+      return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+    }
+    // A bare "8:15" for an existing entry: take the reading closest to the time it has now.
+    function timeNear(raw, old) {
+      const s = String(raw).trim();
+      if (/[ap]\.?\s*m/i.test(s) || /^0\d/.test(s)) return clock(s);
+      const c = clock(s); if (!c) return null;
+      const h = +c.slice(0, 2); if (h === 0 || h >= 13) return c;
+      const a = String(h % 12).padStart(2, '0') + c.slice(2), b = String(h % 12 + 12).padStart(2, '0') + c.slice(2);
+      return isHHMM(old) ? (Math.abs(hmMin(a) - hmMin(old)) <= Math.abs(hmMin(b) - hmMin(old)) ? a : b) : c;
+    }
     const isHHMM = v => typeof v === 'string' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(v.trim());
     const padT = v => String(v).trim().padStart(5, '0');
     const hmMin = v => { const p = String(v).split(':'); return (+p[0]) * 60 + (+p[1]); };
@@ -3033,8 +3054,8 @@
         if (!hasText && !hasCat && !hasTime) return { err: 'Nothing to change in that entry.' };
         const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
         if (hasCat && !ids.includes(a.category)) return { err: 'I am not sure which category you mean. Tell me the category name.' };
-        if (hasTime && !isHHMM(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
-        let text = hasText ? String(a.text).trim() : f.e.text; const cat = hasCat ? a.category : f.e.cat, time = hasTime ? padT(a.time) : f.e.time;
+        if (hasTime && !clock(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
+        let text = hasText ? String(a.text).trim() : f.e.text; const cat = hasCat ? a.category : f.e.cat, time = hasTime ? clock(a.time) : f.e.time;
         if (text.length > 200) return { err: 'That text is too long (200 letters at most).' };
         if (cat === 'water') {
           const w = parseWaterAmount(text);
@@ -3063,8 +3084,8 @@
         if (!hasText && !hasWhen && !hasTime) return { err: 'Nothing to change in that to-do.' };
         if (hasWhen && !WHEN_OK.includes(a.when)) return { err: 'I am not sure when you mean. Say today, tomorrow, this week or this month.' };
         const clear = hasTime && /^(none|no|clear|remove)$/i.test(String(a.time).trim());
-        if (hasTime && !clear && !isHHMM(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
-        const text = hasText ? String(a.text).trim().slice(0, 140) : f.t.text, when = hasWhen ? a.when : f.t.when, time = hasTime ? (clear ? '' : padT(a.time)) : (f.t.time || '');
+        if (hasTime && !clear && !clock(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
+        const text = hasText ? String(a.text).trim().slice(0, 140) : f.t.text, when = hasWhen ? a.when : f.t.when, time = hasTime ? (clear ? '' : clock(a.time)) : (f.t.time || '');
         const d = []; if (text !== f.t.text) d.push('"' + f.t.text + '" → "' + text + '"'); if (when !== f.t.when) d.push('when ' + f.t.when + ' → ' + when); if (time !== (f.t.time || '')) d.push('time ' + (f.t.time || 'none') + ' → ' + (time || 'none'));
         if (!d.length) return { err: 'That to-do already looks like that.' };
         return { title: 'Change to-do', detail: d.join('; '), times: time && hasTime ? [time] : [], run() {
@@ -3084,9 +3105,9 @@
         const f = findRem(a.ref); if (!f) return { err: NF };
         const hasLabel = a.label != null && String(a.label).trim() !== '', hasTime = a.time != null && a.time !== '', hasRep = a.repeat != null && a.repeat !== '', hasOn = typeof a.on === 'boolean';
         if (!hasLabel && !hasTime && !hasRep && !hasOn) return { err: 'Nothing to change in that reminder.' };
-        if (hasTime && !isHHMM(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
+        if (hasTime && !clock(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
         if (hasRep && !REPEAT_DAYS[a.repeat]) return { err: 'I can repeat a reminder every day, on weekdays or on weekends.' };
-        const label = hasLabel ? String(a.label).trim().slice(0, 40) : f.r.label, time = hasTime ? padT(a.time) : f.r.time, days = hasRep ? REPEAT_DAYS[a.repeat] : (f.r.days || []), on = hasOn ? a.on : f.r.on !== false;
+        const label = hasLabel ? String(a.label).trim().slice(0, 40) : f.r.label, time = hasTime ? clock(a.time) : f.r.time, days = hasRep ? REPEAT_DAYS[a.repeat] : (f.r.days || []), on = hasOn ? a.on : f.r.on !== false;
         const d = []; if (label !== f.r.label) d.push('"' + f.r.label + '" → "' + label + '"'); if (time !== f.r.time) d.push('time ' + f.r.time + ' → ' + time);
         if (hasRep && JSON.stringify(days) !== JSON.stringify(f.r.days || [])) d.push('repeat → ' + REPEAT_NAME[a.repeat]); if (on !== (f.r.on !== false)) d.push(on ? 'turn on' : 'turn off');
         if (!d.length) return { err: 'That reminder already looks like that.' };
@@ -3106,10 +3127,11 @@
       set_times: { plan(a) {
         const keys = ['wake', 'bed', 'breakfast', 'lunch', 'dinner'], given = keys.filter(k => a[k] != null && a[k] !== '');
         if (!given.length) return { err: 'Tell me which time to change (wake, sleep, breakfast, lunch or dinner).' };
-        for (const k of given) if (!isHHMM(a[k])) return { err: 'I am not sure about the ' + (k === 'bed' ? 'sleep' : k) + ' time. What time should it be?' };
+        const norm = {};
+        for (const k of given) { norm[k] = clock(a[k], k); if (!norm[k]) return { err: 'I am not sure about the ' + (k === 'bed' ? 'sleep' : k) + ' time. What time should it be? For example "6:45 am".' }; }
         const p = SETTINGS.profile || {}, mt = SETTINGS.mealTimes || {}, def = { breakfast: '08:30', lunch: '13:00', dinner: '20:30' };
         const cur = { wake: p.wake || '', bed: p.bed || '', breakfast: mt.breakfast || def.breakfast, lunch: mt.lunch || def.lunch, dinner: mt.dinner || def.dinner };
-        const nx = Object.assign({}, cur); given.forEach(k => { nx[k] = padT(a[k]); });
+        const nx = Object.assign({}, cur); given.forEach(k => { nx[k] = norm[k]; });
         if (!isHHMM(nx.wake) || !isHHMM(nx.bed)) return { err: 'I need both a wake-up time and a sleep time. Tell me the other one too.' };
         if (nx.wake === nx.bed) return { err: 'Wake up and sleep cannot be the same time.' };
         const wk = hmMin(nx.wake), ms = ['breakfast', 'lunch', 'dinner'].map(k => { const t = hmMin(nx[k]); return t < wk ? t + 1440 : t; });
@@ -3125,7 +3147,9 @@
       } },
       set_water_goal: { plan(a) {
         const v = Number(a.ml);
-        if (!Number.isFinite(v) || v < 500 || v > 6000 || Math.round(v) !== v) return { err: 'The daily water goal must be a whole number between 500 and 6000 ml.' };
+        if (!Number.isFinite(v) || Math.round(v) !== v) return { err: 'I need the goal as a number of ml, from 500 to 6000.' };
+        if (v > 6000) return { err: v + ' ml is too high. The goal can be 500 to 6000 ml.' };
+        if (v < 500) return { err: v + ' ml is too low. The goal can be 500 to 6000 ml.' };
         if (v === WATER_TARGET_ML) return { err: 'The goal is already ' + v + ' ml.' };
         return { title: 'Change water goal', detail: WATER_TARGET_ML + ' ml → ' + v + ' ml', run() {
           const old = WATER_TARGET_ML, set = x => { WATER_TARGET_ML = x; SETTINGS.waterTarget = x; const el = document.getElementById('set-water-val'); if (el) el.textContent = x; saveSettings(); renderMain(); };
@@ -3273,15 +3297,114 @@
       'Use ids exactly as in SITE STATE (L1, T1, R1). Only today and yesterday logs can be edited or deleted. Never invent an id. If you are not sure which item the user means, ask. ' +
       'Signals: urine level 0 whitish, 1 light, 2 yellow, 3 dark; thirst 0 none, 1 a little, 2 very; lips 0 fine, 1 dry; headache 0 no, 1 yes; tired 0 no, 1 yes; sweat 0 little, 1 some, 2 heavy. ' +
       'setting_set keys: your_name, bottle_size, water_size_glass, water_size_cup, water_size_katori (ml), copy_button, vibration, water_sound (on or off), text_size (normal, large, xlarge), theme (forest, volcano, himalaya). ' +
+      'EXAMPLES: "delete my last idli entry" -> actions [{"name":"log_delete","args":{"id":"L4"}}] with the id of that entry from SITE STATE. "change my wake time to 6:45 am" -> actions [{"name":"set_times","args":{"wake":"06:45"}}]. "edit the time of my breakfast to 8:15" -> find the breakfast entry in the logs and use log_edit {id,time:"08:15"}. If no entry matches, reply "I could not find that entry today or yesterday." ' +
+      'Use ONLY the action names above and ONLY the setting keys above. Times are HH:MM, 24-hour. ' +
       'You cannot sign out, delete data or the account, import or export backups, change AI keys or sync, join groups or change alerts permission. If asked, say so in one short line and point to Settings. In your reply say what you will change and ask "Okay?".';
+
+    const ACTION_ALIAS = {
+      set_wake_time: ['set_times', 'wake'], change_wake_time: ['set_times', 'wake'], update_wake_time: ['set_times', 'wake'], set_wake: ['set_times', 'wake'], wake_time: ['set_times', 'wake'], set_wake_up_time: ['set_times', 'wake'],
+      set_sleep_time: ['set_times', 'bed'], change_sleep_time: ['set_times', 'bed'], update_sleep_time: ['set_times', 'bed'], set_bed_time: ['set_times', 'bed'], set_bedtime: ['set_times', 'bed'], change_bedtime: ['set_times', 'bed'],
+      set_breakfast_time: ['set_times', 'breakfast'], set_lunch_time: ['set_times', 'lunch'], set_dinner_time: ['set_times', 'dinner'],
+      set_meal_times: ['set_times', ''], set_meal_time: ['set_times', ''], change_times: ['set_times', ''], update_times: ['set_times', ''], set_time: ['set_times', ''], change_time: ['set_times', ''],
+      set_water_target: ['set_water_goal', 'ml'], change_water_goal: ['set_water_goal', 'ml'], update_water_goal: ['set_water_goal', 'ml'], set_goal: ['set_water_goal', 'ml'],
+      toggle_water_plan: ['water_plan', 'on'], set_water_plan: ['water_plan', 'on'], set_dynamic_water_plan: ['water_plan', 'on'],
+      edit_log: ['log_edit', ''], update_log: ['log_edit', ''], edit_entry: ['log_edit', ''], delete_log: ['log_delete', ''], remove_log: ['log_delete', ''], delete_entry: ['log_delete', ''], remove_entry: ['log_delete', ''],
+      edit_todo: ['todo_edit', ''], update_todo: ['todo_edit', ''], delete_todo: ['todo_delete', ''], remove_todo: ['todo_delete', ''],
+      edit_reminder: ['reminder_edit', ''], update_reminder: ['reminder_edit', ''], delete_reminder: ['reminder_delete', ''], remove_reminder: ['reminder_delete', ''],
+      update_setting: ['setting_set', ''], change_setting: ['setting_set', ''], set_setting: ['setting_set', '']
+    };
+    const TIME_FIELDS = { wake: 'wake', wake_time: 'wake', waketime: 'wake', wake_up: 'wake', wakeup: 'wake', wake_up_time: 'wake', sleep: 'bed', sleep_time: 'bed', sleeptime: 'bed', bed: 'bed', bedtime: 'bed', bed_time: 'bed', go_to_sleep: 'bed', breakfast: 'breakfast', breakfast_time: 'breakfast', lunch: 'lunch', lunch_time: 'lunch', dinner: 'dinner', dinner_time: 'dinner' };
+    const first = (...v) => v.find(x => x !== undefined && x !== null && x !== '');
+    // Tidy the AI's names and arguments (never widens what is allowed).
+    function normalizeAction(a) {
+      let name = String(a && a.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      let args = Object.assign({}, a && a.args && typeof a.args === 'object' ? a.args : {});
+      const al = ACTION_ALIAS[name];
+      if (al) { name = al[0]; if (al[1] && args[al[1]] === undefined) args[al[1]] = first(args.value, args.time, args.to, args.new_value, args.state); }
+      if (name === 'setting_set') {
+        const key = String(args.key == null ? first(args.name, args.setting) || '' : args.key).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'), val = first(args.value, args.val, args.to, args.time);
+        if (TIME_FIELDS[key]) { name = 'set_times'; args = { [TIME_FIELDS[key]]: val }; }
+        else if (key === 'water_goal' || key === 'daily_water_goal') { name = 'set_water_goal'; args = { ml: val }; }
+        else if (key === 'water_plan' || key === 'dynamic_water_plan') { name = 'water_plan'; args = { on: val }; }
+        else { args.key = key; args.value = val; }
+      }
+      if (name === 'set_times') Object.keys(args).forEach(k => { const f = TIME_FIELDS[k]; if (f && f !== k && args[f] === undefined) args[f] = args[k]; });
+      if (name === 'set_water_goal' && args.ml === undefined) args.ml = first(args.goal, args.value, args.amount, args.target);
+      if (name === 'water_plan') { const v = first(args.on, args.enabled, args.value, args.state); args.on = v === true || /^(on|true|yes|enable|enabled)$/i.test(String(v)) ? true : v === false || /^(off|false|no|disable|disabled)$/i.test(String(v)) ? false : v; }
+      if (name === 'signal_save') { if (args.kind === undefined) args.kind = first(args.signal, args.name); if (args.level === undefined) args.level = first(args.value, args.state); }
+      return { name, args };
+    }
+    // =========================================================================
+    // Common change requests are understood here with no AI call. Anything unclear goes to the AI.
+    // =========================================================================
+    const STOPW = new Set(['my', 'the', 'that', 'this', 'last', 'latest', 'recent', 'recently', 'entry', 'entries', 'log', 'logs', 'logged', 'line', 'item', 'just', 'one', 'time', 'from', 'for', 'today', 'yesterday', 'please', 'and', 'with', 'was', 'added', 'add', 'wrong', 'previous', 'newest', 'first', 'of', 'to', 'in', 'at', 'on', 'did', 'had', 'have', 'which', 'what']);
+    function resolveEntries(phrase) {
+      const p = String(phrase).toLowerCase();
+      const wantLast = /\b(last|latest|recent|recently|just|previous|newest)\b/.test(p);
+      const today = getTodayKey(), yest = shiftDateKey(today, -1);
+      const keys = /\byesterday\b/.test(p) ? [yest] : /\btoday\b/.test(p) ? [today] : [today, yest];
+      const toks = (p.match(/[a-z0-9]+/g) || []).filter(w => w.length >= 3 && !STOPW.has(w));
+      const list = []; keys.forEach(k => getDayEntries(k).forEach(e => list.push({ k, e })));
+      const cands = list.filter(x => toks.length ? toks.some(t => new RegExp('\\b' + t).test(String(x.e.text).toLowerCase()) || x.e.cat === t || (CATEGORIES.find(c => c.id === x.e.cat) || { name: '' }).name.toLowerCase().indexOf(t) === 0) : wantLast)
+        .sort((x, y) => (x.k === y.k ? 0 : x.k === today ? 1 : -1) || timeToSortMinutes(x.e.time) - timeToSortMinutes(y.e.time) || (x.e.createdAt || 0) - (y.e.createdAt || 0));
+      return { cands, wantLast, latest: cands[cands.length - 1] };
+    }
+    function cardFrom(name, args) {
+      const r = AI_ACTIONS[name].plan(args);
+      if (r.err) return { msg: 'I did not change anything. ' + r.err };
+      return { card: { cat: 'action', action: name, args, title: r.title, text: r.detail, time: '', day: 'today', status: 'pending' }, detail: r.detail };
+    }
+    const TIMEPAIR = /\b(wake(?:\s*up)?|sleep|bed(?:\s*time)?|bedtime|breakfast|lunch|dinner)(?:\s*time)?\s*(?:to|at|=|is)?\s*(\d{1,2}(?:\s*[:.]\s*\d{2})?\s*(?:[ap]\.?\s*m\.?)?)/gi;
+    // -> null (not a command I handle), { msg } (answer, nothing to apply) or { cards, reply }
+    function localCommand(raw) {
+      const t = String(raw || '').trim().replace(/\s+/g, ' ').replace(/^(?:(?:hey|hi|ok|okay|please|kindly|can you|could you|would you)[ ,]+)+/i, '');
+      if (!/^(?:please\s+)?(?:change|set|move|update|edit|make|turn|switch|delete|remove|erase|correct)\b/i.test(t)) return null;
+      const one = (name, args, verb) => { const c = cardFrom(name, args); return c.msg ? { msg: c.msg } : { cards: [c.card], reply: 'I will ' + (verb || 'change') + ': ' + c.detail + '. Okay?' }; };
+      // wake, sleep and meal times
+      const pairs = {}; let m; TIMEPAIR.lastIndex = 0;
+      while ((m = TIMEPAIR.exec(t))) { const f = TIME_FIELDS[m[1].toLowerCase().replace(/\s+/g, '_')] || (/^bed/i.test(m[1]) ? 'bed' : /^wake/i.test(m[1]) ? 'wake' : ''); if (f) pairs[f] = m[2].replace(/\s+/g, ''); }
+      if (Object.keys(pairs).length && !/^(?:please\s+)?(?:delete|remove|erase)\b/i.test(t) && !/\btime\s+(?:of|for)\b/i.test(t)) return one('set_times', pairs, 'change your times');
+      // water goal
+      m = /\b(?:water\s+)?goal\b.*?\b(?:to|at|=)\s*(\d[\d,.]*)\s*(ml|l|litres?|liters?)?/i.exec(t);
+      if (m) { let v = parseFloat(m[1].replace(/,/g, '')); if (m[2] && /^l/i.test(m[2])) v *= 1000; return one('set_water_goal', { ml: Math.round(v) }, 'change the water goal'); }
+      // dynamic water plan
+      m = /\b(?:turn|switch)\s+(on|off)\s+(?:the\s+|my\s+)?(?:dynamic\s+)?water\s+plan|\b(?:dynamic\s+)?water\s+plan\b.*\b(on|off)\b/i.exec(t);
+      if (m) return one('water_plan', { on: (m[1] || m[2]).toLowerCase() === 'on' }, 'change the water plan');
+      // display settings
+      const onoff = /\b(on|show|enable|enabled)\b/i.test(t) ? 'on' : /\b(off|hide|disable|disabled)\b/i.test(t) ? 'off' : '';
+      const ui = [[/copy\s*button/i, 'copy_button'], [/vibration|haptic/i, 'vibration'], [/water\s*sound|sound/i, 'water_sound']].find(x => x[0].test(t));
+      if (ui) return onoff ? one('setting_set', { key: ui[1], value: onoff }, 'change a setting') : { msg: 'Do you want ' + UI_SET[ui[1]].name + ' on or off?' };
+      m = /\btheme\b.*?\b(forest|volcano|himalaya)\b|\b(forest|volcano|himalaya)\b.*\btheme\b/i.exec(t);
+      if (m) return one('setting_set', { key: 'theme', value: (m[1] || m[2]).toLowerCase() }, 'change the theme');
+      m = /\b(?:text|font)\s*size\b.*?\b(normal|default|large|big|extra\s*large|xl)\b/i.exec(t);
+      if (m) return one('setting_set', { key: 'text_size', value: m[1] }, 'change the text size');
+      // a log entry: delete it, or change its time
+      const pick = (phrase, after) => {
+        const r = resolveEntries(phrase);
+        if (!r.cands.length) return null;
+        if (r.cands.length > 1 && !r.wantLast) return { msg: 'Which entry do you mean? ' + r.cands.slice(-3).reverse().map(x => '"' + x.e.text + '" (' + x.e.time + ', ' + (x.k === getTodayKey() ? 'today' : 'yesterday') + ')').join('; ') + '. Say "last" for the newest one.' };
+        const x = r.cands.length === 1 ? r.cands[0] : r.latest;
+        return after(x);
+      };
+      m = /^(?:please\s+)?(?:delete|remove|erase)\s+(.+)$/i.exec(t);
+      if (m && !/\b(reminders?|to-?dos?|tasks?|categor\w*|plan|goal|alerts?|theme|setting)\b/i.test(m[1])) {
+        return pick(m[1], x => one('log_delete', { ref: { t: 'log', key: x.k, id: x.e.id } }, 'delete'));
+      }
+      m = /^(?:please\s+)?(?:edit|change|move|update|set|correct)\s+(?:the\s+)?(?:time|timing)\s+(?:of|for)\s+(?:my\s+|the\s+)?(.+?)\s+to\s+(.+)$/i.exec(t) || /^(?:please\s+)?(?:edit|change|move|update|set|correct)\s+(?:my\s+|the\s+)?(.+?)\s+time\s+to\s+(.+)$/i.exec(t);
+      if (m) {
+        if (/\b(reminders?|to-?dos?|tasks?)\b/i.test(m[1])) return null;
+        return pick(m[1], x => { const nt = timeNear(m[2], x.e.time); return nt ? one('log_edit', { ref: { t: 'log', key: x.k, id: x.e.id }, time: nt }, 'change') : { msg: 'I am not sure about the time. What time should it be? For example "8:15 am".' }; });
+      }
+      return null;
+    }
+    const LOGCHG_RE = /^(?:please\s+)?(?:delete|remove|erase)\b|\b(?:edit|change|move|update|correct)\b[^.]*\b(?:entry|entries|log|logged)\b|\btime of my\b/i;
 
     // ---- turn the AI's "actions" into cards (refusing anything not allowed) ----
     function checkActions(list) {
       const res = { cards: [], timeCards: [], refused: [] };
       (Array.isArray(list) ? list : []).forEach(a => {
-        const name = String(a && a.name || ''), def = Object.prototype.hasOwnProperty.call(AI_ACTIONS, name) ? AI_ACTIONS[name] : null;
-        if (!def) { res.refused.push('I cannot do that from chat.'); return; }
-        const args = Object.assign({}, a.args && typeof a.args === 'object' ? a.args : {});
+        const n = normalizeAction(a), name = n.name, args = n.args, def = Object.prototype.hasOwnProperty.call(AI_ACTIONS, name) ? AI_ACTIONS[name] : null;
+        if (!def) { res.refused.push('I cannot do that from chat.'); res.debug = (res.debug || '') + ' unknown action "' + String(a && a.name).slice(0, 40) + '"'; return; }
         if (def.needsId) {
           const ref = aiIdMap[String(args.id || '')];
           if (!ref || ref.t !== def.needsId) { res.refused.push(NF); return; }
@@ -3415,7 +3538,7 @@
         '8. "time" is HH:MM in 24-hour format. Use the time the user says. If they give none, use the time now. If they say last night or yesterday, set day="yesterday", otherwise day="today".',
         '9. Do not add anything already in the ALREADY LOGGED list unless the user clearly wants it again.',
         '10. Use "notes" only if nothing else fits.',
-        '11. STAY IN SCOPE (typos and plain questions about the user\'s own words are never out of scope). You only help with this Daily Log: logging entries, the user\'s water, food, fibre, medicines, symptoms, stool, sleep and weight, their goals and streaks, and simple routine tips based on their own log. For anything else (news, coding, homework, general chat, other apps) reply with one short friendly line like "I can only help with your Daily Log." and set action="none".',
+        '11. STAY IN SCOPE (typos and plain questions about the user\'s own words are never out of scope). You only help with this Daily Log: logging entries, the user\'s water, food, fibre, medicines, symptoms, stool, sleep and weight, their goals and streaks, and simple routine tips based on their own log. Changing, editing or deleting the user\'s own logs, to-dos, reminders, categories, times and app settings is IN SCOPE (see rule 26). For anything else (news, coding, homework, general chat, other apps) reply with one short friendly line like "I can only help with your Daily Log." and set action="none".',
         need.water && '12. Timing advice (for example "when should I drink water?"): look at the time now, the last water entry, and the meals logged today. Suggest small amounts (about 150 to 250 ml) spaced through the day, small sips close to a meal, and a proper glass about 30 to 45 minutes after a meal. Always say the reason in one short sentence. Never go over the daily target by a lot.',
         '13. You are not a doctor. Do not diagnose. If the user reports blood, strong pain or something worrying, tell them in one short line to talk to a doctor, and still log it.',
         '14. If you are unsure what the user means or a time or amount is missing, ask ONE short question instead of guessing.\n' +
@@ -3551,6 +3674,15 @@
           chatHistory.push({ role: 'model', text: 'Done. Added ' + n + '.', debug: 'local, no AI call' });
           renderChat(); return;
         }
+      }
+      // common change requests are handled here with no AI call
+      const lcmd = localCommand(text);
+      if (lcmd) {
+        if (lcmd.cards) {
+          chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') p.status = 'replaced'; }));
+          chatHistory.push({ role: 'model', text: lcmd.reply, proposals: lcmd.cards, debug: 'local command, no AI call' });
+        } else chatHistory.push({ role: 'model', local: true, text: lcmd.msg, debug: 'local command, nothing changed' });
+        renderChat(); return;
       }
       // common lines are handled here with no AI call
       const lp = localParse(fixTypos(text));
@@ -3688,16 +3820,17 @@
           return;
         }
       }
-      let replyText = out.reply;
-      if (act.refused.length) {
-        const none = !act.cards.length && !entries.length && !todoProps.length && !remProps.length && !(out.plan);
-        replyText = none ? 'I did not change anything. ' + act.refused.join(' ') : out.reply + ' (Not possible: ' + act.refused.join(' ') + ')';
-      }
       const planProps = [];
       if (out.plan && window.__planClean) { const pl = window.__planClean(out.plan); if (pl) planProps.push({ cat: 'plan', text: pl.title, plan: pl, day: 'today', time: '', status: 'pending' }); }
-      const openT = ['todo', 'plans', 'reminders', 'leaderboard', 'settings', 'water', 'waterplan', 'bottle', 'snippets'].includes(out.open) ? out.open : '';
+      // Nothing to show as a card: say only the plain reason (no "I will ... Okay?", no Open button).
+      let replyText = out.reply;
+      const nothing = !act.cards.length && !entries.length && !todoProps.length && !remProps.length && !planProps.length;
+      if (nothing && act.refused.length) replyText = 'I did not change anything. ' + Array.from(new Set(act.refused)).join(' ');
+      else if (nothing && LOGCHG_RE.test(text)) replyText = 'I could not find that entry today or yesterday.';
+      else if (act.refused.length) replyText = out.reply + ' (Not possible: ' + Array.from(new Set(act.refused)).join(' ') + ')';
+      const openT = !(nothing && (act.refused.length || LOGCHG_RE.test(text))) && ['todo', 'plans', 'reminders', 'leaderboard', 'settings', 'water', 'waterplan', 'bottle', 'snippets'].includes(out.open) ? out.open : '';
       const noted = window.__memAdd ? window.__memAdd(out.remember) : [];
-      const extra = { open: openT, noted: noted, debug: aiRouteInfo() };
+      const extra = { open: openT, noted: noted, debug: aiRouteInfo() + (act.debug ? ' |' + act.debug : '') };
 
       if (out.action === 'add_pending') {
         let n = 0;
@@ -4691,12 +4824,12 @@
       const act = btn.dataset.act;
       if (act === 'all') {
         let n = 0;
-        m.proposals.forEach(p => { if (p.status === 'pending') { addProposal(p); n++; } });
-        if (n) { saveData(); renderMain(); showToast('Added ' + n + ' entries'); }
+        m.proposals.forEach(p => { if (p.status === 'pending') { addProposal(p); if (p.cat !== 'action') n++; } });
+        saveData(); renderMain(); if (n) showToast('Added ' + n + ' entries');
       } else {
         const pr = m.proposals[Number(btn.dataset.p)];
         if (!pr || pr.status !== 'pending') return;
-        if (act === 'add') { addProposal(pr); saveData(); renderMain(); if (pr.cat !== 'action' || pr.status === 'added') showToast(pr.cat === 'action' ? 'Done' : 'Added'); }
+        if (act === 'add') { addProposal(pr); saveData(); renderMain(); if (pr.cat !== 'action') showToast('Added'); }
         else if (act === 'skip') { pr.status = 'skipped'; if (pr.cat === 'reminder' && window.__remSkip) window.__remSkip(pr); }
       }
       renderChat();

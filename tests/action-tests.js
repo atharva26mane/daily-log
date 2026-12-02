@@ -5,6 +5,7 @@
 //   3. a cancelled card   -> Skip changes nothing
 const { chromium } = require('playwright');
 const path = require('path');
+const fs = require('fs');
 
 let bad = 0;
 const ok = (c, n, x) => { if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  ' + (x || ''))); };
@@ -103,7 +104,8 @@ const BLOCKED = ['sign_out', 'delete_account', 'delete_data', 'backup_import', '
   await pg.waitForTimeout(1500);
   await pg.evaluate(HELPERS);
   // The helpers use `make(T)` with functions; send them as source text each time.
-  const run = (user, make) => pg.evaluate(([u, m]) => window.__T.ask(u, eval('(' + m + ')')), [user, make.toString()]);
+  // The "Hey assistant," start keeps the local command parser out, so these tests exercise the AI route (mocked).
+  const run = (user, make) => pg.evaluate(([u, m]) => window.__T.ask('Hey assistant, ' + u, eval('(' + m + ')')), [user, make.toString()]);
 
   for (const c of CASES) {
     await pg.evaluate(() => window.__T.seed());
@@ -179,6 +181,119 @@ const BLOCKED = ['sign_out', 'delete_account', 'delete_data', 'backup_import', '
   ok(st.state.length < 3000, 'site state is short (under 3000 characters)', String(st.state.length));
   const plain = await pg.evaluate(() => { chatHistory.length = 0; chatHistory.push({ role: 'user', text: 'had poha and an iron tablet' }); return buildChatSystem(chatNeeds()); });
   ok(plain.indexOf('SITE STATE') < 0 && plain.indexOf('26. CHANGES') < 0, 'a plain logging request does not get the site state or the change rules');
+
+  // ===== fixes from the S23 test =====
+  // helper: send plain text exactly as typed (so the local command parser sees it); the mock AI is only used if it is called
+  const say = (user, makeSrc) => pg.evaluate(([u, m]) => window.__T.ask(u, m ? eval('(' + m + ')') : () => ({ reply: 'I can only help with your Daily Log.', action: 'none' })), [user, makeSrc || '']);
+  const clickAdd = () => pg.evaluate(() => window.__T.click('add'));
+
+  // 1. wake / sleep / meal times: every way of writing a time, wake already set and wake empty
+  const TIMES = [
+    ['change my wake time to 6:45 am', { wake: '06:45' }], ['change my wake time to 6:45', { wake: '06:45' }], ['change my wake time to 06:45', { wake: '06:45' }],
+    ['set my wake time to 6.45 am', { wake: '06:45' }], ['change wake time to 6:45 AM', { wake: '06:45' }], ['Please change my wake time to 7 am', { wake: '07:00' }],
+    ['change my sleep time to 10:45 pm', { bed: '22:45' }], ['set my sleep time to 10:45', { bed: '22:45' }], ['change my bedtime to 23:15', { bed: '23:15' }],
+    ['set breakfast to 8:15', { breakfast: '08:15' }], ['set my dinner time to 8:45', { dinner: '20:45' }], ['set lunch to 1:15 pm', { lunch: '13:15' }],
+    ['change my wake time to 6:45 am and sleep at 11 pm', { wake: '06:45', bed: '23:00' }]
+  ];
+  for (const [user, want] of TIMES) {
+    for (const mode of ['wake already set', 'wake empty']) {
+      await pg.evaluate(m => { window.__T.seed(); if (m === 'wake empty') { SETTINGS.profile = {}; } }, mode);
+      const r = await say(user);
+      const emptyAndOnlyOne = mode === 'wake empty' && !(want.wake && want.bed);
+      if (emptyAndOnlyOne && !want.wake) { // sleep alone while wake is empty: needs wake too
+        ok(r.calls === 0 && r.cards.length === 0 && /I did not change anything/.test(r.text) && /wake-up time and a sleep time/.test(r.text), 'times (' + mode + '): "' + user + '" asks for the other time', JSON.stringify(r)); continue;
+      }
+      if (mode === 'wake empty' && want.wake && !want.bed) {
+        ok(r.calls === 0 && r.cards.length === 0 && /sleep time/.test(r.text) && !/I will/.test(r.text), 'times (' + mode + '): "' + user + '" asks for the sleep time too, plainly', JSON.stringify(r)); continue;
+      }
+      await clickAdd();
+      const prof = await pg.evaluate(() => JSON.stringify(Object.assign({}, SETTINGS.profile, SETTINGS.mealTimes)));
+      const pj = JSON.parse(prof);
+      ok(r.calls === 0 && r.cards.length === 1 && Object.keys(want).every(k => pj[k] === want[k]), 'times (' + mode + '): "' + user + '" -> ' + JSON.stringify(want), JSON.stringify([r, pj]));
+    }
+  }
+  // the same request when the AI names it differently, or writes the time differently
+  const AIFORMS = [
+    ["set_times", { wake: '6:45 am' }], ["set_times", { wake: '6:45' }], ["set_times", { wake: '06:45' }], ["set_times", { wake: '6.45 am' }],
+    ["set_wake_time", { time: '6:45 am' }], ["change_wake_time", { value: '06:45' }], ["wake_time", { wake_time: '6:45 am' }],
+    ["setting_set", { key: 'wake_time', value: '6:45 am' }], ["setting_set", { key: 'wake', value: '06:45' }], ["Set-Times", { wake_time: '6:45 am' }]
+  ];
+  for (const [name, args] of AIFORMS) {
+    await pg.evaluate(() => window.__T.seed());
+    const r = await say('Hey assistant, change my wake time to 6:45 am', '() => ({ reply: "I will change your wake time to 6:45 am. Okay?", actions: [{ name: ' + JSON.stringify(name) + ', args: ' + JSON.stringify(args) + ' }] })');
+    await clickAdd();
+    const w = await pg.evaluate(() => SETTINGS.profile.wake);
+    ok(r.calls === 1 && r.cards.length === 1 && w === '06:45' && !/Not possible/.test(r.text), 'AI wrote ' + name + ' ' + JSON.stringify(args) + ' -> wake 06:45', JSON.stringify([r, w]));
+  }
+
+  // 2. delete / edit my own log entries
+  await pg.evaluate(() => window.__T.seed());
+  let r = await say('delete my last idli entry');
+  ok(r.calls === 0 && r.cards.length === 1 && /Delete entry \(today\)/.test(r.cards[0].title) && /idli/.test(r.cards[0].text), 'delete my last idli entry -> a delete card for the idli entry', JSON.stringify(r));
+  ok(await pg.evaluate(() => getDayEntries(getTodayKey()).length) === 3, 'the delete card alone deletes nothing');
+  await clickAdd();
+  ok(await pg.evaluate(() => getDayEntries(getTodayKey()).length) === 2 && await pg.evaluate(() => !!document.querySelector('#ai-undo.show')), 'Apply deletes it and the Undo bar shows');
+  await pg.evaluate(() => window.__aiUndoNow());
+  ok(await pg.evaluate(() => getDayEntries(getTodayKey()).length) === 3, 'Undo brings the entry back');
+  await pg.evaluate(() => window.__T.seed());
+  r = await say('delete the water I just logged');
+  ok(r.calls === 0 && r.cards.length === 1 && /water 250ml/.test(r.cards[0].text), 'delete the water I just logged -> the water entry', JSON.stringify(r));
+  await clickAdd();
+  ok(await pg.evaluate(() => getDayEntries(getTodayKey()).every(e => e.cat !== 'water')), 'the water entry is deleted after Apply');
+  await pg.evaluate(() => { window.__T.seed(); getDayEntries(getTodayKey()); allData[getTodayKey()].push({ id: 'e9', text: 'idli 2', cat: 'food', time: '09:30', createdAt: 9 }); });
+  r = await say('delete idli');
+  ok(r.calls === 0 && r.cards.length === 0 && /Which entry/.test(r.text), 'two idli entries and no "last" -> asks which one', JSON.stringify(r));
+  r = await say('delete my last idli entry');
+  ok(r.cards.length === 1 && /idli 2/.test(r.cards[0].text), '"last" picks the newest idli entry (09:30)', JSON.stringify(r));
+  await pg.evaluate(() => { window.__T.seed(); allData[getTodayKey()].push({ id: 'e8', text: 'breakfast: oats', cat: 'food', time: '08:05', createdAt: 8 }); });
+  r = await say('edit the time of my breakfast to 8:15');
+  await clickAdd();
+  ok(r.calls === 0 && r.cards.length === 1 && await pg.evaluate(() => allData[getTodayKey()].find(e => e.id === 'e8').time) === '08:15', 'edit the time of my breakfast to 8:15 -> 08:15 (the reading nearest its old time)', JSON.stringify(r));
+  // no local match: the AI (mocked) picks the entry from the site state
+  await pg.evaluate(() => window.__T.seed());
+  r = await say('edit the time of my breakfast to 8:15', '() => ({ reply: "I will change the time of idli 3 sambar to 8:15 AM. Okay?", actions: [act("log_edit", { id: __T.A("log", "idli"), time: "08:15" })] })');
+  await clickAdd();
+  ok(r.calls === 1 && r.cards.length === 1 && await pg.evaluate(() => allData[getTodayKey()].find(e => e.id === 'e2').time) === '08:15', 'no entry called breakfast: the AI picks idli and the card edits it', JSON.stringify(r));
+  await pg.evaluate(() => window.__T.seed());
+  r = await say('delete my last pizza entry');
+  ok(r.calls === 1 && r.cards.length === 0 && r.text === 'I could not find that entry today or yesterday.', 'no matching entry -> "I could not find that entry today or yesterday."', JSON.stringify(r));
+  r = await say('remove what I ate for the first meal', '() => ({ reply: "I can only help with your Daily Log.", action: "none" })');
+  ok(r.cards.length === 0 && r.text === 'I could not find that entry today or yesterday.', 'an off-topic AI answer to a delete request is replaced by the plain not-found message', JSON.stringify(r));
+  r = await say('remove what I ate for the first meal', '() => ({ reply: "I will delete idli 3 sambar. Okay?", actions: [act("log_delete", { id: __T.A("log", "idli") })] })');
+  ok(r.cards.length === 1 && /Delete entry/.test(r.cards[0].title), 'the AI route also reaches log_delete', JSON.stringify(r));
+
+  // 3. a refused request shows only the plain reason
+  await pg.evaluate(() => window.__T.seed());
+  r = await say('set my water goal to 9000');
+  ok(r.cards.length === 0 && r.text === 'I did not change anything. 9000 ml is too high. The goal can be 500 to 6000 ml.', 'set my water goal to 9000 -> only the plain reason', r.text);
+  const shown = async () => pg.evaluate(() => ({ open: !!document.querySelector('#chat-log .open-btn'), will: /I will/.test(document.getElementById('chat-log').textContent), btn: !!document.querySelector('#chat-log .prop-btn') }));
+  let sh = await shown();
+  ok(!sh.open && !sh.will && !sh.btn, 'refused: no "I will ... Okay?", no Open Settings button, no Apply button', JSON.stringify(sh));
+  r = await say('Hey assistant, set my water goal to 9000', '() => ({ reply: "I will set your water goal to 9000 ml. Okay?", open: "settings", plan: {}, actions: [act("set_water_goal", { ml: 9000 })] })');
+  sh = await shown();
+  ok(r.text === 'I did not change anything. 9000 ml is too high. The goal can be 500 to 6000 ml.' && !sh.open && !sh.will, 'the AI route: same plain reason, even with plan:{} and open:"settings" in the answer', JSON.stringify([r.text, sh]));
+  r = await say('Hey assistant, change the volume to 11', '() => ({ reply: "I will change the volume. Okay?", actions: [{ name: "set_volume", args: { level: 11 } }] })');
+  ok(r.cards.length === 0 && r.text === 'I did not change anything. I cannot do that from chat.', 'an action that does not exist -> plain reason only', r.text);
+
+  // 4. Apply and Undo are visible: take pictures of each state (390 x 844 phone)
+  await pg.setViewportSize({ width: 390, height: 844 });
+  // offline, the sign-in screen sits on top of the app; hide it so the pictures show the app as a signed-in person sees it
+  await pg.evaluate(() => { window.__T.seed(); ['auth-gate', 'wp2-ci'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = 'none'; }); document.getElementById('chat-modal').classList.add('open'); });
+  await say('change my theme to volcano');
+  await pg.evaluate(() => document.getElementById('toast').classList.remove('show')); // a toast from the previous test would still be fading out
+  await pg.waitForTimeout(400);
+  const dir = path.resolve(process.env.DL_SHOTS || path.join(__dirname, '..', 'shots')); fs.mkdirSync(dir, { recursive: true });
+  await pg.screenshot({ path: path.join(dir, '1-card-waiting.png') });
+  const s1 = await pg.evaluate(() => ({ btns: Array.from(document.querySelectorAll('#chat-log .prop-btn')).map(b => b.textContent + ':' + (b.getBoundingClientRect().width > 20)), theme: UI_SET.theme.get(), bar: document.getElementById('ai-undo') && document.getElementById('ai-undo').classList.contains('show') }));
+  ok(s1.btns.join() === 'Apply:true,Skip:true' && s1.theme === 'forest' && !s1.bar, 'state 1: the card shows Apply and Skip; nothing has changed; no Undo bar', JSON.stringify(s1));
+  await clickAdd(); await pg.waitForTimeout(450);
+  await pg.screenshot({ path: path.join(dir, '2-after-apply.png') });
+  const s2 = await pg.evaluate(() => { const b = document.getElementById('ai-undo'), r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const t = document.getElementById('toast'); return { theme: UI_SET.theme.get(), state: document.querySelector('#chat-log .prop-state').textContent, bar: b.classList.contains('show'), text: b.textContent, onTop: !!(el && b.contains(el)), within: r.bottom <= innerHeight && r.top >= 0, toast: t && t.classList.contains('show') }; });
+  ok(s2.theme === 'volcano' && /Done/.test(s2.state) && s2.bar && /Done: Theme/.test(s2.text) && s2.onTop && s2.within && !s2.toast, 'state 2: after Apply the card says Done, the Undo bar is visible on top, no toast covers it', JSON.stringify(s2));
+  await pg.evaluate(() => window.__aiUndoNow()); await pg.waitForTimeout(450);
+  await pg.screenshot({ path: path.join(dir, '3-after-undo.png') });
+  const s3 = await pg.evaluate(() => ({ theme: UI_SET.theme.get(), state: document.querySelector('#chat-log .prop-state').textContent, bar: document.getElementById('ai-undo').classList.contains('show') }));
+  ok(s3.theme === 'forest' && s3.state === 'Undone' && !s3.bar, 'state 3: after Undo the card says Undone and the theme is back', JSON.stringify(s3));
 
   ok(errs.length === 0, 'no page errors', errs.join(' | '));
   await b.close();
