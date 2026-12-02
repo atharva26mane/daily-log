@@ -2598,6 +2598,10 @@
         busy: 'AI is busy, try again in a minute.',
         offline: 'No internet, or AI cannot be reached. Try again.',
         slow: 'AI took too long. Try again.',
+        shape: "Didn't get that. Try again.",
+        unsure: "Didn't get that. Try again.",
+        notallowed: 'AI is not switched on for your account yet. Ask the admin.',
+        auth: 'Please sign in again.',
         key: 'AI is not set up on this phone.',
         nokey: 'AI is not set up on this phone.'
       })[why] || 'AI could not answer. Try again.';
@@ -2618,7 +2622,7 @@
       try { return (localStorage.getItem(GROQ_KEY_STORAGE) || '').trim() || cloudKey('groq'); } catch (e) { return ''; }
     }
     // "Is any AI key saved?" (the rest of the app only asks this)
-    function getAiKey() { return getGroqKey() || getGeminiKey(); }
+    function getAiKey() { return getGroqKey() || getGeminiKey() || (window.__aiOn && window.__aiOn() ? 'server' : ''); }
     function setAiKey(v) {
       try {
         if (v) localStorage.setItem(AI_KEY_STORAGE, v);
@@ -2690,9 +2694,29 @@
       }
     }
 
-    // Tries Groq first, then Gemini. Retries once when a service is busy. Returns the answer text or null.
+    // Tries the server function first, then (until the old path is removed) the keys on this phone.
+    // Returns the answer text or null. The reason for a failure is in aiLastWhy / aiLastError.
+    let aiLastRoute = '', aiLastBytes = 0, aiServerFails = 0, aiServerPausedUntil = 0, aiServerLastWhy = 'busy';
+    function aiRouteInfo() { return (aiLastRoute || 'no call') + ' | ' + aiLastBytes + ' B sent'; }
     async function aiGenerate(body, timeoutMs) {
-      aiLastError = ''; aiLastWhy = '';
+      aiLastError = ''; aiLastWhy = ''; aiLastRoute = '';
+      try { aiLastBytes = JSON.stringify(body).length; } catch (e) { aiLastBytes = 0; }
+      let triedServer = false;
+      if (window.__aiOn && window.__aiOn() && window.__aiServer) {
+        triedServer = true;
+        if (Date.now() < aiServerPausedUntil) {
+          aiLastError = 'server paused for 2 minutes after 3 failures'; aiLastWhy = aiServerLastWhy; aiLastRoute = 'server paused';
+        } else {
+          let r = await window.__aiServer(body, timeoutMs);
+          if (!r.text && r.why === 'offline') { await sleep(900); r = await window.__aiServer(body, timeoutMs); }
+          if (r.text) { aiServerFails = 0; aiLastRoute = 'server ' + (r.provider || '') + ' ' + (r.model || ''); return r.text; }
+          aiLastError = 'server: ' + (r.detail || r.why || 'error') + (r.status ? ' (HTTP ' + r.status + ')' : ''); aiLastWhy = r.why || 'other'; aiLastRoute = 'server failed';
+          if (r.why !== 'notallowed' && r.why !== 'auth') {
+            aiServerLastWhy = aiLastWhy;
+            if (++aiServerFails >= 3) { aiServerPausedUntil = Date.now() + 120000; aiServerFails = 0; }
+          }
+        }
+      }
       const plan = [];
       const gq = getGroqKey(), gm = getGeminiKey();
       if (gq) GROQ_MODELS.forEach(m => plan.push(['groq', m, gq]));
@@ -2704,7 +2728,7 @@
         } catch (e) {}
         order.forEach(m => plan.push(['gemini', m, gm]));
       }
-      if (!plan.length) { aiLastError = 'No key saved'; aiLastWhy = 'nokey'; return null; }
+      if (!plan.length) { if (!triedServer) { aiLastError = 'No key saved'; aiLastWhy = 'nokey'; } return null; }
       let skipKind = '';
       for (const [kind, model, key] of plan) {
         if (kind === skipKind) continue;
@@ -2712,49 +2736,232 @@
         if (r.error && r.retry) { aiLastError = r.error; aiLastWhy = r.why || ''; await sleep(900); r = await callProvider(kind, model, key, body, timeoutMs); }
         if (r.text) {
           if (kind === 'gemini') { try { localStorage.setItem(AI_MODEL_STORAGE, model); } catch (e) {} }
+          aiLastRoute = 'old keys ' + kind + ' ' + model;
           return r.text;
         }
-        aiLastError = r.error || aiLastError; aiLastWhy = r.why || aiLastWhy;
+        aiLastError = (aiLastError && triedServer && aiLastError.indexOf('server') === 0 ? aiLastError + ' / ' : '') + (r.error || ''); aiLastWhy = r.why || aiLastWhy;
         if (!r.next) skipKind = kind; // busy, wrong key or offline: skip this service, go to the next one
       }
       return null;
     }
 
-    // Quick sorting of one line. Returns a category id, or null.
+    // =========================================================================
+    // 6c. AI v2: the local parser answers common lines first (no AI call).
+    // It is built on KEYWORDS, so it gives the same category as detectCategory.
+    // =========================================================================
+    const WATER_MIN_ML = 20, WATER_MAX_ML = 3000;
+    // Your own sizes: the 4 quick water buttons (long-press to change) and My water bottle.
+    // katori = button 1, glass = button 2, cup = button 3, bottle = My water bottle (or button 4 if not set).
+    function waterUnits() {
+      const q = Array.isArray(SETTINGS.quickMl) && SETTINGS.quickMl.length === 4 && SETTINGS.quickMl.every(x => x >= 10 && x <= 2000) ? SETTINGS.quickMl : [100, 200, 250, 500];
+      const b = Number(SETTINGS.bottle && SETTINGS.bottle.size);
+      return { katori: q[0], glass: q[1], cup: q[2], bottle: b >= 100 && b <= 5000 ? Math.round(b) : q[3] };
+    }
+    function waterUnitsText() { const u = waterUnits(); return '1 katori = ' + u.katori + 'ml, 1 glass = ' + u.glass + 'ml, 1 cup = ' + u.cup + 'ml, 1 bottle = ' + u.bottle + 'ml'; }
+    const NUMW = { a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, five: 5, paanch: 5, panch: 5, half: 0.5, aadha: 0.5, adha: 0.5 };
+    // How much water does this line say? { ml, ok, why }  why: 'none' (no amount), 'unit' (a small number with no unit), 'range'
+    function parseWaterAmount(text) {
+      const t = ' ' + String(text || '').toLowerCase()
+        .replace(/\b\d{1,2}:\d{2}\s*(?:am|pm|a\.m\.|p\.m\.)?/g, ' ')
+        .replace(/\b\d{1,2}\.\d{2}\s*(?:am|pm|a\.m\.|p\.m\.)/g, ' ')
+        .replace(/\b(?:at|by|@)\s*\d{1,2}\b(?:\s*(?:am|pm))?/g, ' ')
+        .replace(/\b\d{1,2}\s*(?:am|pm)\b/g, ' ') + ' ';
+      const U = waterUnits();
+      const re = /(?<![a-z])(\d+(?:\.\d+)?|a|an|one|two|three|four|five|half|ek|do|teen|char|paanch|panch|aadha|adha)?\s*(ml|millilit(?:er|re)s?|lit(?:er|re)s?|ltr|l|glass(?:es)?|cups?|katoris?|bottles?)\b/g;
+      let total = 0, found = false, m;
+      while ((m = re.exec(t))) {
+        const u = /^m/.test(m[2]) ? 'ml' : /^(l|lit|ltr)/.test(m[2]) ? 'l' : /^g/.test(m[2]) ? 'glass' : /^c/.test(m[2]) ? 'cup' : /^k/.test(m[2]) ? 'katori' : 'bottle';
+        const n = m[1] == null ? null : (NUMW[m[1]] != null ? NUMW[m[1]] : parseFloat(m[1]));
+        if (u === 'ml' || u === 'l') { if (n == null || NUMW[m[1]] != null && m[1] !== 'half') continue; total += u === 'ml' ? n : n * 1000; found = true; }
+        else if (n == null) { if (u === 'bottle') return { ml: 0, ok: false, why: 'none' }; total += U[u]; found = true; }
+        else { total += n * U[u]; found = true; }
+      }
+      if (!found) {
+        const bare = /(?:^|[^\d.])(\d{1,4})(?![\d.]*\d)/.exec(t.replace(/\b\d+(?:\.\d+)?\s*(?:kg|g)\b/g, ' '));
+        if (!bare) return { ml: 0, ok: false, why: 'none' };
+        const n = +bare[1];
+        if (n < WATER_MIN_ML) return { ml: n, ok: false, why: 'unit' };
+        total = n;
+      }
+      total = Math.round(total);
+      return { ml: total, ok: total >= WATER_MIN_ML && total <= WATER_MAX_ML, why: total >= WATER_MIN_ML && total <= WATER_MAX_ML ? '' : 'range' };
+    }
+
+    // Every category whose KEYWORDS match this line, in priority order (detectCategory returns the first one).
+    function matchedCats(text) {
+      const clean = (text || '').trim().toLowerCase(), out = [];
+      for (const catId of KEYWORD_PRIORITY) {
+        const target = catId === 'medicines' ? clean.replace(/\bice\s+cream\b/g, ' ') : clean;
+        if ((KEYWORDS[catId] || []).some(kw => keywordMatches(target, kw))) out.push(catId);
+      }
+      return out;
+    }
+    // Category for quick sort: only when exactly one visible category matches. Otherwise null (the AI decides).
+    function localCat(text) {
+      const t = String(text || '').trim();
+      if (!t || t.length > 160 || REL_RE.test(t)) return null;
+      const cats = matchedCats(t);
+      if (cats.length !== 1) return null;
+      const d = CATEGORIES.find(c => c.id === cats[0]);
+      return d && !d.hidden ? cats[0] : null;
+    }
+
+    const NEG_RE = /\b(not|never|skip|skipped|skipping|forgot|forget|missed|miss|without|didn'?t|did not|don'?t|nahi|nahin|nhi|bhool|bhul|bhoola)\b|\bno\b/i;
+    const DAYW_RE = /\b(yesterday|last night|day before|kal|parso)\b/i;
+    const QUEST_RE = /\?|^\s*(how|what|when|why|which|where|should|can|could|is|are|kya|kab|kaise|kitna)\b/i;
+    // Sentences about feelings or cause and effect are for the AI, not for keyword matching.
+    const REL_RE = /\b(felt|feel|feeling|after|before|because|while|since|during|due to|made me|makes me)\b/i;
+    const COMPOUND_RE = /\b(and|then|also|aur)\b|[,;&+]/i;
+    const REM_LEAD = /^(?:remind me to|remind me|reminder to)\s+/i;
+    const TODO_LEAD = /^(?:to-?do:?\s*|to do:?\s*|need to\s+|have to\s+|remember to\s+|don'?t forget to\s+)|^(?=(?:buy|call)\b)/i;
+    function stripWhenBits(s) {
+      return String(s || '')
+        .replace(/\b(?:at|by|@)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?/gi, ' ')
+        .replace(/\b\d{1,2}[:.]\d{2}\s*(?:am|pm|a\.m\.|p\.m\.)?/gi, ' ')
+        .replace(/\b\d{1,2}\s*(?:am|pm)\b/gi, ' ')
+        .replace(/\b(today|tomorrow|tmrw|tonight|daily|every ?day)\b/gi, ' ')
+        .replace(/\s+/g, ' ').replace(/^[\s,.\-]+|[\s,.\-]+$/g, '');
+    }
+    // One line -> cards, or "not sure". { sure:true, items:[...], reply } | { sure:false, why, ask? }
+    function localParse(raw) {
+      const text = String(raw || '').trim().replace(/\s+/g, ' ');
+      const no = (why, ask) => ({ sure: false, why, ask: ask || '' });
+      if (!text) return no('empty');
+      if (text.length > 120 || text.split(' ').length > 10) return no('long line');
+      if (QUEST_RE.test(text)) return no('question');
+      if (REL_RE.test(text)) return no('feeling or cause in the sentence');
+      if (DAYW_RE.test(text)) return no('other day');
+      const times = window.__nlpTimes ? window.__nlpTimes(text) : [];
+      const distinct = Array.from(new Set(times.map(f => f.time)));
+      if (distinct.length > 1 || times.some(f => f.ambiguous)) return no('time not clear');
+
+      let m = REM_LEAD.exec(text);
+      if (m) {
+        if (COMPOUND_RE.test(text)) return no('more than one thing');
+        if (!distinct.length) return no('reminder without a time');
+        const label = stripWhenBits(text.slice(m[0].length)).replace(/^to\s+/i, '');
+        if (!label) return no('reminder without a name');
+        const p = { cat: 'reminder', text: label.slice(0, 40), time: distinct[0], repeat: /\b(daily|every ?day)\b/i.test(text) ? 'daily' : 'today', replaces: '', remove: false, day: 'today', status: 'pending' };
+        if (window.__nlpFix) window.__nlpFix(p, text, 1);
+        return { sure: true, items: [p], reply: 'I will remind you to ' + p.text + ' at ' + p.time + '. Okay?' };
+      }
+      m = TODO_LEAD.exec(text);
+      if (m) {
+        if (COMPOUND_RE.test(text) || NEG_RE.test(text)) return no('more than one thing');
+        const label = stripWhenBits(text.slice(m[0].length));
+        if (label.length < 3) return no('to-do without a name');
+        const p = { cat: 'todo', text: label.slice(0, 80), when: 'today', time: distinct[0] || '', day: 'today', status: 'pending' };
+        if (window.__nlpFix) window.__nlpFix(p, text, 1);
+        return { sure: true, items: [p], reply: 'I will add "' + p.text + '" to your to-dos. Okay?' };
+      }
+
+      if (NEG_RE.test(text)) return no('negation');
+      const cats = matchedCats(text);
+      if (cats.length !== 1) return no(cats.length ? 'more than one category' : 'no keyword matched');
+      const cat = cats[0], def = CATEGORIES.find(c => c.id === cat);
+      if (!def || def.hidden) return no('hidden category');
+      let body = text;
+      if (cat === 'water') {
+        const w = parseWaterAmount(text);
+        if (!w.ok) return no('water amount', w.why === 'range' ? 'That looks like ' + w.ml + ' ml, which is too much or too little for one drink. How much did you drink? For example "250 ml".' : 'How much water was it? For example "250 ml" or "1 glass".');
+        body = 'water ' + w.ml + 'ml';
+      } else if (cat === 'weight') {
+        const mw = /(\d{2,3}(?:\.\d+)?)\s*kg/i.exec(text);
+        if (!mw || +mw[1] < 20 || +mw[1] > 300) return no('weight not clear');
+      } else if (cat !== 'sleep') {
+        body = stripWhenBits(text) || text;
+      }
+      const time = distinct[0] || getCurrentHHMM();
+      return { sure: true, items: [{ cat, text: body, time, day: 'today', status: 'pending' }], reply: 'I will add "' + body + '" to ' + def.name + (distinct.length ? ' at ' + time : '') + '. Okay?' };
+    }
+
+    // ---- what the AI needs for this message (so the request stays small) ----
+    function chatNeeds() {
+      const us = chatHistory.filter(m => m.role === 'user').slice(-3).map(m => m.text).join(' ').toLowerCase();
+      return {
+        water: /water|paani|pani|glass|katori|bottle|\bml\b|litre|thirst|hydrat|drink|urine|sip|stool|constipat|fibre|fiber/.test(us),
+        todo: /to-?do|remind|remember|forget|need to|have to|should|must|want to|will |going to|plan|task|tomorrow|next week|this week|buy|call|appointment|every ?day|daily/.test(us),
+        plan: !!window.__planMode || /\bplan\b|goal|habit|gain |lose |in a year|in \d+ (weeks?|months?)/.test(us),
+        app: /\b(how|where|which|open|show|find|setting|button|screen|feature|leaderboard|snippet|backup|theme|what is)\b/.test(us),
+        history: /yesterday|last (night|week)|week|days|average|trend|so far|compare|usually/.test(us),
+        gudlax: /gudlax|syrup|laxative/.test(us)
+      };
+    }
+
+    // ---- check every AI answer before cards are shown ----
+    function nearNow(hhmm) {
+      const a = timeToSortMinutes(hhmm), b = timeToSortMinutes(getCurrentHHMM());
+      return Math.abs(a - b) <= 15;
+    }
+    function cardTimesOk(out, userText, cards) {
+      if (!window.__timesMatch) return true;
+      const ut = window.__timesIn ? window.__timesIn(userText) : [];
+      const userOk = !ut.length || cards.every(c => !c.time || ut.indexOf(c.time) >= 0 || nearNow(c.time));
+      return userOk && window.__timesMatch(out.reply, cards);
+    }
+    // Returns { bad, debug } (wrong shape), { ask, debug } (ask the user, show no cards) or { ok, entries }.
+    function checkChatOut(out, userText) {
+      const bad = d => ({ bad: true, debug: 'wrong shape: ' + d });
+      if (!out || typeof out !== 'object' || Array.isArray(out)) return bad('not an object');
+      if (typeof out.reply !== 'string' || !out.reply.trim() || out.reply.length > 1500) return bad('reply');
+      for (const k of ['entries', 'todos', 'reminders']) {
+        if (out[k] != null && (!Array.isArray(out[k]) || out[k].length > 10)) return bad(k);
+      }
+      if (out.action != null && !['propose', 'add_pending', 'none'].includes(out.action)) return bad('action');
+      for (const e of (out.entries || [])) {
+        if (!e || typeof e !== 'object' || typeof e.text !== 'string' || typeof e.category !== 'string' || e.text.length > 300) return bad('entry');
+        if (e.time != null && typeof e.time !== 'string') return bad('entry time');
+      }
+      for (const e of (out.todos || [])) if (!e || typeof e.text !== 'string') return bad('to-do');
+      for (const e of (out.reminders || [])) if (!e || typeof e.label !== 'string') return bad('reminder');
+      if (out.action === 'add_pending') return { ok: true, entries: [] };
+
+      const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
+      const entries = (out.entries || []).filter(e => e.text.trim()).map(e => Object.assign({}, e, { text: e.text.trim() }));
+      const askTime = { ask: 'I am not sure about the time. What time should I use? For example "3:45 pm".' };
+      for (const e of entries) {
+        if (!ids.includes(e.category)) return { ask: 'I am not sure which category "' + e.text.slice(0, 40) + '" belongs to. Tell me the category, for example "food" or "medicines".', debug: 'unknown category "' + String(e.category).slice(0, 30) + '"' };
+        if (e.time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(e.time)) return Object.assign({ debug: 'bad time "' + e.time + '"' }, askTime);
+      }
+      const waters = entries.filter(e => e.category === 'water');
+      for (const e of waters) {
+        const w = parseWaterAmount(e.text);
+        if (!w.ok) return { ask: w.why === 'range' ? 'That looks like ' + w.ml + ' ml, which is too much or too little for one drink. How much was it? For example "250 ml".' : 'How much water was it? For example "250 ml" or "1 glass".', debug: 'water "' + e.text.slice(0, 40) + '" -> ' + (w.why || 'bad') };
+        if (extractWaterMl(e.text) !== w.ml) e.text = 'water ' + w.ml + 'ml';
+      }
+      if (waters.length === 1) {
+        const uw = parseWaterAmount(userText);
+        if (uw.why === 'none' || (uw.ok && uw.ml !== extractWaterMl(waters[0].text))) return { ask: 'How much water was it? For example "250 ml" or "1 glass".', debug: 'water amount does not match what you wrote (' + (uw.ml || 'none') + ' vs ' + extractWaterMl(waters[0].text) + ')' };
+      }
+      return { ok: true, entries };
+    }
+
+    // Quick sorting of one line. Returns a category id, or null (reason in aiLastWhy: 'unsure', 'shape', or a network reason).
     async function aiClassify(text) {
       if (!getAiKey()) return null;
-      const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
+      const vis = CATEGORIES.filter(c => !c.hidden);
+      const ids = vis.map(c => c.id);
+      const lines = vis.map(c => '- ' + c.id + ': ' + c.name + (c.hint ? ' (' + c.hint + ')' : '') + ((KEYWORDS[c.id] || []).length ? '; words: ' + KEYWORDS[c.id].slice(0, 12).join(', ') : '')).join('\n');
       const prompt =
-        'You sort short personal health-diary lines into ONE category.\n' +
-        'Categories:\n' +
-        '- water: drinking water (e.g. "water 200", "1 glass")\n' +
-        '- food: meals, snacks, fruit, milk, curd, any eating\n' +
-        '- fibre: fibre supplements (Sunfiber, isabgol, psyllium, chia, Trulo, Lactifiber)\n' +
-        '- gudlax: Gudlax syrup / laxative syrup\n' +
-        '- stool: toilet / motion / stool details\n' +
-        '- medicines: medicines, tablets, iron, vitamins, probiotics, ointments, supplements (not fibre)\n' +
-        '- symptoms: pain, ulcer, acne, gas, bloating, itching, burning, blood, headache, anything feeling wrong\n' +
-        '- sleep: sleep or wake times\n' +
-        '- weight: body weight\n' +
-        '- notes: anything else\n' +
+        'You sort one short personal diary line into ONE of the user\'s own categories. The line may mix English with Hindi or Marathi words (katori, paani, sambar, chapati).\n' +
+        'Categories (answer with the id):\n' + lines + '\n' +
+        'If the line fits none of them, or is too unclear, answer "unsure". Do not guess.\n' +
         'Line: "' + text.replace(/"/g, "'") + '"';
       const raw = await aiGenerate({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 0,
           responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: { category: { type: 'STRING', enum: ids } },
-            required: ['category']
-          }
+          responseSchema: { type: 'OBJECT', properties: { category: { type: 'STRING', enum: ids.concat('unsure') } }, required: ['category'] }
         }
       }, AI_TIMEOUT_MS);
       if (!raw) return null;
       let cat = '';
-      try { cat = JSON.parse(raw).category; } catch (e) { cat = String(raw).trim().toLowerCase(); }
+      try { const j = JSON.parse(raw); cat = j && typeof j.category === 'string' ? j.category.trim() : ''; }
+      catch (e) { aiLastError = 'not valid JSON: ' + String(raw).slice(0, 60); aiLastWhy = 'shape'; return null; }
       if (ids.includes(cat)) return cat;
-      aiLastError = 'unexpected answer'; aiLastWhy = 'other';
+      if (cat === 'unsure') { aiLastError = 'AI was unsure'; aiLastWhy = 'unsure'; return null; }
+      aiLastError = 'unknown category "' + cat.slice(0, 30) + '"'; aiLastWhy = 'shape';
       return null;
     }
 
@@ -2777,7 +2984,8 @@
       '- Settings: your name, daily water goal, My water bottle, My plan (redo the setup questions), Categories (add, rename, hide), Theme, Weather sky, Text size, Vibration, Reminders, AI helper, Share as a picture, Invite a friend, Update app (shows the version), Send feedback, Backup and restore, Sign out.\n' +
       '- Alerts and invite links open the right screen in the app.';
 
-    function buildChatSystem() {
+    function buildChatSystem(need) {
+      need = need || chatNeeds();
       const dayKey = activeDateKey;
       const entries = sortEntries(getDayEntries(dayKey));
       const logged = entries.map(e => '- [' + e.cat + '] ' + e.time + ' ' + e.text).join('\n') || '(nothing logged yet)';
@@ -2791,20 +2999,19 @@
         'CATEGORIES (use the id):',
         cats,
         '',
-        'Keyword hints the app also uses for sorting: ' + JSON.stringify(KEYWORDS),
         'Water target is ' + WATER_TARGET_ML + ' ml per day. The day starts at 4 AM, so times from 00:00 to 03:59 belong to the previous day.',
         '',
         'RIGHT NOW (real clock): ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', time ' + getCurrentHHMM() + ' (24-hour), time zone ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'local') + '. Today in the app = ' + formatDisplayDate(getTodayKey()) + '.',
         'Date being logged in the app right now = ' + formatDisplayDate(dayKey) + (viewingPastDay ? ' (a PAST day the user opened)' : ' (today)') + '. Work out "yesterday", "last night", "this morning" and weekday names from these dates.',
         (SETTINGS.name ? 'The user\'s name is ' + SETTINGS.name + '.' : ''),
-        'Recent days (for context only): ' + [1, 2, 3].map(i => { const k = shiftDateKey(dayKey, -i); return formatDisplayDate(k) + ': water ' + getWaterTotal(getDayEntries(k)) + ' ml, ' + getDayEntries(k).length + ' entries'; }).join('; ') + '.',
+        need.history && 'Recent days (for context only): ' + [1, 2, 3].map(i => { const k = shiftDateKey(dayKey, -i); return formatDisplayDate(k) + ': water ' + getWaterTotal(getDayEntries(k)) + ' ml, ' + getDayEntries(k).length + ' entries'; }).join('; ') + '.',
         'Water drunk so far on this day: ' + getWaterTotal(entries) + ' ml.',
-        (window.__wp && !viewingPastDay ? window.__wp.summary() : ''),
+        (need.water && window.__wp && !viewingPastDay ? window.__wp.summary() : ''),
         'ALREADY LOGGED on this day:',
         logged,
-        'Gudlax taken last night (previous day): ' + yGud,
-        'OPEN TO-DOS (not done yet):\n' + (window.__todoSummary ? window.__todoSummary() : '(none)'),
-        (window.__aiCtx ? window.__aiCtx() : ''),
+        need.gudlax && 'Gudlax taken last night (previous day): ' + yGud,
+        need.todo && 'OPEN TO-DOS (not done yet):\n' + (window.__todoSummary ? window.__todoSummary() : '(none)'),
+        ((need.water || need.todo || need.plan || need.history) ? (window.__aiCtx ? window.__aiCtx() : '') : (window.__memCtx ? window.__memCtx() : '')),
         (window.__planMode ? '\nPLAN MODE IS ON. The user is here to plan a big goal, not to log. Act like a calm coach. Use rule 20: ask at most two short questions if you need the goal, the date or the starting point, otherwise build the plan now.' : ''),
         '',
         'RULES:',
@@ -2813,20 +3020,20 @@
         '3. If the user says yes/ok/add it/confirm about your last proposal, set action="add_pending" with empty entries. The app will save the pending ones.',
         '4. If you only need to ask something (for example the amount or time is missing) or just chat, set action="none" with empty entries.',
         '5. One entry per thing. Keep the user\'s own words and numbers. Never invent numbers, times or details. If the amount of water is missing, ask.',
-        '6. Water entries must look like "water 250ml". Convert: 1 glass = 200ml, 1 litre = 1000ml.',
+        '6. Water entries must look like "water 250ml". Convert with the user\'s own sizes: ' + waterUnitsText() + ', 1 litre = 1000ml. If the amount or the unit is unclear, ask. Never guess.',
         '7. Things the user did NOT do or skipped must also be saved, in the right category, with clear words, e.g. "iron tablet NOT taken" in medicines, "skipped lunch" in food. Never write ml in these.',
         '8. "time" is HH:MM in 24-hour format. Use the time the user says. If they give none, use the time now. If they say last night or yesterday, set day="yesterday", otherwise day="today".',
         '9. Do not add anything already in the ALREADY LOGGED list unless the user clearly wants it again.',
         '10. Use "notes" only if nothing else fits.',
         '11. STAY IN SCOPE (typos and plain questions about the user\'s own words are never out of scope). You only help with this Daily Log: logging entries, the user\'s water, food, fibre, medicines, symptoms, stool, sleep and weight, their goals and streaks, and simple routine tips based on their own log. For anything else (news, coding, homework, general chat, other apps) reply with one short friendly line like "I can only help with your Daily Log." and set action="none".',
-        '12. Timing advice (for example "when should I drink water?"): look at the time now, the last water entry, and the meals logged today. Suggest small amounts (about 150 to 250 ml) spaced through the day, small sips close to a meal, and a proper glass about 30 to 45 minutes after a meal. Always say the reason in one short sentence. Never go over the daily target by a lot.',
+        need.water && '12. Timing advice (for example "when should I drink water?"): look at the time now, the last water entry, and the meals logged today. Suggest small amounts (about 150 to 250 ml) spaced through the day, small sips close to a meal, and a proper glass about 30 to 45 minutes after a meal. Always say the reason in one short sentence. Never go over the daily target by a lot.',
         '13. You are not a doctor. Do not diagnose. If the user reports blood, strong pain or something worrying, tell them in one short line to talk to a doctor, and still log it.',
         '14. If you are unsure what the user means or a time or amount is missing, ask ONE short question instead of guessing.\n' +
-        '15. Water needs differ by person. Dark yellow or orange urine means drink more now. Pale or clear urine means they are well hydrated, so no extra water is needed. Constipation or hard stool needs steady water through the day (plus fibre), not one big drink. Heavy activity or heat means more. Use only what the person has logged or said, and never diagnose. For anything serious, suggest seeing a doctor.',
-        '16. TO-DO LIST. Things the user WANTS or NEEDS to do later are plans, not logs: chores, buying things, learning, appointments, "I should", "need to", "remember to", "tomorrow I will", "this week I want to". Put each one in "todos" (never in "entries"), one item per task, short plain words. "when" is one of: today, tomorrow, week (this week), 2weeks, month (this month). If they give a clock time, put it in "time" as HH:MM (24-hour), otherwise "" . Say in your reply where you will put it, like: "I will add buy bananas to your to-do for tomorrow. Okay?" Things already done go in "entries". Do not repeat tasks already in OPEN TO-DOS. If the user asks what is on their list, answer from OPEN TO-DOS in one or two short lines and set action="none" with empty entries and todos.',
-        '17. REMINDERS. If the user asks to be reminded, says they keep forgetting something, or describes a routine they want to keep (medicine, vitamin, stretching, a water habit), put it in "reminders" with a short "label", "time" (HH:MM, 24-hour) and "repeat" (daily, weekdays, weekends, today or tomorrow; today and tomorrow mean a one-time reminder). If they give no time, pick a sensible one (morning 08:30, evening 18:30, night 21:30) and say the time in your reply so they can change it. To change an existing reminder, set "replaces" to its exact label from REMINDERS SET, otherwise "". To stop or delete one ("stop my vitamin reminder", "remove the 9pm alert"), set "replaces" to its exact label and "remove" to true. Normally "remove" is false. Never create reminders the user did not ask for or hint at.',
-        '18. FIRST decide, for each thing the user says: DONE (past or just now: entries), PLAN (future, want, need, should, will, going to: todos), REMINDER (remind me, I forget, every day at: reminders), or QUESTION (answer in the reply). One message can hold several. Never put a plan in entries or a done thing in todos.',
-        '19. EXAMPLES (user says -> you return):\n' +
+        need.water && '15. Water needs differ by person. Dark yellow or orange urine means drink more now. Pale or clear urine means they are well hydrated, so no extra water is needed. Constipation or hard stool needs steady water through the day (plus fibre), not one big drink. Heavy activity or heat means more. Use only what the person has logged or said, and never diagnose. For anything serious, suggest seeing a doctor.',
+        need.todo && '16. TO-DO LIST. Things the user WANTS or NEEDS to do later are plans, not logs: chores, buying things, learning, appointments, "I should", "need to", "remember to", "tomorrow I will", "this week I want to". Put each one in "todos" (never in "entries"), one item per task, short plain words. "when" is one of: today, tomorrow, week (this week), 2weeks, month (this month). If they give a clock time, put it in "time" as HH:MM (24-hour), otherwise "" . Say in your reply where you will put it, like: "I will add buy bananas to your to-do for tomorrow. Okay?" Things already done go in "entries". Do not repeat tasks already in OPEN TO-DOS. If the user asks what is on their list, answer from OPEN TO-DOS in one or two short lines and set action="none" with empty entries and todos.',
+        need.todo && '17. REMINDERS. If the user asks to be reminded, says they keep forgetting something, or describes a routine they want to keep (medicine, vitamin, stretching, a water habit), put it in "reminders" with a short "label", "time" (HH:MM, 24-hour) and "repeat" (daily, weekdays, weekends, today or tomorrow; today and tomorrow mean a one-time reminder). If they give no time, pick a sensible one (morning 08:30, evening 18:30, night 21:30) and say the time in your reply so they can change it. To change an existing reminder, set "replaces" to its exact label from REMINDERS SET, otherwise "". To stop or delete one ("stop my vitamin reminder", "remove the 9pm alert"), set "replaces" to its exact label and "remove" to true. Normally "remove" is false. Never create reminders the user did not ask for or hint at.',
+        need.todo && '18. FIRST decide, for each thing the user says: DONE (past or just now: entries), PLAN (future, want, need, should, will, going to: todos), REMINDER (remind me, I forget, every day at: reminders), or QUESTION (answer in the reply). One message can hold several. Never put a plan in entries or a done thing in todos.',
+        need.todo && '19. EXAMPLES (user says -> you return):\n' +
         'a) "had 2 idli and sambar at 8" -> entries [food "2 idli with sambar" 08:00], todos [], reminders [].\n' +
         'b) "need to buy bananas tomorrow" -> todos [buy bananas, tomorrow], entries [], reminders [].\n' +
         'c) "I keep forgetting vitamin C" -> reminders [label "Vitamin C", 08:30, daily], reply: "I will remind you about Vitamin C every day at 8:30. Okay?"\n' +
@@ -2836,18 +3043,18 @@
         'g) "what do I have today?" -> action none, answer from OPEN TO-DOS in one or two short lines.\n' +
         'h) "move my vitamin reminder to 9" -> reminders [label "Vitamin C", 09:00, same repeat, replaces "Vitamin C"].\n' +
         'i) "stop the vitamin reminder" -> reminders [label "Vitamin C", replaces "Vitamin C", remove true].',
-        '20. PLANS (big goals over weeks or months, like gaining weight, finishing a course, building a habit). When the user clearly asks for a plan for a goal, or PLAN MODE is on, fill "plan" with: "title" (2 to 5 words), "why" (one line), "how" (2 to 3 short sentences: the way to reach it), "due" (the goal date as YYYY-MM-DD, or ""), "replaces" (exact title of an existing plan in PLANS to change, else ""), and 4 to 9 "steps", each a small action with its own "due" date (YYYY-MM-DD) from today up to the goal date, the first step due today or tomorrow. Fit the steps to the user\'s real routine from their log. Never put plan steps in todos or entries. In "reply" say in one or two short lines what the plan is and ask "Add this plan?". If the goal, the date or the starting point is unclear, ask at most TWO short questions first and leave "plan" empty.',
-        '21. THE APP. You know this app well (see APP GUIDE). When the user asks how to do something or where something is, answer in one or two short steps using the exact names of buttons and screens, and set "open" to the screen that helps (todo, plans, reminders, leaderboard, settings, water, waterplan, bottle, snippets) so the app shows an Open button. Use waterplan when they ask when to drink, how much to drink next, or to plan or change their water timings. Otherwise set "open" to "none". Never say you cannot see the app.',
+        need.plan && '20. PLANS (big goals over weeks or months, like gaining weight, finishing a course, building a habit). When the user clearly asks for a plan for a goal, or PLAN MODE is on, fill "plan" with: "title" (2 to 5 words), "why" (one line), "how" (2 to 3 short sentences: the way to reach it), "due" (the goal date as YYYY-MM-DD, or ""), "replaces" (exact title of an existing plan in PLANS to change, else ""), and 4 to 9 "steps", each a small action with its own "due" date (YYYY-MM-DD) from today up to the goal date, the first step due today or tomorrow. Fit the steps to the user\'s real routine from their log. Never put plan steps in todos or entries. In "reply" say in one or two short lines what the plan is and ask "Add this plan?". If the goal, the date or the starting point is unclear, ask at most TWO short questions first and leave "plan" empty.',
+        need.app && '21. THE APP. You know this app well (see APP GUIDE). When the user asks how to do something or where something is, answer in one or two short steps using the exact names of buttons and screens, and set "open" to the screen that helps (todo, plans, reminders, leaderboard, settings, water, waterplan, bottle, snippets) so the app shows an Open button. Use waterplan when they ask when to drink, how much to drink next, or to plan or change their water timings. Otherwise set "open" to "none". Never say you cannot see the app.',
         '22. REMEMBER. When the user tells you something lasting about their own routine or preferences that helps you help them later (wake or sleep time, bottle size, a diet like vegetarian, a usual gym day, what they call a medicine), put it in "remember" as a very short fact in their words. Never remember health conditions, diagnoses, money, passwords, ID numbers or other people. Do not remember one-time things. Usually "remember" is empty.',
         '23. UNDERSTANDING. The user may mix English with Hindi or Marathi words (paani = water, khana = food, subah = morning, raat = night, neend = sleep, dawai or goli = medicine, pee liya = drank, kha liya = ate, nahi = no). Understand them and reply in simple English. "yes", "ok", "haan", "kar do", "add it" after your proposal all mean confirm. If a message could be DONE or PLAN, use the tense: "I will" or "need to" is a plan, "I did" or "had" is done. When you are not sure, ask one short question.',
         '24. TYPOS. The user types fast on a phone and often misspells words. Always work out the most likely word from the context and go on, for example gyn or gim = gym, wter = water, slp = sleep, tablt = tablet, brekfast = breakfast. NEVER ask what a word means when it is probably a typo, and never say a message is out of scope because of a typo. If the user asks "what is X" about a word from their own message, explain it in one short line and carry on with their goal.',
-        '25. PLAN MODE DETAILS. When the goal and a time frame are given (for example "gain 5 kg in a year"), build the plan right away. Start today. Do not ask when to start. Ask a question only if the goal itself is missing, and at most one. If the user gives two goals in one message, make ONE plan for the main goal and put the other as steps (gym is a good step for gaining weight), then mention it in the reply. Make the steps concrete and small: what to eat or do, how often, and when to check progress.',
-        APP_GUIDE
+        need.plan && '25. PLAN MODE DETAILS. When the goal and a time frame are given (for example "gain 5 kg in a year"), build the plan right away. Start today. Do not ask when to start. Ask a question only if the goal itself is missing, and at most one. If the user gives two goals in one message, make ONE plan for the main goal and put the other as steps (gym is a good step for gaining weight), then mention it in the reply. Make the steps concrete and small: what to eat or do, how often, and when to check progress.',
+        need.app && APP_GUIDE
       ].filter(Boolean).join('\n');
     }
 
     function chatContents() {
-      const msgs = chatHistory.filter(m => !m.local).slice(-16);
+      const msgs = chatHistory.filter(m => !m.local).slice(-12);
       while (msgs.length && msgs[0].role !== 'user') msgs.shift();
       return msgs.map(m => {
         let t = m.text;
@@ -2943,6 +3150,25 @@
 
       if (window.__bottleChat) { const br = window.__bottleChat(text); if (br) { chatHistory.push({ role: 'model', local: true, text: br }); renderChat(); return; } }
 
+      // "yes / ok" about cards that are waiting: add them here, no AI call
+      if (/^(yes|yeah|yep|ok|okay|add it|add|confirm|haan|ha)[.! ]*$/i.test(text)) {
+        let n = 0;
+        chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') { addProposal(p); n++; } }));
+        if (n > 0) {
+          saveData(); renderMain(); showToast('Added ' + n + (n === 1 ? ' item' : ' items'));
+          chatHistory.push({ role: 'model', text: 'Done. Added ' + n + '.', debug: 'local, no AI call' });
+          renderChat(); return;
+        }
+      }
+      // common lines are handled here with no AI call
+      const lp = localParse(fixTypos(text));
+      if (lp.sure) {
+        chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') p.status = 'replaced'; }));
+        chatHistory.push({ role: 'model', text: lp.reply, proposals: lp.items, debug: 'local parser, no AI call' });
+        renderChat(); return;
+      }
+      if (lp.ask) { chatHistory.push({ role: 'model', local: true, text: lp.ask, debug: 'local: ' + lp.why }); renderChat(); return; }
+
       if (!getAiKey() && window.__refreshAccess) { await Promise.race([window.__refreshAccess(false), sleep(7000)]); }
       if (!getAiKey()) {
         const why = window.__aiWhy ? window.__aiWhy() : '';
@@ -2957,7 +3183,7 @@
 
       const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
       const raw = await aiGenerate({
-        systemInstruction: { parts: [{ text: buildChatSystem() }] },
+        systemInstruction: { parts: [{ text: buildChatSystem(chatNeeds()) }] },
         contents: chatContents(),
         generationConfig: {
           temperature: 0.1,
@@ -3028,16 +3254,24 @@
       chatBusy = false;
       document.getElementById('chat-send-btn').disabled = false;
 
-      let out = null;
-      if (raw) { try { out = JSON.parse(raw); } catch (e) { out = null; } }
-      if (!out || typeof out.reply !== 'string') {
-        chatHistory.push({ role: 'model', local: true, text: aiFriendly(aiLastWhy), debug: aiLastError || 'no answer' });
-        try { console.debug('[ai debug]', aiLastError); localStorage.setItem('daily_log_ai_debug', aiLastError || ''); } catch (e) {}
+      let out = null, parseErr = '';
+      if (raw) { try { out = JSON.parse(raw); } catch (e) { out = null; parseErr = 'not valid JSON: ' + String(raw).slice(0, 80); } }
+      const chk = raw ? checkChatOut(out, text) : null;
+      if (!raw || chk.bad) {
+        // no answer at all -> the reason (busy, offline...). An answer with the wrong shape -> "Didn't get that".
+        const dbg = (raw ? (parseErr || chk.debug || 'wrong shape') : (aiLastError || 'no answer'));
+        chatHistory.push({ role: 'model', local: true, text: aiFriendly(raw ? 'shape' : aiLastWhy), debug: aiRouteInfo() + ' | ' + dbg });
+        try { console.debug('[ai debug]', dbg); localStorage.setItem('daily_log_ai_debug', dbg); } catch (e) {}
+        renderChat();
+        return;
+      }
+      if (chk.ask) {
+        chatHistory.push({ role: 'model', local: true, text: chk.ask, debug: aiRouteInfo() + ' | check: ' + (chk.debug || 'asked') });
         renderChat();
         return;
       }
 
-      const entries = Array.isArray(out.entries) ? out.entries.filter(e => e && typeof e.text === 'string' && e.text.trim()) : [];
+      const entries = chk.entries;
       const remProps = (Array.isArray(out.reminders) ? out.reminders : []).filter(e => e && typeof e.label === 'string' && e.label.trim()).map(e => ({
         cat: 'reminder', text: e.label.trim().slice(0, 40), time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : '',
         repeat: ['daily', 'weekdays', 'weekends', 'today', 'tomorrow'].includes(e.repeat) ? e.repeat : 'daily', replaces: (e.replaces || '').trim(), remove: e.remove === true, day: 'today', status: 'pending'
@@ -3051,8 +3285,8 @@
       // time in the AI's own sentence, ask the user instead of guessing.
       if (out.action !== 'add_pending') {
         const noTime = remProps.some(p => !p.time && !p.remove);
-        const cards = todoProps.concat(remProps);
-        if (noTime || !window.__timesMatch || !window.__timesMatch(out.reply, cards)) {
+        const cards = entries.map(e => ({ time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : '' })).concat(todoProps, remProps);
+        if (noTime || !window.__timesMatch || !cardTimesOk(out, text, cards)) {
           chatHistory.push({ role: 'model', local: true, text: 'I am not sure about the time. What time should I use? For example "3:45 pm".',
             debug: 'time check failed. reply="' + String(out.reply).slice(0, 120) + '" cards=' + cards.map(p => p.cat + '@' + (p.time || 'none')).join(',') });
           renderChat();
@@ -3063,7 +3297,7 @@
       if (out.plan && window.__planClean) { const pl = window.__planClean(out.plan); if (pl) planProps.push({ cat: 'plan', text: pl.title, plan: pl, day: 'today', time: '', status: 'pending' }); }
       const openT = ['todo', 'plans', 'reminders', 'leaderboard', 'settings', 'water', 'waterplan', 'bottle', 'snippets'].includes(out.open) ? out.open : '';
       const noted = window.__memAdd ? window.__memAdd(out.remember) : [];
-      const extra = { open: openT, noted: noted };
+      const extra = { open: openT, noted: noted, debug: aiRouteInfo() };
 
       if (out.action === 'add_pending') {
         let n = 0;
@@ -3084,7 +3318,7 @@
             day: e.day === 'yesterday' ? 'yesterday' : 'today',
             status: 'pending'
           })).concat(todoProps, remProps, planProps),
-          open: openT, noted: noted
+          open: openT, noted: noted, debug: aiRouteInfo()
         });
       } else {
         chatHistory.push(Object.assign({ role: 'model', text: out.reply }, extra));
@@ -3729,20 +3963,27 @@
       // AI sorting: only for new entries where the category was not picked by hand
       let aiUsed = false;
       if (!editId && !manualCategoryLocked && getAiKey()) {
-        savingNow = true;
-        const saveBtn = document.getElementById('save-entry-btn');
-        saveBtn.textContent = 'Sorting…';
-        saveBtn.disabled = true;
-        const aiCat = await aiClassify(text);
-        saveBtn.textContent = 'Save';
-        saveBtn.disabled = false;
-        savingNow = false;
-        if (aiCat) {
-          catSelect.value = aiCat;
-          aiUsed = true;
-        } else {
-          showToast('AI not available, used keyword sorting');
+        let pick = localCat(text); // common lines: sorted here, no AI call
+        if (!pick) {
+          savingNow = true;
+          const saveBtn = document.getElementById('save-entry-btn');
+          saveBtn.textContent = 'Sorting…';
+          saveBtn.disabled = true;
+          pick = await aiClassify(text);
+          saveBtn.textContent = 'Save';
+          saveBtn.disabled = false;
+          savingNow = false;
+          if (pick) aiUsed = true;
+          else if (aiLastWhy === 'unsure' || aiLastWhy === 'shape') {
+            // The AI answered but not usefully. Ask, do not guess.
+            manualCategoryLocked = true; autoTag.textContent = '';
+            showToast("Didn't get that. Pick a category, then Save.");
+            return;
+          } else {
+            showToast('AI not available, used keyword sorting');
+          }
         }
+        if (pick) catSelect.value = pick;
       }
       const cat = catSelect.value;
 
@@ -4202,7 +4443,7 @@
       nameIn.value = SETTINGS.name || '';
       wVal.textContent = WATER_TARGET_ML;
       document.getElementById('set-theme-val').textContent = document.body.classList.contains('theme-volcano') ? 'Volcano' : document.body.classList.contains('theme-himalaya') ? 'Himalaya' : 'Forest';
-      var on = [getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
+      var on = [window.__aiOn && window.__aiOn() && 'Server', getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
       document.getElementById('set-ai-val').textContent = on.length ? 'On (' + on.join(' + ') + ')' : 'Off';
     }
     function close() { m.classList.remove('open'); }
@@ -4623,6 +4864,22 @@
   window.addEventListener('online', function(){ if (dirty) push(); });
 
   var aiInfo = null, aiErr = '';
+  // The "ai" Edge Function (keys stay on the server). Returns { text, provider, model } or { why, detail, status }.
+  window.__aiOn = function () { return !!(sb && me && me.status === 'approved' && me.ai); };
+  window.__aiServer = async function (body, ms) {
+    if (!sb) return { why: 'auth', detail: 'not signed in' };
+    var t = Math.max(4000, Math.min(ms || 20000, 28000));
+    try {
+      var r = await Promise.race([sb.functions.invoke('ai', { body: { body: body, timeoutMs: t } }), new Promise(function (res) { setTimeout(function () { res({ error: { name: 'Timeout' } }); }, t + 4000); })]);
+      if (!r.error && r.data && typeof r.data.text === 'string') return { text: r.data.text, provider: r.data.provider, model: r.data.model };
+      var e = r.error || {}, ctx = e.context, st = ctx && ctx.status, j = null;
+      if (r.data && r.data.why) j = r.data;
+      else if (ctx && ctx.json) { try { j = await ctx.json(); } catch (x) { j = null; } }
+      var why = j && j.why ? j.why : e.name === 'Timeout' ? 'slow' : (st === 429 || st >= 500) ? 'busy' : st ? 'other' : 'offline';
+      if ((st === 429 || st >= 500) && why !== 'busy' && why !== 'notallowed') why = why === 'slow' || why === 'offline' ? why : 'busy';
+      return { why: why, detail: (j && j.detail) || e.name || e.message || 'no answer', status: st };
+    } catch (x) { return { why: 'offline', detail: String(x && x.message || x).slice(0, 80) }; }
+  };
   async function loadCloudKeys() {
     var status = 'none', keys = null;
     try {
@@ -4643,7 +4900,7 @@
     }
     var a = $('set-ai-val');
     if (a) {
-      var on = [getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
+      var on = [window.__aiOn && window.__aiOn() && 'Server', getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
       a.textContent = on.length ? 'On (' + on.join(' + ') + ')' : (status === 'error' ? 'Could not check' : 'Off');
     }
     return status;
@@ -4694,13 +4951,14 @@
     } else {
       h += line(false, 'Server check function not found or failed' + (aiErr ? ': ' + escapeHtml(aiErr) : '') + '. Run the get_ai_keys SQL once in Supabase.');
     }
+    h += line(window.__aiOn(), window.__aiOn() ? 'Server AI is on for this account' : 'Server AI is off (not approved, or the AI switch is off)');
     var g = !!cloudKey('groq'), m = !!cloudKey('gemini');
     h += line(g || m, g || m ? 'Key received on this phone (' + [g && 'Groq', m && 'Gemini'].filter(Boolean).join(' + ') + ')' : 'No key received on this phone' + (info && !info.groq_key && !info.gemini_key && (info.allowed) ? ' (the server has no key saved)' : ''));
     if (getAiKey()) {
       box.innerHTML = h + '<div class="dg">Testing a real AI call…</div>';
       var t0 = Date.now(), raw = null;
       try { raw = await aiGenerate({ contents: [{ parts: [{ text: 'Reply with the single word ok.' }] }] }, 12000); } catch (e) { raw = null; }
-      h += raw ? line(true, 'AI call worked (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)') : line(false, 'AI call failed: ' + escapeHtml(aiLastError || 'no answer'));
+      h += raw ? line(true, 'AI call worked via ' + escapeHtml(aiRouteInfo()) + ' ('  + ((Date.now() - t0) / 1000).toFixed(1) + ' s)') : line(false, 'AI call failed: ' + escapeHtml(aiLastError || 'no answer'));
     }
     box.innerHTML = h; btn.disabled = false;
   };
@@ -6869,6 +7127,7 @@
     return out;
   }
   // Do all cards agree with the time the AI wrote in its sentence?
+  window.__timesIn = replyTimes;
   window.__timesMatch = function (reply, cards) {
     var rt = replyTimes(reply);
     return cards.every(function (c) { return !c.time || !rt.length || rt.indexOf(c.time) >= 0; });
