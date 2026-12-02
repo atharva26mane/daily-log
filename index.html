@@ -8703,6 +8703,181 @@
   }, 4000);
 })();
 </script>
+<script id="wp2-engine">
+/* Dynamic water plan (WP2) - the engine only. Pure functions: no DOM, no storage, no globals used.
+   Times are minutes in "day minutes": the day starts at 04:00, so 01:30 is 1530. */
+(function () {
+  var C = {
+    MAX_PER_HOUR: 500,      // most water planned (or counted as room) in one 60-minute slot
+    MEAL_SLOT_CAP: 150,     // a slot that contains a meal time: sips only
+    STOP_BEFORE_BED: 120,   // no planned sips in the last 2 hours before bed
+    SLOT_MIN: 60,
+    SNOOZE_MIN: 15,         // reminder snooze
+    SIGNAL_TTL_MIN: 180,    // a body signal counts for 3 hours
+    CHECKIN_CLAMP_PCT: 20,  // morning check-in can change the goal by at most +/-20%
+    CATCHUP_TOLERANCE: 20,  // ml left over before we say "no need to catch up"
+    SIGNAL_MAX_UP: 150, SIGNAL_MAX_DOWN: 100
+  };
+  // check-in answers -> % change of the day's goal
+  var CHECKIN = { sleep: [0, 0, 5], urine: [-5, 0, 5, 10], thirst: [0, 5, 10], activity: [0, 5, 10] };
+  // body signals -> ml added to (or taken from) the next planned sip
+  var SIGNAL = { urine: [-50, 0, 30, 50], lips: [0, 50], thirst: [-50, 30, 50], headache: [0, 50], tired: [0, 50], sweat: [0, 0, 100] };
+  var SWEAT_NEXT2 = [0, 0, 50]; // heavy sweat also adds 50 ml to the slot after the next one
+  var NAMES = {
+    urine: ['whitish', 'light', 'yellow', 'dark yellow'], lips: ['fine', 'dry'], thirst: ['not thirsty', 'a little thirsty', 'very thirsty'],
+    headache: ['no headache', 'a headache'], tired: ['not tired', 'tired'], sweat: ['little sweat', 'some sweat', 'heavy sweat']
+  };
+
+  function f10(x) { return Math.floor(x / 10 + 1e-9) * 10; }
+  function r10(x) { return Math.round(x / 10) * 10; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(m) { m = Math.round(m) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function toMin(t) { var p = String(t == null ? '' : t).split(':'), h = parseInt(p[0], 10), m = parseInt(p[1], 10); if (isNaN(h) || h < 0 || h > 23) return null; return h * 60 + (isNaN(m) ? 0 : m); }
+  function dayMin(t) { var m = typeof t === 'number' ? t : toMin(t); return m === null ? null : (m < 240 ? m + 1440 : m); }
+  // the date key of a moment: before 04:00 it is still the day before
+  function dayKeyOf(ms) { var d = new Date(ms - 4 * 3600000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  // Spread `need` ml over slots with limited room, in 10 ml steps, as evenly as the limits allow.
+  // A slot that is full keeps only its limit; the rest is shared by the others. Leftover 10 ml steps go to the earliest slots.
+  function fill(need, rooms) {
+    var n = rooms.length, out = [], i, k;
+    for (i = 0; i < n; i++) out.push(0);
+    var units = Math.round(need / 10); if (units <= 0) return out;
+    var rm = rooms.map(function (r) { return Math.max(0, Math.floor(r / 10 + 1e-9)); }), act = [];
+    for (i = 0; i < n; i++) if (rm[i] > 0) act.push(i);
+    while (units > 0 && act.length) {
+      var share = Math.floor(units / act.length), next = [];
+      if (share === 0) {
+        for (k = 0; k < act.length && units > 0; k++) { out[act[k]]++; rm[act[k]]--; units--; }
+        act = act.filter(function (j) { return rm[j] > 0; });
+        if (units > 0 && !act.length) break;
+        continue;
+      }
+      var given = 0;
+      act.forEach(function (j) { var g = Math.min(share, rm[j]); out[j] += g; rm[j] -= g; given += g; if (rm[j] > 0) next.push(j); });
+      units -= given; act = next;
+    }
+    return out.map(function (u) { return u * 10; });
+  }
+
+  function checkinPct(ci) {
+    if (!ci) return 0; var s = 0;
+    Object.keys(CHECKIN).forEach(function (k) { var v = ci[k]; if (v != null && CHECKIN[k][v] != null) s += CHECKIN[k][v]; });
+    return Math.max(-C.CHECKIN_CLAMP_PCT, Math.min(C.CHECKIN_CLAMP_PCT, s));
+  }
+
+  // newest answer per signal, still fresh
+  function freshSignals(sig, now) {
+    var by = {};
+    (sig || []).forEach(function (s) {
+      if (!s || !SIGNAL[s.kind] || SIGNAL[s.kind][s.v] == null || !isFinite(s.at) || s.at > now + 1 || now - s.at > C.SIGNAL_TTL_MIN) return;
+      if (!by[s.kind] || s.at >= by[s.kind].at) by[s.kind] = s;
+    });
+    return by;
+  }
+
+  /* o: { wake, bed, goal, meals:[min], now, logs:[{at,ml}], checkin:{sleep,urine,thirst,activity}, signals:[{kind,v,at}] }
+     Returns { on:false } when wake/bed are missing: the caller then uses the old plan. */
+  function plan(o) {
+    o = o || {};
+    var wake = o.wake, bed = o.bed;
+    if (typeof wake !== 'number' || typeof bed !== 'number' || isNaN(wake) || isNaN(bed)) return { on: false, why: 'missing' };
+    if (bed === wake) return { on: false, why: 'same' };
+    if (bed < wake) bed += 1440;
+    var stop = bed - C.STOP_BEFORE_BED, N = Math.floor((stop - wake) / C.SLOT_MIN);
+    if (N < 1) return { on: false, why: 'short' };
+    var lastEnd = wake + N * C.SLOT_MIN, now = +o.now;
+    var logs = (o.logs || []).filter(function (l) { return l && l.ml > 0 && isFinite(l.at); });
+    var drunk = logs.reduce(function (a, l) { return a + l.ml; }, 0);
+    var baseGoal = Math.max(500, +o.goal || 2500), pct = checkinPct(o.checkin), goal = pct ? r10(baseGoal * (1 + pct / 100)) : baseGoal;
+
+    var meals = (o.meals || []).filter(function (m) { return typeof m === 'number'; });
+    var slots = [], i, cur = -1;
+    for (i = 0; i < N; i++) {
+      var st = wake + i * C.SLOT_MIN, en = st + C.SLOT_MIN;
+      var meal = meals.some(function (m) { return m >= st && m < en; });
+      var d = logs.reduce(function (a, l) { return a + (l.at >= st && l.at < en ? l.ml : 0); }, 0);
+      var state = now >= en ? 'past' : now >= st ? 'current' : 'future';
+      if (state === 'current') cur = i;
+      slots.push({ i: i, start: st, end: en, meal: meal, cap: meal ? C.MEAL_SLOT_CAP : C.MAX_PER_HOUR, drunk: d, state: state, planned: 0 });
+    }
+    // slow down: 500 ml or more in the last 60 minutes -> nothing is planned until that hour has passed
+    var recent = logs.filter(function (l) { return l.at > now - 60 && l.at <= now; }).sort(function (a, b) { return a.at - b.at; });
+    var rsum = recent.reduce(function (a, l) { return a + l.ml; }, 0), slow = null;
+    if (rsum >= C.MAX_PER_HOUR) {
+      var left = rsum, t = now;
+      for (i = 0; i < recent.length && left >= C.MAX_PER_HOUR; i++) { left -= recent[i].ml; t = recent[i].at + 60; }
+      slow = { until: t, ml: rsum };
+    }
+    function blocked(s) { return slow && s.start < slow.until && s.end > now; }
+    var open = slots.filter(function (s) { return s.state !== 'past'; });
+    var fut = open.filter(function (s) { return s.state === 'future'; });
+    var C0 = cur >= 0 ? slots[cur] : null;
+
+    if (C0) {
+      var need0 = goal - (drunk - C0.drunk);
+      var rooms0 = open.map(function (s) { return blocked(s) ? 0 : s === C0 ? s.cap : Math.max(0, s.cap - s.drunk); });
+      var A = fill(need0, rooms0);
+      C0.planned = blocked(C0) ? 0 : Math.min(f10(Math.max(0, A[0] - C0.drunk)), f10(Math.max(0, C0.cap - C0.drunk)));
+      var need1 = goal - drunk - C0.planned;
+      var B = fill(need1, fut.map(function (s) { return blocked(s) ? 0 : Math.max(0, s.cap - s.drunk); }));
+      fut.forEach(function (s, j) { s.planned = B[j]; });
+    } else {
+      var A2 = fill(goal - drunk, fut.map(function (s) { return blocked(s) ? 0 : Math.max(0, s.cap - s.drunk); }));
+      fut.forEach(function (s, j) { s.planned = A2[j]; });
+    }
+    var basePlanned = open.reduce(function (a, s) { return a + s.planned; }, 0);
+    var unmet = Math.max(0, goal - drunk - basePlanned);
+
+    // body signals: plain rules that add to or take from the next sip, never beyond the hourly limit
+    var fs = freshSignals(o.signals, now), parts = [], delta = 0, sweatV = 0;
+    Object.keys(fs).forEach(function (k) {
+      var v = fs[k].v, ml = SIGNAL[k][v];
+      if (k === 'sweat') sweatV = v;
+      if (ml) { parts.push({ kind: k, v: v, ml: ml }); delta += ml; }
+    });
+    var applied = 0, limited = false, signalLine = '', heldAt = 0;
+    if (delta) {
+      delta = Math.max(-C.SIGNAL_MAX_DOWN, Math.min(C.SIGNAL_MAX_UP, delta));
+      var tgt = open.filter(function (s) { return s.planned > 0; })[0] || (delta > 0 ? open.filter(function (s) { return !blocked(s) && s.cap - s.drunk >= 10; })[0] : null);
+      if (tgt) {
+        var roomT = f10(Math.max(0, tgt.cap - tgt.drunk)), want = tgt.planned + delta, got = Math.max(0, Math.min(want, roomT));
+        limited = delta > 0 && want > roomT; applied = got - tgt.planned; tgt.planned = got; tgt.signal = applied; heldAt = got;
+      }
+    }
+    if (sweatV && SWEAT_NEXT2[sweatV]) {
+      var withPlan = open.filter(function (s) { return s.planned > 0 || s.signal; }), t2 = withPlan[1];
+      if (t2) { var r2 = f10(Math.max(0, t2.cap - t2.drunk)), g2 = Math.min(t2.planned + SWEAT_NEXT2[sweatV], r2); t2.signal = (t2.signal || 0) + (g2 - t2.planned); t2.planned = g2; }
+    }
+    if (parts.length && (applied !== 0 || limited)) {
+      parts.sort(function (a, b) { return Math.abs(b.ml) - Math.abs(a.ml); });
+      var what = parts.slice(0, 2).map(function (p) { return p.kind === 'urine' ? 'urine is ' + NAMES.urine[p.v] : p.kind === 'lips' ? 'lips are ' + NAMES.lips[p.v] : p.kind === 'sweat' ? NAMES.sweat[p.v] : NAMES[p.kind][p.v]; }).join(' and ');
+      signalLine = what.charAt(0).toUpperCase() + what.slice(1) + (applied === 0 ? ', but the hourly limit keeps the next sip at ' + heldAt + ' ml.' : ', so ' + (applied > 0 ? '+' : '') + applied + ' ml for the next sip' + (limited ? ' (hourly limit reached)' : '') + '.');
+    }
+    var ciLine = pct ? 'Morning check-in: goal ' + (pct > 0 ? '+' : '') + pct + '% (' + goal + ' ml).' : '';
+    var reason = signalLine || ciLine;
+
+    var nxt = open.filter(function (s) { return s.planned > 0; })[0] || null;
+    var next = nxt ? { i: nxt.i, at: nxt.state === 'current' ? Math.max(nxt.start, Math.min(now, nxt.end)) : nxt.start, ml: nxt.planned, now: nxt.state === 'current' } : null;
+    var total = open.reduce(function (a, s) { return a + s.planned; }, 0);
+    var noCatchUp = goal - drunk - total > C.CATCHUP_TOLERANCE && drunk < goal;
+    var status = drunk >= goal ? 'done' : now >= lastEnd ? 'closed' : now < wake ? 'before' : slow ? 'slowdown' : noCatchUp ? 'cannotCatchUp' : 'ok';
+    var message = '';
+    if (status === 'slowdown') message = 'Slow down. You drank ' + slow.ml + ' ml in the last hour.' + (next ? ' Next sip at ' + hm(next.at) + '.' : '');
+    else if (status === 'cannotCatchUp') message = 'No need to catch up. Drink at your usual pace; more is not better.';
+    else if (status === 'closed') message = 'No more planned sips today.' + (noCatchUp ? ' No need to catch up.' : '');
+    else if (status === 'done') message = 'Goal reached. Nothing more planned.';
+    else if (status === 'before' && next) message = 'First sip at ' + hm(next.at) + '.';
+    return {
+      on: true, wake: wake, bed: bed, stop: stop, lastEnd: lastEnd, now: now, baseGoal: baseGoal, goal: goal, goalPct: pct,
+      drunk: drunk, slots: slots, next: next, planned: total, unmet: unmet, noCatchUp: noCatchUp, slow: slow, status: status,
+      inStop: now >= stop, message: message, reason: reason
+    };
+  }
+
+  window.__wp2 = { plan: plan, fill: fill, checkinPct: checkinPct, dayKeyOf: dayKeyOf, dayMin: dayMin, toMin: toMin, hm: hm, C: C, CHECKIN: CHECKIN, SIGNAL: SIGNAL, NAMES: NAMES };
+})();
+</script>
 <script>
 /* Android app only: keeps the home-screen widgets up to date and locks the Snippets screen against screenshots */
 (function () {
