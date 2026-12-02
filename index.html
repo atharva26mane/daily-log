@@ -4966,8 +4966,9 @@
     var bo = SETTINGS.bottleOpen, bottleOn = !!(bo && bo.start && nowMs - bo.start < 6 * 3600000);
     if (bottleOn) { var nb = bo.start + 3 * 3600000; if (nb > nowMs + 60000 && nb <= horizon) out.push({ at: nb, title: 'Your water bottle', body: 'Finished it? Tap to log it.', tag: 'bottle' }); }
     // water plan (when it is on) or the older smart water reminders
-    var wpOn = !!(window.__wp && window.__wp.on());
-    if (wpOn) { if (!bottleOn) { try { out = out.concat(window.__wp.reminders(horizon)); } catch (e) {} } }
+    var wp2On = !!(window.__wp2ui && window.__wp2ui.on());
+    var wpOn = !!(window.__wp && window.__wp.on()) || wp2On;
+    if (wpOn) { if (!bottleOn) { try { out = out.concat(wp2On ? window.__wp2ui.reminders(horizon) : window.__wp.reminders(horizon)); } catch (e) {} } }
     else if (r.water.on !== false && c.total < c.target && !bottleOn) {
       var plan = modeGap(c), gap = plan.gap, amt = Math.min(300, Math.max(150, Math.round((c.target - c.total) / 6 / 50) * 50));
       var waters = sortEntries(c.entries.filter(function(e){ return e.cat === 'water' && extractWaterMl(e.text) > 0; }));
@@ -5013,8 +5014,10 @@
     try {
       var p = await n.getPending();
       if (p && p.notifications && p.notifications.length) await n.cancel({ notifications: p.notifications.map(function (x) { return { id: x.id }; }) });
-      if (!subscribedHere()) return;
-      var list = buildSchedule(); if (!list.length) return;
+      if (!subscribedHere()) { try { if (window.__wp2native) window.__wp2native.clear(); } catch (e0) {} return; }
+      var list = buildSchedule();
+      try { if (window.__wp2native) list = window.__wp2native.take(list); } catch (e1) {}   // app level 4: plan reminders run on the phone (snooze, restart)
+      if (!list.length) return;
       await channels(n);
       await n.schedule({ notifications: list.map(function (x, i) { var o = { id: i + 1, title: x.title, body: x.body, schedule: { at: new Date(x.at), allowWhileIdle: true }, extra: { go: goFor(x.tag) } }; if (x.channel && chOk) o.channelId = x.channel; return o; }) });
     } catch (e) {}
@@ -8677,7 +8680,7 @@
 <script>
 /* Android app only: asks to install a new app version when the phone-side code changed */
 (function () {
-  var NATIVE_NEEDED = 3, APK = 'https://github.com/atharva26mane/daily-log/releases/download/app-latest/DailyLog.apk', SNOOZE = 'dl_apk_snooze';
+  var NATIVE_NEEDED = 4, APK = 'https://github.com/atharva26mane/daily-log/releases/download/app-latest/DailyLog.apk', SNOOZE = 'dl_apk_snooze';
   if (!window.__NATIVE) return;
   async function level() {
     try { var wb = window.Capacitor.Plugins.WidgetBridge; if (!wb) return 1; var r = await wb.info(); return +(r && r.level) || 1; } catch (e) { return 1; }
@@ -8701,6 +8704,492 @@
     if (Date.now() - t < 20 * 3600000) return;
     show();
   }, 4000);
+})();
+</script>
+<script id="wp2-engine">
+/* Dynamic water plan (WP2) - the engine only. Pure functions: no DOM, no storage, no globals used.
+   Times are minutes in "day minutes": the day starts at 04:00, so 01:30 is 1530. */
+(function () {
+  var C = {
+    MAX_PER_HOUR: 500,      // most water planned (or counted as room) in one 60-minute slot
+    MEAL_SLOT_CAP: 150,     // a slot that contains a meal time: sips only
+    STOP_BEFORE_BED: 120,   // no planned sips in the last 2 hours before bed
+    SLOT_MIN: 60,
+    SNOOZE_MIN: 15,         // reminder snooze
+    SIGNAL_TTL_MIN: 180,    // a body signal counts for 3 hours
+    CHECKIN_CLAMP_PCT: 20,  // morning check-in can change the goal by at most +/-20%
+    CATCHUP_TOLERANCE: 20,  // ml left over before we say "no need to catch up"
+    SIGNAL_MAX_UP: 150, SIGNAL_MAX_DOWN: 100,
+    REMINDER_COVER_MIN: 15, // water drunk up to 15 min before a slot counts for that slot...
+    REMINDER_COVER_PCT: 50  // ...when it is at least 50% of the planned ml (the reminder is then skipped)
+  };
+  // check-in answers -> % change of the day's goal
+  var CHECKIN = { sleep: [0, 0, 5], urine: [-5, 0, 5, 10], thirst: [0, 5, 10], activity: [0, 5, 10] };
+  // body signals -> ml added to (or taken from) the next planned sip
+  var SIGNAL = { urine: [-50, 0, 30, 50], lips: [0, 50], thirst: [-50, 30, 50], headache: [0, 50], tired: [0, 50], sweat: [0, 0, 100] };
+  var SWEAT_NEXT2 = [0, 0, 50]; // heavy sweat also adds 50 ml to the slot after the next one
+  var NAMES = {
+    urine: ['whitish', 'light', 'yellow', 'dark yellow'], lips: ['fine', 'dry'], thirst: ['not thirsty', 'a little thirsty', 'very thirsty'],
+    headache: ['no headache', 'a headache'], tired: ['not tired', 'tired'], sweat: ['little sweat', 'some sweat', 'heavy sweat']
+  };
+
+  function f10(x) { return Math.floor(x / 10 + 1e-9) * 10; }
+  function r10(x) { return Math.round(x / 10) * 10; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(m) { m = Math.round(m) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function toMin(t) { var p = String(t == null ? '' : t).split(':'), h = parseInt(p[0], 10), m = parseInt(p[1], 10); if (isNaN(h) || h < 0 || h > 23) return null; return h * 60 + (isNaN(m) ? 0 : m); }
+  function dayMin(t) { var m = typeof t === 'number' ? t : toMin(t); return m === null ? null : (m < 240 ? m + 1440 : m); }
+  // the date key of a moment: before 04:00 it is still the day before
+  function dayKeyOf(ms) { var d = new Date(ms - 4 * 3600000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  // Spread `need` ml over slots with limited room, in 10 ml steps, as evenly as the limits allow.
+  // A slot that is full keeps only its limit; the rest is shared by the others. Leftover 10 ml steps go to the earliest slots.
+  function fill(need, rooms) {
+    var n = rooms.length, out = [], i, k;
+    for (i = 0; i < n; i++) out.push(0);
+    var units = Math.round(need / 10); if (units <= 0) return out;
+    var rm = rooms.map(function (r) { return Math.max(0, Math.floor(r / 10 + 1e-9)); }), act = [];
+    for (i = 0; i < n; i++) if (rm[i] > 0) act.push(i);
+    while (units > 0 && act.length) {
+      var share = Math.floor(units / act.length), next = [];
+      if (share === 0) {
+        for (k = 0; k < act.length && units > 0; k++) { out[act[k]]++; rm[act[k]]--; units--; }
+        act = act.filter(function (j) { return rm[j] > 0; });
+        if (units > 0 && !act.length) break;
+        continue;
+      }
+      var given = 0;
+      act.forEach(function (j) { var g = Math.min(share, rm[j]); out[j] += g; rm[j] -= g; given += g; if (rm[j] > 0) next.push(j); });
+      units -= given; act = next;
+    }
+    return out.map(function (u) { return u * 10; });
+  }
+
+  function checkinPct(ci) {
+    if (!ci) return 0; var s = 0;
+    Object.keys(CHECKIN).forEach(function (k) { var v = ci[k]; if (v != null && CHECKIN[k][v] != null) s += CHECKIN[k][v]; });
+    return Math.max(-C.CHECKIN_CLAMP_PCT, Math.min(C.CHECKIN_CLAMP_PCT, s));
+  }
+
+  // newest answer per signal, still fresh
+  function freshSignals(sig, now) {
+    var by = {};
+    (sig || []).forEach(function (s) {
+      if (!s || !SIGNAL[s.kind] || SIGNAL[s.kind][s.v] == null || !isFinite(s.at) || s.at > now + 1 || now - s.at > C.SIGNAL_TTL_MIN) return;
+      if (!by[s.kind] || s.at >= by[s.kind].at) by[s.kind] = s;
+    });
+    return by;
+  }
+
+  /* o: { wake, bed, goal, meals:[min], now, logs:[{at,ml}], checkin:{sleep,urine,thirst,activity}, signals:[{kind,v,at}] }
+     Returns { on:false } when wake/bed are missing: the caller then uses the old plan. */
+  function plan(o) {
+    o = o || {};
+    var wake = o.wake, bed = o.bed;
+    if (typeof wake !== 'number' || typeof bed !== 'number' || isNaN(wake) || isNaN(bed)) return { on: false, why: 'missing' };
+    if (bed === wake) return { on: false, why: 'same' };
+    if (bed < wake) bed += 1440;
+    var stop = bed - C.STOP_BEFORE_BED, N = Math.floor((stop - wake) / C.SLOT_MIN);
+    if (N < 1) return { on: false, why: 'short' };
+    var lastEnd = wake + N * C.SLOT_MIN, now = +o.now;
+    var logs = (o.logs || []).filter(function (l) { return l && l.ml > 0 && isFinite(l.at); });
+    var drunk = logs.reduce(function (a, l) { return a + l.ml; }, 0);
+    var baseGoal = Math.max(500, +o.goal || 2500), pct = checkinPct(o.checkin), goal = pct ? r10(baseGoal * (1 + pct / 100)) : baseGoal;
+
+    var meals = (o.meals || []).filter(function (m) { return typeof m === 'number'; });
+    var slots = [], i, cur = -1;
+    for (i = 0; i < N; i++) {
+      var st = wake + i * C.SLOT_MIN, en = st + C.SLOT_MIN;
+      var meal = meals.some(function (m) { return m >= st && m < en; });
+      var d = logs.reduce(function (a, l) { return a + (l.at >= st && l.at < en ? l.ml : 0); }, 0);
+      var state = now >= en ? 'past' : now >= st ? 'current' : 'future';
+      if (state === 'current') cur = i;
+      slots.push({ i: i, start: st, end: en, meal: meal, cap: meal ? C.MEAL_SLOT_CAP : C.MAX_PER_HOUR, drunk: d, state: state, planned: 0 });
+    }
+    // slow down: 500 ml or more in the last 60 minutes -> nothing is planned until that hour has passed
+    var recent = logs.filter(function (l) { return l.at > now - 60 && l.at <= now; }).sort(function (a, b) { return a.at - b.at; });
+    var rsum = recent.reduce(function (a, l) { return a + l.ml; }, 0), slow = null;
+    if (rsum >= C.MAX_PER_HOUR) {
+      var left = rsum, t = now;
+      for (i = 0; i < recent.length && left >= C.MAX_PER_HOUR; i++) { left -= recent[i].ml; t = recent[i].at + 60; }
+      slow = { until: t, ml: rsum };
+    }
+    function blocked(s) { return slow && s.start < slow.until && s.end > now; }
+    var open = slots.filter(function (s) { return s.state !== 'past'; });
+    var fut = open.filter(function (s) { return s.state === 'future'; });
+    var C0 = cur >= 0 ? slots[cur] : null;
+
+    if (C0) {
+      var need0 = goal - (drunk - C0.drunk);
+      var rooms0 = open.map(function (s) { return blocked(s) ? 0 : s === C0 ? s.cap : Math.max(0, s.cap - s.drunk); });
+      var A = fill(need0, rooms0);
+      C0.planned = blocked(C0) ? 0 : Math.min(f10(Math.max(0, A[0] - C0.drunk)), f10(Math.max(0, C0.cap - C0.drunk)));
+      var need1 = goal - drunk - C0.planned;
+      var B = fill(need1, fut.map(function (s) { return blocked(s) ? 0 : Math.max(0, s.cap - s.drunk); }));
+      fut.forEach(function (s, j) { s.planned = B[j]; });
+    } else {
+      var A2 = fill(goal - drunk, fut.map(function (s) { return blocked(s) ? 0 : Math.max(0, s.cap - s.drunk); }));
+      fut.forEach(function (s, j) { s.planned = A2[j]; });
+    }
+    var basePlanned = open.reduce(function (a, s) { return a + s.planned; }, 0);
+    var unmet = Math.max(0, goal - drunk - basePlanned);
+
+    // body signals: plain rules that add to or take from the next sip, never beyond the hourly limit
+    var fs = freshSignals(o.signals, now), parts = [], delta = 0, sweatV = 0;
+    Object.keys(fs).forEach(function (k) {
+      var v = fs[k].v, ml = SIGNAL[k][v];
+      if (k === 'sweat') sweatV = v;
+      if (ml) { parts.push({ kind: k, v: v, ml: ml }); delta += ml; }
+    });
+    var applied = 0, limited = false, signalLine = '', heldAt = 0;
+    if (delta) {
+      delta = Math.max(-C.SIGNAL_MAX_DOWN, Math.min(C.SIGNAL_MAX_UP, delta));
+      var tgt = open.filter(function (s) { return s.planned > 0; })[0] || (delta > 0 ? open.filter(function (s) { return !blocked(s) && s.cap - s.drunk >= 10; })[0] : null);
+      if (tgt) {
+        var roomT = f10(Math.max(0, tgt.cap - tgt.drunk)), want = tgt.planned + delta, got = Math.max(0, Math.min(want, roomT));
+        limited = delta > 0 && want > roomT; applied = got - tgt.planned; tgt.planned = got; tgt.signal = applied; heldAt = got;
+      }
+    }
+    if (sweatV && SWEAT_NEXT2[sweatV]) {
+      var withPlan = open.filter(function (s) { return s.planned > 0 || s.signal; }), t2 = withPlan[1];
+      if (t2) { var r2 = f10(Math.max(0, t2.cap - t2.drunk)), g2 = Math.min(t2.planned + SWEAT_NEXT2[sweatV], r2); t2.signal = (t2.signal || 0) + (g2 - t2.planned); t2.planned = g2; }
+    }
+    if (parts.length && (applied !== 0 || limited)) {
+      var ORDER = ['urine', 'lips', 'thirst', 'sweat', 'headache', 'tired'];
+      parts.sort(function (a, b) { return Math.abs(b.ml) - Math.abs(a.ml) || ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind); });
+      var what = parts.slice(0, 2).map(function (p) { return p.kind === 'urine' ? 'urine is ' + NAMES.urine[p.v] : p.kind === 'lips' ? 'lips are ' + NAMES.lips[p.v] : p.kind === 'sweat' ? NAMES.sweat[p.v] : NAMES[p.kind][p.v]; }).join(' and ');
+      signalLine = what.charAt(0).toUpperCase() + what.slice(1) + (applied === 0 ? ', but the hourly limit keeps the next sip at ' + heldAt + ' ml.' : ', so ' + (applied > 0 ? '+' : '') + applied + ' ml for the next sip' + (limited ? ' (hourly limit reached)' : '') + '.');
+    }
+    var ciLine = pct ? 'Morning check-in: goal ' + (pct > 0 ? '+' : '') + pct + '% (' + goal + ' ml).' : '';
+    var reason = signalLine || ciLine;
+
+    var nxt = open.filter(function (s) { return s.planned > 0; })[0] || null;
+    var next = nxt ? { i: nxt.i, at: nxt.state === 'current' ? Math.max(nxt.start, Math.min(now, nxt.end)) : nxt.start, ml: nxt.planned, now: nxt.state === 'current' } : null;
+    var total = open.reduce(function (a, s) { return a + s.planned; }, 0);
+    var noCatchUp = goal - drunk - total > C.CATCHUP_TOLERANCE && drunk < goal;
+    var status = drunk >= goal ? 'done' : now >= lastEnd ? 'closed' : now < wake ? 'before' : slow ? 'slowdown' : noCatchUp ? 'cannotCatchUp' : 'ok';
+    var message = '';
+    if (status === 'slowdown') message = 'Slow down. You drank ' + slow.ml + ' ml in the last hour.' + (next ? ' Next sip at ' + hm(next.at) + '.' : '');
+    else if (status === 'cannotCatchUp') message = 'No need to catch up. Drink at your usual pace; more is not better.';
+    else if (status === 'closed') message = 'No more planned sips today.' + (noCatchUp ? ' No need to catch up.' : '');
+    else if (status === 'done') message = 'Goal reached. Nothing more planned.';
+    else if (status === 'before' && next) message = 'First sip at ' + hm(next.at) + '.';
+    return {
+      on: true, wake: wake, bed: bed, stop: stop, lastEnd: lastEnd, now: now, baseGoal: baseGoal, goal: goal, goalPct: pct,
+      drunk: drunk, slots: slots, next: next, planned: total, unmet: unmet, noCatchUp: noCatchUp, slow: slow, status: status,
+      inStop: now >= stop, message: message, reason: reason
+    };
+  }
+
+  window.__wp2 = { plan: plan, fill: fill, checkinPct: checkinPct, dayKeyOf: dayKeyOf, dayMin: dayMin, toMin: toMin, hm: hm, C: C, CHECKIN: CHECKIN, SIGNAL: SIGNAL, NAMES: NAMES };
+})();
+</script>
+<style id="wp2-css">
+  /* Dynamic water plan (WP2): hides the old plan cards only while WP2 is on */
+  body.wp2-on #wp-card, body.wp2-on #wp-tl, body.wp2-on #nudge { display: none !important; } /* old plan cards and the old water nudge: one plan at a time */
+  .wp2-card, .wp2-sig { margin-top: 14px; padding: 14px; border-radius: 20px; background: rgba(254,250,224,0.82); border: 1px solid rgba(64,81,59,0.14); color: var(--ink); box-shadow: 0 6px 18px rgba(64,81,59,0.08); }
+  .wp2-card[hidden], .wp2-sig[hidden] { display: none; }
+  .wp2-top { display: flex; align-items: center; gap: 12px; }
+  .wp2-ic { flex: none; width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--forest); color: var(--cream); }
+  .wp2-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .wp2-tx { flex: 1; min-width: 0; }
+  .wp2-tx b { display: block; font-size: 16px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .wp2-tx small { display: block; font-size: 13px; color: var(--moss); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .wp2-log { flex: none; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: var(--forest); color: var(--cream); font: 800 15px var(--body); cursor: pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1); }
+  .wp2-log:active { transform: scale(0.95); }
+  .wp2-msg { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(64,81,59,0.09); font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .wp2-msg.slow { background: rgba(214,138,40,0.18); }
+  .wp2-why { margin-top: 8px; font-size: 13px; color: var(--moss); line-height: 1.35; }
+  .wp2-strip { display: flex; align-items: flex-end; gap: 3px; height: 58px; margin-top: 12px; }
+  .wp2-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .wp2-bar { width: 100%; border-radius: 4px 4px 2px 2px; background: rgba(64,81,59,0.22); min-height: 3px; }
+  .wp2-col.past .wp2-bar { background: var(--forest); opacity: .75; }
+  .wp2-col.next .wp2-bar { background: #4f7f95; }
+  .wp2-col i { font-style: normal; font-size: 10px; color: var(--moss); margin-top: 3px; line-height: 1; }
+  .wp2-sig h3 { margin: 0; font-size: 16px; }
+  .wp2-sig-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .wp2-link { min-height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(64,81,59,0.3); background: #fff; color: var(--forest); font: 700 13px var(--body); cursor: pointer; }
+  .wp2-row { margin-top: 12px; }
+  .wp2-row > span { display: block; font-size: 13px; font-weight: 700; color: var(--moss); margin-bottom: 6px; }
+  .wp2-chips { display: flex; gap: 6px; }
+  .wp2-chips button { flex: 1; min-height: 44px; padding: 0 6px; border-radius: 12px; border: 1px solid rgba(64,81,59,0.25); background: #fff; color: var(--forest); font: 700 14px var(--body); cursor: pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1); }
+  .wp2-chips button:active { transform: scale(0.96); }
+  .wp2-chips button.on { background: var(--forest); border-color: var(--forest); color: var(--cream); }
+  .wp2-range { width: 100%; height: 30px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; }
+  .wp2-range::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #f7f4e3, #efe6a8 38%, #e3cc55 70%, #d2a91f); border: 1px solid rgba(64,81,59,0.25); }
+  .wp2-range::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #f7f4e3, #efe6a8 38%, #e3cc55 70%, #d2a91f); border: 1px solid rgba(64,81,59,0.25); }
+  .wp2-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -9px; border-radius: 50%; background: var(--forest); border: 3px solid var(--cream); box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .wp2-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--forest); border: 3px solid var(--cream); }
+  .wp2-range.unset::-webkit-slider-thumb { background: #b9b9a8; }
+  .wp2-range.unset::-moz-range-thumb { background: #b9b9a8; }
+  .wp2-steps { display: flex; justify-content: space-between; font-size: 11px; color: var(--moss); margin-top: 2px; }
+  /* morning check-in: one question per screen */
+  .wp2-ci { position: fixed; inset: 0; z-index: 70; background: var(--cream); color: var(--ink); display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; }
+  .wp2-ci[hidden] { display: none; }
+  .wp2-ci-top { display: flex; align-items: center; gap: 10px; }
+  .wp2-prog { flex: 1; height: 8px; border-radius: 4px; background: rgba(64,81,59,0.16); overflow: hidden; }
+  .wp2-prog i { display: block; height: 100%; border-radius: 4px; background: var(--forest); transition: width .25s ease; }
+  .wp2-ci-top button { min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--moss); font: 700 14px var(--body); cursor: pointer; }
+  .wp2-ci h2 { margin: 26px 0 8px; font-size: 26px; line-height: 1.2; }
+  .wp2-ci p.why { margin: 0 0 20px; font-size: 14px; color: var(--moss); line-height: 1.4; }
+  .wp2-cards { display: flex; flex-direction: column; gap: 10px; }
+  .wp2-cards button { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; border-radius: 18px; border: 2px solid rgba(64,81,59,0.2); background: #fff; color: var(--ink); font: 700 17px var(--body); text-align: left; cursor: pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1); }
+  .wp2-cards button:active { transform: scale(0.98); }
+  .wp2-cards button.on { border-color: var(--forest); background: rgba(64,81,59,0.1); }
+  .wp2-cards button small { display: block; font-weight: 500; font-size: 13px; color: var(--moss); }
+  .wp2-sw { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); }
+  .wp2-sum { padding: 16px; border-radius: 18px; background: rgba(64,81,59,0.09); font-size: 16px; line-height: 1.5; }
+  .wp2-sum b { font-size: 22px; }
+  .wp2-ci-nav { margin-top: auto; padding-top: 18px; display: flex; gap: 10px; }
+  .wp2-ci-nav button { flex: 1; min-height: 48px; border-radius: 14px; border: 1px solid rgba(64,81,59,0.3); background: #fff; color: var(--forest); font: 800 15px var(--body); cursor: pointer; }
+  .wp2-ci-nav button.solid { background: var(--forest); border-color: var(--forest); color: var(--cream); }
+  .wp2-set { padding: 0 0 4px; }
+  .wp2-set .set-row input[type=time] { border: 1px solid rgba(64,81,59,0.25); border-radius: 10px; padding: 6px 8px; font: 600 15px var(--body); background: #fff; color: var(--ink); }
+  body.theme-volcano .wp2-card, body.theme-volcano .wp2-sig { background: rgba(255,255,255,0.06); border-color: var(--edge); box-shadow: none; color: #ffe3c8; }
+  body.theme-volcano .wp2-chips button, body.theme-volcano .wp2-link, body.theme-volcano .wp2-cards button, body.theme-volcano .wp2-ci-nav button { background: rgba(255,255,255,0.08); border-color: rgba(255,160,100,0.38); color: #ffe3c8; }
+  body.theme-volcano .wp2-chips button.on, body.theme-volcano .wp2-log, body.theme-volcano .wp2-ci-nav button.solid { background: var(--ember); border-color: var(--ember); color: #1f120c; }
+  body.theme-volcano .wp2-ci { background: #1b1210; color: #ffe3c8; }
+  @media (prefers-reduced-motion: reduce) { .wp2-log, .wp2-chips button, .wp2-cards button, .wp2-prog i { transition: none; } }
+</style>
+<script id="wp2-ui">
+/* Dynamic water plan (WP2): Home plan card, Body Signals card, morning check-in, Settings switch, reminders.
+   Reads the diary and settings; adds only SETTINGS.wp2 (switch, signals, check-in answers). Signals are NOT diary entries. */
+(function () {
+  var E = window.__wp2; if (!E) return;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function W2() { return (SETTINGS && SETTINGS.wp2 && typeof SETTINGS.wp2 === 'object') ? SETTINGS.wp2 : {}; }
+  function W2w() { if (!SETTINGS.wp2 || typeof SETTINGS.wp2 !== 'object') SETTINGS.wp2 = {}; return SETTINGS.wp2; }
+  function pr() { return (SETTINGS && SETTINGS.profile) || {}; }
+  function wakeBedOk() { var p = pr(); return E.toMin(p.wake) !== null && E.toMin(p.bed) !== null && p.wake !== p.bed; }
+  function on() { try { return wakeBedOk() && W2().on !== false; } catch (e) { return false; } }
+  function nowMin() { var d = new Date(), m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; return m < 240 ? m + 1440 : m; }
+  function mealMins() {
+    var mt = SETTINGS.mealTimes || {}, d = { breakfast: '08:30', lunch: '13:00', dinner: '20:30' };
+    return ['breakfast', 'lunch', 'dinner'].map(function (k) { return E.dayMin(mt[k] || d[k]); }).filter(function (x) { return x !== null; });
+  }
+  function midnight(key) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0).getTime(); }
+  function input(key, now, noLogs) {
+    var es = noLogs ? [] : getDayEntries(key);
+    var logs = es.filter(function (e) { return e && e.cat === 'water'; }).map(function (e) { return { at: E.dayMin(e.time), ml: extractWaterMl(e.text) }; }).filter(function (l) { return l.at !== null && l.ml > 0; });
+    var w = W2(), sig = (w.sig || []).filter(function (s) { return s && E.dayKeyOf(s.at) === key; }).map(function (s) { var d = new Date(s.at), m = d.getHours() * 60 + d.getMinutes(); return { kind: s.kind, v: s.v, at: m < 240 ? m + 1440 : m }; });
+    return { wake: E.dayMin(pr().wake), bed: E.dayMin(pr().bed), goal: WATER_TARGET_ML, meals: mealMins(), now: now, logs: logs, signals: noLogs ? [] : sig, checkin: noLogs ? null : (w.ci && w.ci[key]) || null };
+  }
+  function plan() { if (!on()) return null; var r = E.plan(input(getTodayKey(), nowMin())); return r.on ? r : null; }
+
+  // ---------- icons / words ----------
+  var DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.2 4 6 7 6 10.5A6 6 0 0 1 6 13.5C6 10 8.8 7 12 3z"/></svg>';
+  function sip(ml) { try { return window.__wp.sipText(ml); } catch (e) { return ''; } }
+
+  // ---------- Home: plan card ----------
+  var tankCard = null, sigCard = null, lastPlanHtml = '', lastSigHtml = '';
+  function mount() {
+    if (!tankCard && $('wp-card')) { tankCard = document.createElement('div'); tankCard.className = 'wp2-card'; tankCard.id = 'wp2-plan'; tankCard.hidden = true; tankCard.setAttribute('aria-live', 'polite'); $('wp-card').insertAdjacentElement('afterend', tankCard); }
+    if (!sigCard && $('wp-tl')) { sigCard = document.createElement('section'); sigCard.className = 'wp2-sig'; sigCard.id = 'wp2-sig'; sigCard.hidden = true; $('wp-tl').insertAdjacentElement('afterend', sigCard); }
+  }
+  function planHtml(P) {
+    var h = '<div class="wp2-top"><div class="wp2-ic">' + DROP + '</div><div class="wp2-tx">', n = P.next;
+    if (n) h += '<b>' + (n.now ? 'Due now' : 'Next sip ' + E.hm(n.at)) + ' · ' + n.ml + ' ml</b><small>' + fmt(P.drunk) + ' of ' + fmt(P.goal) + ' ml' + (sip(n.ml) ? ' · ' + sip(n.ml) : '') + '</small>';
+    else h += '<b>' + (P.status === 'done' ? 'Goal reached' : P.status === 'closed' ? 'No more sips planned today' : 'Nothing planned right now') + '</b><small>' + fmt(P.drunk) + ' of ' + fmt(P.goal) + ' ml</small>';
+    h += '</div>' + (n ? '<button type="button" class="wp2-log" data-w2="log" data-ml="' + n.ml + '" aria-label="Log ' + n.ml + ' millilitres">Log ' + n.ml + '</button>' : '') + '</div>';
+    if (P.message) h += '<div class="wp2-msg' + (P.status === 'slowdown' ? ' slow' : '') + '" role="status">' + esc(P.message) + '</div>';
+    if (P.reason) h += '<div class="wp2-why">' + esc(P.reason) + '</div>';
+    h += '<div class="wp2-strip" aria-hidden="true">' + P.slots.map(function (s) {
+      var v = s.state === 'past' ? s.drunk : s.planned, ht = Math.max(3, Math.round(Math.min(v, 500) / 500 * 40)), cls = s.state === 'past' ? 'past' : (n && n.i === s.i ? 'next' : '');
+      return '<div class="wp2-col ' + cls + '"><div class="wp2-bar" style="height:' + ht + 'px"></div><i>' + Math.floor((s.start % 1440) / 60) + '</i></div>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function freshSig() {
+    var now = Date.now(), by = {};
+    (W2().sig || []).forEach(function (s) { if (s && E.SIGNAL[s.kind] && now - s.at <= E.C.SIGNAL_TTL_MIN * 60000 && E.dayKeyOf(s.at) === getTodayKey() && (!by[s.kind] || s.at >= by[s.kind].at)) by[s.kind] = s; });
+    return by;
+  }
+  var ROWS = [['thirst', 'Thirst', ['None', 'A little', 'Very']], ['lips', 'Lips', ['Fine', 'Dry']], ['urine', 'Urine colour'], ['sweat', 'Sweat / activity', ['Little', 'Some', 'Heavy']], ['headache', 'Headache', ['No', 'Yes']], ['tired', 'Tiredness', ['No', 'Yes']]];
+  function sigHtml(P) {
+    var f = freshSig(), h = '<div class="wp2-sig-h"><h3>Body signals</h3><button type="button" class="wp2-link" data-w2="ci">Morning check-in</button></div>';
+    ROWS.forEach(function (r) {
+      var cur = f[r[0]] ? f[r[0]].v : null;
+      h += '<div class="wp2-row"><span id="wp2-l-' + r[0] + '">' + r[1] + '</span>';
+      if (r[0] === 'urine') {
+        h += '<input class="wp2-range' + (cur === null ? ' unset' : '') + '" type="range" min="0" max="3" step="1" value="' + (cur === null ? 1 : cur) + '" data-w2="urine" aria-labelledby="wp2-l-urine" aria-valuetext="' + (cur === null ? 'not answered' : E.NAMES.urine[cur]) + '"><div class="wp2-steps"><span>Whitish</span><span>Light</span><span>Yellow</span><span>Dark</span></div>';
+      } else {
+        h += '<div class="wp2-chips" role="group" aria-labelledby="wp2-l-' + r[0] + '">' + r[2].map(function (o, i) { return '<button type="button" data-w2="sig" data-k="' + r[0] + '" data-v="' + i + '"' + (cur === i ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o + '</button>'; }).join('') + '</div>';
+      }
+      h += '</div>';
+    });
+    h += '<div class="wp2-why" id="wp2-sig-why">' + esc(P && P.reason && freshSigReason(P) ? P.reason : (P ? 'Tap a signal. The plan adjusts and tells you why.' : 'Turn on Dynamic water plan in Settings so signals change your plan.')) + '</div>';
+    return h;
+  }
+  function freshSigReason(P) { return Object.keys(freshSig()).length > 0; }
+  function draw() {
+    mount();
+    var past = typeof viewingPastDay !== 'undefined' && viewingPastDay, P = null;
+    try { P = plan(); } catch (e) { P = null; }
+    document.body.classList.toggle('wp2-on', !!P);
+    if (tankCard) {
+      if (!P || past) tankCard.hidden = true;
+      else { var h = planHtml(P); if (h !== lastPlanHtml) { tankCard.innerHTML = h; lastPlanHtml = h; } tankCard.hidden = false; }
+    }
+    if (sigCard) {
+      if (past) sigCard.hidden = true;
+      else { var s = sigHtml(P); var busy = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('wp2-range'); if (s !== lastSigHtml && !busy) { sigCard.innerHTML = s; lastSigHtml = s; } sigCard.hidden = false; }
+    }
+  }
+
+  // ---------- saving answers ----------
+  function setSignal(kind, v) {
+    if (!E.SIGNAL[kind]) return; var w = W2w(), now = Date.now();
+    w.sig = (w.sig || []).filter(function (s) { return s && s.kind !== kind && now - s.at < 36 * 3600000; });
+    if (v !== null) w.sig.push({ kind: kind, v: v, at: now });
+    saveSettings(); renderMain();
+  }
+  // answers tapped on the phone widget while the app was closed: [[ms, kind, v], ...] (a newer answer made in the app wins)
+  function addSignals(list) {
+    var w = W2w(), now = Date.now(), n = 0;
+    (list || []).forEach(function (x) {
+      var at = +x[0], kind = x[1], v = +x[2]; if (!(at > 0) || !E.SIGNAL[kind] || E.SIGNAL[kind][v] == null || at > now + 60000) return;
+      if ((w.sig || []).some(function (s) { return s && s.kind === kind && s.at >= at; })) return;
+      w.sig = (w.sig || []).filter(function (s) { return s && s.kind !== kind && now - s.at < 36 * 3600000; }); w.sig.push({ kind: kind, v: v, at: at }); n++;
+    });
+    if (n) { saveSettings(); renderMain(); }
+    return n;
+  }
+  // what the phone needs for the widgets and for checking reminders while the app is closed
+  function nativeSummary() {
+    var P = plan(), key = getTodayKey(); if (!P) return {};
+    var base = midnight(key), slots = P.slots.filter(function (s) { return s.state !== 'past' && s.planned > 0; }).map(function (s) { return [base + Math.round(s.start * 60000), base + Math.round(s.end * 60000), s.planned, s.meal ? 1 : 0]; });
+    var k2 = shiftDateKey(key, 1), T = E.plan(input(k2, E.dayMin(pr().wake) - 1, true)), b2 = midnight(k2);
+    if (T.on) T.slots.forEach(function (s) { if (s.planned > 0) slots.push([b2 + Math.round(s.start * 60000), b2 + Math.round(s.end * 60000), s.planned, s.meal ? 1 : 0]); });
+    var sig = {}, f = freshSig(); Object.keys(f).forEach(function (k) { sig[k] = [f[k].v, f[k].at]; });
+    return { pushedAt: Date.now(), key: key, goal: P.goal, drunk: P.drunk, status: P.status, message: P.message, reason: P.reason, slots: slots, logs: logsMs(key), sig: sig };
+  }
+  function clearSignalIfSame(kind, v) { var c = freshSig()[kind]; if (c && c.v === v) { setSignal(kind, null); return true; } return false; }
+  function saveCheckin(a) {
+    var w = W2w(), key = getTodayKey(); w.ci = w.ci || {}; w.ci[key] = Object.assign({}, a, { at: Date.now() });
+    Object.keys(w.ci).sort().slice(0, -14).forEach(function (k) { delete w.ci[k]; });
+    saveSettings(); renderMain();
+  }
+
+  // ---------- morning check-in (one question per screen) ----------
+  var Q = [
+    { k: 'sleep', q: 'How did you sleep?', why: 'Poor sleep makes you feel thirstier and more tired, so the plan adds a little water.', o: [['Well', ''], ['OK', ''], ['Poorly', '']] },
+    { k: 'urine', q: 'What colour was your first pee today?', why: 'Urine colour is the simplest sign of how hydrated you are. Darker means more water.', o: [['Whitish', '#f7f4e3'], ['Light', '#efe6a8'], ['Yellow', '#e3cc55'], ['Dark yellow', '#d2a91f']] },
+    { k: 'thirst', q: 'How thirsty are you right now?', why: 'Thirst shows up late. If you feel it, you are already a little low.', o: [['Not thirsty', ''], ['A little thirsty', ''], ['Very thirsty', '']] },
+    { k: 'activity', q: 'What is planned today?', why: 'Sweat takes water out, so busy or hot days need more.', o: [['Rest day', 'Mostly sitting'], ['Light activity', 'Walking, chores'], ['Hard activity', 'Workout, heat, long walk']] }
+  ];
+  var ci = null, ciEl = null;
+  function ciDraw() {
+    var n = Q.length, st = ci.step, h = '<div class="wp2-ci-top"><div class="wp2-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + Math.min(st, n) + '"><i style="width:' + Math.round(Math.min(st, n) / n * 100) + '%"></i></div><button type="button" data-ci="skip">' + (st >= n ? 'Close' : 'Skip') + '</button></div>';
+    if (st < n) {
+      var q = Q[st];
+      h += '<h2>' + q.q + '</h2><p class="why">Why we ask: ' + esc(q.why) + '</p><div class="wp2-cards">' + q.o.map(function (o, i) {
+        return '<button type="button" data-ci="pick" data-v="' + i + '"' + (ci.a[q.k] === i ? ' class="on"' : '') + '>' + (q.k === 'urine' ? '<span class="wp2-sw" style="background:' + o[1] + '"></span>' : '') + '<span>' + o[0] + (q.k === 'activity' ? '<small>' + o[1] + '</small>' : '') + '</span></button>';
+      }).join('') + '</div><div class="wp2-ci-nav">' + (st > 0 ? '<button type="button" data-ci="back">Back</button>' : '') + '</div>';
+    } else {
+      var P = E.plan(input(getTodayKey(), nowMin())), pct = P.goalPct;
+      h += '<h2>Your plan for today</h2><p class="why">Why we ask: your answers set where today starts. Body signals can still adjust it.</p><div class="wp2-sum"><b>' + fmt(P.goal) + ' ml</b> today' + (pct ? ' (' + (pct > 0 ? '+' : '') + pct + '% from your usual ' + fmt(P.baseGoal) + ')' : '') + '.<br>' + (P.next ? 'First sip: ' + (P.next.now ? 'now' : E.hm(P.next.at)) + ', ' + P.next.ml + ' ml.' : 'No sips left to plan today.') + '</div><div class="wp2-ci-nav"><button type="button" class="solid" data-ci="done">Done</button></div>';
+    }
+    ciEl.innerHTML = h;
+    var b = ciEl.querySelector('.wp2-cards button'); if (b && st < n) b.focus({ preventScroll: true });
+  }
+  function openCheckin() {
+    if (!on()) { try { showToast('Turn on Dynamic water plan in Settings first'); } catch (e) {} return; }
+    if (!ciEl) { ciEl = document.createElement('div'); ciEl.className = 'wp2-ci'; ciEl.id = 'wp2-ci'; ciEl.setAttribute('role', 'dialog'); ciEl.setAttribute('aria-modal', 'true'); ciEl.setAttribute('aria-label', 'Morning check-in'); ciEl.hidden = true; document.body.appendChild(ciEl);
+      ciEl.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ci]'); if (!b) return; var a = b.dataset.ci;
+        if (a === 'pick') { var q = Q[ci.step]; ci.a[q.k] = +b.dataset.v; ciDraw(); setTimeout(function () { ci.step++; if (ci.step >= Q.length) saveCheckin(ci.a); ciDraw(); }, 160); }
+        else if (a === 'back') { ci.step = Math.max(0, ci.step - 1); ciDraw(); }
+        else if (a === 'skip' || a === 'done') { if (a === 'skip' && ci.step < Q.length) { try { localStorage.setItem('dl_wp2_ci_skip', getTodayKey()); } catch (x) {} } ciEl.hidden = true; }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ciEl && !ciEl.hidden) ciEl.hidden = true; });
+    }
+    ci = { step: 0, a: {} }; ciDraw(); ciEl.hidden = false;
+  }
+  function maybeCheckin() {
+    try {
+      var P = plan(); if (!P || P.status === 'before' || P.status === 'closed') return;
+      if (typeof viewingPastDay !== 'undefined' && viewingPastDay) return;
+      var key = getTodayKey(); if (W2().ci && W2().ci[key]) return;
+      if (localStorage.getItem('dl_wp2_ci_skip') === key) return;
+      if (document.querySelector('.overlay.open') || (ciEl && !ciEl.hidden)) return;
+      openCheckin();
+    } catch (e) {}
+  }
+
+  // ---------- Settings: switch + times ----------
+  function timeRow(id, label, val) { return '<label class="set-row"><span class="set-name">' + label + '</span><input type="time" id="' + id + '" value="' + esc(val || '') + '" aria-label="' + label + '"></label>'; }
+  var setBox = null;
+  function drawSettings() {
+    var anchor = $('set-water-minus'); if (!anchor) return; var row = anchor.closest('.set-row'); if (!row) return;
+    if (!setBox) { setBox = document.createElement('div'); setBox.id = 'wp2-set'; setBox.className = 'wp2-set'; var note = row.nextElementSibling; (note && note.classList.contains('set-note') ? note : row).insertAdjacentElement('afterend', setBox);
+      setBox.addEventListener('change', function (e) {
+        var t = e.target, id = t.id;
+        if (id === 'wp2-sw') { var w = W2w(); w.on = t.checked; saveSettings(); renderMain(); drawSettings(); return; }
+        if (t.type !== 'time') return; var v = t.value || '';
+        if (id === 'wp2-wake' || id === 'wp2-bed') { SETTINGS.profile = SETTINGS.profile || {}; SETTINGS.profile[id === 'wp2-wake' ? 'wake' : 'bed'] = v; }
+        else { SETTINGS.mealTimes = SETTINGS.mealTimes || {}; SETTINGS.mealTimes[id.replace('wp2-', '')] = v; }
+        saveSettings(); renderMain(); drawSettings();
+      });
+    }
+    var ok = wakeBedOk(), mt = SETTINGS.mealTimes || {};
+    setBox.innerHTML = '<div class="set-row"><span class="set-name">Dynamic water plan</span><label class="switch"><input type="checkbox" id="wp2-sw" aria-label="Dynamic water plan"' + (on() ? ' checked' : '') + (ok ? '' : ' disabled') + '><span></span></label></div>' +
+      '<p class="set-note">' + (ok ? 'Hourly sips that adjust after every drink, up to ' + E.C.MAX_PER_HOUR + ' ml an hour, none in the last ' + (E.C.STOP_BEFORE_BED / 60) + ' hours before bed. Off brings back the old plan.' : 'Set your wake and sleep times below to turn this on.') + '</p>' +
+      timeRow('wp2-wake', 'Wake time', pr().wake) + timeRow('wp2-bed', 'Sleep time', pr().bed) + timeRow('wp2-breakfast', 'Breakfast', mt.breakfast || '08:30') + timeRow('wp2-lunch', 'Lunch', mt.lunch || '13:00') + timeRow('wp2-dinner', 'Dinner', mt.dinner || '20:30');
+  }
+
+  // ---------- reminders (read by buildSchedule when WP2 is on) ----------
+  // water logged from 15 min before the slot up to now, at least half of the planned ml
+  function covered(at, ml, key) {
+    var from = at - E.C.REMINDER_COVER_MIN * 60000, sum = 0;
+    logsMs(key).forEach(function (l) { if (l[0] >= from && l[0] <= Date.now()) sum += l[1]; });
+    return ml > 0 && sum * 100 >= ml * E.C.REMINDER_COVER_PCT;
+  }
+  function logsMs(key) {
+    var base = midnight(key);
+    return getDayEntries(key).filter(function (e) { return e && e.cat === 'water'; }).map(function (e) { var m = E.dayMin(e.time); return [m === null ? 0 : base + m * 60000, extractWaterMl(e.text)]; }).filter(function (l) { return l[0] > 0 && l[1] > 0; });
+  }
+  function remindersFor(P, key, horizon, first) {
+    var out = [], nowMs = Date.now(), base = midnight(key);
+    P.slots.forEach(function (s, idx) {
+      if (s.state === 'past' || !(s.planned > 0)) return;
+      var at = base + Math.round(s.start * 60000); if (at <= nowMs + 60000 || at > horizon) return;
+      if (first && covered(at, s.planned, key)) return; // already drunk for this slot: no reminder
+      var w = sip(s.planned); w = w ? w.charAt(0).toUpperCase() + w.slice(1) + '.' : '';
+      out.push({ at: at, title: 'Water: ' + s.planned + ' ml', body: (w + (s.meal ? ' Meal hour: sips only.' : '') + (first && !out.length && P.reason ? ' ' + P.reason : '')).trim(), tag: 'water', ml: s.planned, wp2: true, w2: { ml: s.planned, end: base + Math.round(s.end * 60000) } });
+    });
+    return out;
+  }
+  function reminders(horizon) {
+    var P = plan(); if (!P) return [];
+    var out = remindersFor(P, getTodayKey(), horizon, true), k2 = shiftDateKey(getTodayKey(), 1);
+    var T = E.plan(input(k2, E.dayMin(pr().wake) - 1, true)); if (T.on) out = out.concat(remindersFor(T, k2, horizon, false));
+    return out;
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-w2]'); if (!b || !(b.closest('#wp2-plan') || b.closest('#wp2-sig'))) return;
+    var a = b.dataset.w2;
+    if (a === 'log') { var ml = +b.dataset.ml; if (ml > 0) addQuickWater(ml); }
+    else if (a === 'ci') openCheckin();
+    else if (a === 'sig') { var k = b.dataset.k, v = +b.dataset.v; if (!clearSignalIfSame(k, v)) setSignal(k, v); }
+  });
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('wp2-range')) { t.classList.remove('unset'); t.setAttribute('aria-valuetext', E.NAMES.urine[+t.value]); } });
+  function urineSave(e) { var t = e.target; if (t && t.classList && t.classList.contains('wp2-range')) { setSignal('urine', +t.value); } }
+  document.addEventListener('change', urineSave);
+  document.addEventListener('pointerup', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('wp2-range') && t.classList.contains('unset')) setTimeout(function () { urineSave({ target: t }); }, 0); });
+
+  var rm = window.renderMain;
+  if (typeof rm === 'function') window.renderMain = function () { var r = rm.apply(this, arguments); try { draw(); } catch (e) {} return r; };
+  setInterval(function () { try { draw(); } catch (e) {} }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastPlanHtml = ''; lastSigHtml = ''; try { draw(); } catch (e) {} setTimeout(maybeCheckin, 600); } });
+  var sm = $('settings-modal'); if (sm) new MutationObserver(function () { if (sm.classList.contains('open')) drawSettings(); }).observe(sm, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(function () { try { draw(); drawSettings(); } catch (e) {} }, 0);
+  setTimeout(maybeCheckin, 2500);
+
+  window.__wp2ui = { addSignals: addSignals, nativeSummary: nativeSummary, on: on, plan: plan, input: input, reminders: reminders, setSignal: setSignal, saveCheckin: saveCheckin, openCheckin: openCheckin, draw: draw, drawSettings: drawSettings, freshSig: freshSig };
 })();
 </script>
 <script>
@@ -8769,6 +9258,53 @@
     var v = document.getElementById('sn-view');
     secure(!!(v && !v.hidden));
   }, 400);
+})();
+</script>
+<script id="wp2-native">
+/* Android app only, level 4 or newer. Every call to the phone goes through ready(): an older app (level 3) does not have the
+   Wp2Bridge plugin, so nothing here runs and the website keeps working exactly as in Part 1 (reminders via the old path). */
+(function () {
+  var UI = window.__wp2ui, E = window.__wp2; if (!UI || !E) return;
+  var lvl = 0, plug = null, timer = null, lastSig = '';
+  function P() { try { return window.__NATIVE && window.Capacitor.Plugins.Wp2Bridge || null; } catch (e) { return null; } }
+  function ready() { return lvl >= 4 && !!plug; }
+  function id(at) { return Math.floor(at / 60000) % 2000000000; }
+  function send(items) {
+    var j = JSON.stringify(items.map(function (x) { return { id: id(x.at), at: x.at, end: x.w2.end, ml: x.w2.ml, title: x.title, body: x.body }; }));
+    try { plug.setReminders({ json: j }); } catch (e) {}
+  }
+  window.__wp2native = {
+    ready: ready,
+    // splits the schedule: plan reminders go to the phone, the rest stays with the notification plugin
+    take: function (list) {
+      if (!ready()) return list;
+      var mine = list.filter(function (x) { return x && x.wp2 && x.w2; }), rest = list.filter(function (x) { return !(x && x.wp2 && x.w2); });
+      send(mine); return rest;
+    },
+    clear: function () { if (ready()) { try { plug.setReminders({ json: '[]' }); } catch (e) {} } }
+  };
+  function push() {
+    if (!ready()) return;
+    var j = JSON.stringify(UI.nativeSummary()); if (j === lastSig) return; lastSig = j;
+    try { plug.update({ json: j }); } catch (e) {}
+  }
+  function soon() { clearTimeout(timer); timer = setTimeout(push, 800); }
+  async function takeSignals() {
+    if (!ready()) return;
+    try { var r = await plug.takeSignals(), list = []; try { list = JSON.parse((r && r.list) || '[]'); } catch (e) {} if (list.length) UI.addSignals(list); } catch (e) {}
+  }
+  async function init() {
+    plug = P(); if (!plug) return;
+    try { var r = await plug.info(); lvl = +(r && r.level) || 0; } catch (e) { lvl = 0; }
+    if (!ready()) return;
+    await takeSignals(); push();
+    try { if (window.__schedSoon) window.__schedSoon(); } catch (e) {}   // move the plan reminders over to the phone
+  }
+  var rm = window.renderMain;
+  if (typeof rm === 'function') window.renderMain = function () { var r = rm.apply(this, arguments); soon(); return r; };
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { takeSignals().then(soon); } else push(); });
+  setInterval(function () { takeSignals(); soon(); }, 30000);
+  setTimeout(init, 1200);
 })();
 </script>
 </body>

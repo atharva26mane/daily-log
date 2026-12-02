@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sg_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="10dp">
+    <LinearLayout android:id="@+id/sg_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Body signals" android:textColor="#40513B" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sg_hint" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:gravity="right" android:maxLines="1" android:ellipsize="end" android:text="Tap one to answer" android:textColor="#6B7A64" android:textSize="11sp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" android:orientation="horizontal">
+        <TextView android:id="@+id/sg_f0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:background="@drawable/widget_btn2" android:gravity="center" android:minHeight="44dp" android:text="Urine" android:textColor="#40513B" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sg_f1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginLeft="6dp"
+            android:background="@drawable/widget_btn2" android:gravity="center" android:minHeight="44dp" android:text="Lips" android:textColor="#40513B" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sg_f2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginLeft="6dp"
+            android:background="@drawable/widget_btn2" android:gravity="center" android:minHeight="44dp" android:text="Sweat" android:textColor="#40513B" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/sg_row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" android:orientation="horizontal" android:visibility="gone">
+        <TextView android:id="@+id/sg_o0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:background="@drawable/widget_btn2" android:gravity="center" android:minHeight="44dp" android:text="" android:textColor="#40513B" android:textSize="12sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sg_o1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginLeft="6dp"
+            android:background="@drawable/widget_btn2" android:gravity="center" android:minHeight="44dp" android:text="" android:textColor="#40513B" android:textSize="12sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sg_o2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginLeft="6dp"
+            android:background="@drawable/widget_btn2" android:gravity="center" android:minHeight="44dp" android:text="" android:textColor="#40513B" android:textSize="12sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sg_o3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginLeft="6dp"
+            android:background="@drawable/widget_btn" android:gravity="center" android:minHeight="44dp" android:text="" android:textColor="#FDF8E3" android:textSize="12sp" android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
