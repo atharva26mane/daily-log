@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the WP2 test compares with an older commit
 
       - uses: actions/setup-node@v4
         with:
@@ -38,3 +40,4 @@ jobs:
           node tests/time-tests.js
           node tests/plan-tests.js
           node tests/signal-tests.js
+          node tests/wp2-ui-tests.js

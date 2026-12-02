@@ -1,5 +1,5 @@
 // Run: deno test supabase/functions/ai/test.ts
-import { cleanBody, cleanCfg, DEFAULTS, isAllowed, runAi, toGroqBody } from './core.ts';
+import { cleanBody, cleanCfg, corsOrigin, DEFAULTS, isAllowed, runAi, toGroqBody } from './core.ts';
 
 const eq = (a: unknown, b: unknown, m = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ' expected ' + JSON.stringify(b) + ' got ' + JSON.stringify(a)); };
 const body = { contents: [{ parts: [{ text: 'hi' }] }], generationConfig: { responseMimeType: 'application/json' } };
@@ -7,12 +7,22 @@ const nowait = () => Promise.resolve();
 const ok = (txt: string, groq: boolean) => new Response(JSON.stringify(groq ? { choices: [{ message: { content: txt } }] } : { candidates: [{ content: { parts: [{ text: txt }] } }] }), { status: 200 });
 const err = (s: number) => new Response(JSON.stringify({ error: { message: 'x' } }), { status: s });
 
-Deno.test('access: only approved AND ai_access', () => {
-  eq(isAllowed({ status: 'approved', ai_access: true }), true);
-  eq(isAllowed({ status: 'approved', ai_access: false }), false);
-  eq(isAllowed({ status: 'pending', ai_access: true }), false);
-  eq(isAllowed({ status: 'blocked', ai_access: true }), false);
-  eq(isAllowed(null), false);
+Deno.test('access: is_admin() OR (approved AND ai_access)', () => {
+  eq(isAllowed(true, { status: 'pending', ai_access: false }), true, 'admin without ai_access');
+  eq(isAllowed(true, null), true, 'admin with no profile row');
+  eq(isAllowed(false, { status: 'approved', ai_access: true }), true, 'approved with ai_access');
+  eq(isAllowed(false, { status: 'approved', ai_access: false }), false, 'approved without ai_access');
+  eq(isAllowed(false, { status: 'approved', ai_access: null }), false, 'approved, ai_access null');
+  eq(isAllowed(false, { status: 'pending', ai_access: true }), false, 'pending');
+  eq(isAllowed(false, { status: 'blocked', ai_access: true }), false, 'blocked');
+  eq(isAllowed(false, null), false, 'no profile');
+});
+Deno.test('cors: only the live site and https://localhost', () => {
+  eq(corsOrigin('https://daily-log-5jbg.onrender.com'), 'https://daily-log-5jbg.onrender.com');
+  eq(corsOrigin('https://localhost'), 'https://localhost');
+  eq(corsOrigin('https://evil.example'), null);
+  eq(corsOrigin('http://localhost'), null);
+  eq(corsOrigin(null), null);
 });
 Deno.test('config: missing or bad row gives the defaults', () => {
   eq(cleanCfg(null), DEFAULTS);

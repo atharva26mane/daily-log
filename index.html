@@ -1949,6 +1949,8 @@
         <p class="set-note">Goal in ml. Changes by 250 each tap.</p>
         <button class="set-row set-link" id="set-bottle-row" type="button"><span class="set-name">My water bottle</span><span class="set-val" id="set-bottle-val">Not set</span></button>
         <p class="set-note">Tell the app your bottle size. Drink the whole bottle, tap Finished, and the water is spread across the time you took.</p>
+        <button class="set-row set-link" id="set-wsz-row" type="button"><span class="set-name">Water sizes</span><span class="set-val" id="set-wsz-val">Glass 200 · Cup 250 · Katori 100</span></button>
+        <p class="set-note">Used when you type or tell the AI "1 glass", "2 cups" or "1 katori". The entry is saved in ml, so old totals never change. "Bottle" uses My water bottle.</p>
       </div>
 
       <div class="set-group">
@@ -2094,6 +2096,9 @@
   </div>
 
   <!-- REMINDERS MODAL -->
+  <div id="ws-modal" class="overlay">
+    <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Water sizes"><div id="ws-body"></div></div>
+  </div>
   <div id="qk-modal" class="overlay">
     <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Change quick button"><div id="qk-body"></div></div>
   </div>
@@ -2750,14 +2755,44 @@
     // It is built on KEYWORDS, so it gives the same category as detectCategory.
     // =========================================================================
     const WATER_MIN_ML = 20, WATER_MAX_ML = 3000;
-    // Your own sizes: the 4 quick water buttons (long-press to change) and My water bottle.
-    // katori = button 1, glass = button 2, cup = button 3, bottle = My water bottle (or button 4 if not set).
+    // Your own named sizes (Settings > Water sizes). Bottle is My water bottle (0 = not set).
+    const WSZ_DEFAULT = { glass: 200, cup: 250, katori: 100 };
     function waterUnits() {
-      const q = Array.isArray(SETTINGS.quickMl) && SETTINGS.quickMl.length === 4 && SETTINGS.quickMl.every(x => x >= 10 && x <= 2000) ? SETTINGS.quickMl : [100, 200, 250, 500];
+      const w = SETTINGS.waterSizes || {}, out = {};
+      Object.keys(WSZ_DEFAULT).forEach(k => { const v = Number(w[k]); out[k] = v >= 10 && v <= 2000 ? Math.round(v) : WSZ_DEFAULT[k]; });
       const b = Number(SETTINGS.bottle && SETTINGS.bottle.size);
-      return { katori: q[0], glass: q[1], cup: q[2], bottle: b >= 100 && b <= 5000 ? Math.round(b) : q[3] };
+      out.bottle = b >= 100 && b <= 5000 ? Math.round(b) : 0;
+      return out;
     }
-    function waterUnitsText() { const u = waterUnits(); return '1 katori = ' + u.katori + 'ml, 1 glass = ' + u.glass + 'ml, 1 cup = ' + u.cup + 'ml, 1 bottle = ' + u.bottle + 'ml'; }
+    function waterUnitsText() { const u = waterUnits(); return '1 katori = ' + u.katori + 'ml, 1 glass = ' + u.glass + 'ml, 1 cup = ' + u.cup + 'ml' + (u.bottle ? ', 1 bottle = ' + u.bottle + 'ml' : ' (bottle size is not set: ask the user for the ml)'); }
+    function waterAsk(why, ml) {
+      if (why === 'range') return 'That looks like ' + ml + ' ml, which is too much or too little for one drink. How much was it? For example "250 ml".';
+      if (why === 'bottle') return 'I do not know your bottle size yet. Say the ml (for example "500 ml"), or set it in Settings > My water bottle.';
+      return 'How much water was it? For example "250 ml" or "1 glass".';
+    }
+    // Settings > Water sizes
+    (function () {
+      const row = document.getElementById('set-wsz-row'), modal = document.getElementById('ws-modal'), body = document.getElementById('ws-body');
+      function label() { const u = waterUnits(); document.getElementById('set-wsz-val').textContent = 'Glass ' + u.glass + ' · Cup ' + u.cup + ' · Katori ' + u.katori; }
+      function draw() {
+        const u = waterUnits();
+        body.innerHTML = '<div class="chat-head"><h2 class="sheet-title">Water sizes</h2><div class="chat-head-btns"><button type="button" data-ws="close">Cancel</button></div></div>' +
+          '<p class="set-note">One glass, cup or katori, in ml. Used for new entries only. The bottle is set in My water bottle.</p>' +
+          ['glass', 'cup', 'katori'].map(k => '<label class="set-row"><span class="set-name">' + k[0].toUpperCase() + k.slice(1) + '</span><input class="set-input" type="number" inputmode="numeric" min="10" max="2000" step="10" data-k="' + k + '" value="' + u[k] + '" /></label>').join('') +
+          '<button type="button" class="lb-btn" data-ws="save">Save</button>';
+      }
+      row.addEventListener('click', () => { document.getElementById('settings-modal').classList.remove('open'); setTimeout(() => { draw(); modal.classList.add('open'); }, 140); });
+      modal.addEventListener('click', e => {
+        if (e.target === modal) { modal.classList.remove('open'); return; }
+        const b = e.target.closest('[data-ws]'); if (!b) return;
+        if (b.dataset.ws === 'close') { modal.classList.remove('open'); return; }
+        const next = {}; let badv = false;
+        body.querySelectorAll('input[data-k]').forEach(i => { const v = Math.round(Number(i.value)); if (!(v >= 10 && v <= 2000)) badv = true; next[i.dataset.k] = v; });
+        if (badv) { showToast('Each size must be between 10 and 2000 ml'); return; }
+        SETTINGS.waterSizes = next; saveSettings(); label(); modal.classList.remove('open'); showToast('Water sizes saved');
+      });
+      label();
+    })();
     const NUMW = { a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, five: 5, paanch: 5, panch: 5, half: 0.5, aadha: 0.5, adha: 0.5 };
     // How much water does this line say? { ml, ok, why }  why: 'none' (no amount), 'unit' (a small number with no unit), 'range'
     function parseWaterAmount(text) {
@@ -2773,8 +2808,7 @@
         const u = /^m/.test(m[2]) ? 'ml' : /^(l|lit|ltr)/.test(m[2]) ? 'l' : /^g/.test(m[2]) ? 'glass' : /^c/.test(m[2]) ? 'cup' : /^k/.test(m[2]) ? 'katori' : 'bottle';
         const n = m[1] == null ? null : (NUMW[m[1]] != null ? NUMW[m[1]] : parseFloat(m[1]));
         if (u === 'ml' || u === 'l') { if (n == null || NUMW[m[1]] != null && m[1] !== 'half') continue; total += u === 'ml' ? n : n * 1000; found = true; }
-        else if (n == null) { if (u === 'bottle') return { ml: 0, ok: false, why: 'none' }; total += U[u]; found = true; }
-        else { total += n * U[u]; found = true; }
+        else { if (u === 'bottle' && !U.bottle) return { ml: 0, ok: false, why: 'bottle' }; total += (n == null ? 1 : n) * U[u]; found = true; }
       }
       if (!found) {
         const bare = /(?:^|[^\d.])(\d{1,4})(?![\d.]*\d)/.exec(t.replace(/\b\d+(?:\.\d+)?\s*(?:kg|g)\b/g, ' '));
@@ -2863,7 +2897,7 @@
       let body = text;
       if (cat === 'water') {
         const w = parseWaterAmount(text);
-        if (!w.ok) return no('water amount', w.why === 'range' ? 'That looks like ' + w.ml + ' ml, which is too much or too little for one drink. How much did you drink? For example "250 ml".' : 'How much water was it? For example "250 ml" or "1 glass".');
+        if (!w.ok) return no('water amount', waterAsk(w.why, w.ml));
         body = 'water ' + w.ml + 'ml';
       } else if (cat === 'weight') {
         const mw = /(\d{2,3}(?:\.\d+)?)\s*kg/i.exec(text);
@@ -2926,7 +2960,7 @@
       const waters = entries.filter(e => e.category === 'water');
       for (const e of waters) {
         const w = parseWaterAmount(e.text);
-        if (!w.ok) return { ask: w.why === 'range' ? 'That looks like ' + w.ml + ' ml, which is too much or too little for one drink. How much was it? For example "250 ml".' : 'How much water was it? For example "250 ml" or "1 glass".', debug: 'water "' + e.text.slice(0, 40) + '" -> ' + (w.why || 'bad') };
+        if (!w.ok) return { ask: waterAsk(w.why, w.ml), debug: 'water "' + e.text.slice(0, 40) + '" -> ' + (w.why || 'bad') };
         if (extractWaterMl(e.text) !== w.ml) e.text = 'water ' + w.ml + 'ml';
       }
       if (waters.length === 1) {

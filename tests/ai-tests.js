@@ -23,7 +23,8 @@ const SENTENCES = [
   ['water 250ml', { local: [{ cat: 'water', text: 'water 250ml' }] }],
   ['2 glass water', { local: [{ cat: 'water', text: 'water 400ml' }] }],
   ['1 katori water', { local: [{ cat: 'water', text: 'water 100ml' }] }],
-  ['1 bottle water', { local: [{ cat: 'water', text: 'water 500ml' }] }],
+  ['1 cup water', { local: [{ cat: 'water', text: 'water 250ml' }] }],
+  ['1 bottle water', { ask: 'bottle size' }],
   ['half litre water', { local: [{ cat: 'water', text: 'water 500ml' }] }],
   ['1.5 litre water', { local: [{ cat: 'water', text: 'water 1500ml' }] }],
   ['water 300 at 8:30 am', { local: [{ cat: 'water', text: 'water 300ml', time: '08:30' }] }],
@@ -34,7 +35,7 @@ const SENTENCES = [
   ['drank some water', { ask: 'How much water' }],
   ['water 9000', { ask: 'too much or too little' }],
   ['water 5', { ask: 'How much water' }],
-  ['water bottle', { ask: 'How much water' }],
+  ['water bottle', { ask: 'bottle size' }],
   // ---- local: food (English + Hindi/Marathi words that are in KEYWORDS) ----
   ['idli 3 sambar', { local: [{ cat: 'food', text: 'idli 3 sambar' }] }],
   ['2 chapati with dal', { local: [{ cat: 'food', text: '2 chapati with dal' }] }],
@@ -153,26 +154,31 @@ const SENTENCES = [
   r = await runSentence('had poha and iron tablet', J({ entries: 'oops' }));
   ok(r.text === "Didn't get that. Try again." && r.text.indexOf('busy') < 0, 'wrong shape says "Didn\'t get that", not busy', r.text);
 
-  // water units follow your own settings
+  // named water sizes follow Settings > Water sizes and My water bottle; the order of the quick buttons does not matter
   const u = await pg.evaluate(() => {
-    SETTINGS.quickMl = [150, 180, 300, 700]; SETTINGS.bottle = { size: 750 };
+    SETTINGS.waterSizes = { glass: 180, cup: 300, katori: 150 }; SETTINGS.bottle = { size: 750 }; SETTINGS.quickMl = [500, 250, 200, 100];
     const o = ['1 katori water', '1 glass water', '1 cup water', '1 bottle water', '2 glass water'].map(t => localParse(t).items[0].text);
-    SETTINGS.bottle = null; const nb = localParse('1 bottle water').items[0].text;
-    delete SETTINGS.quickMl; SETTINGS.bottle = null;
-    return { o, nb };
+    SETTINGS.bottle = null; const nb = localParse('1 bottle water');
+    SETTINGS.waterSizes = { glass: 5, cup: 'x' }; const bad = localParse('1 glass water').items[0].text;
+    delete SETTINGS.quickMl; delete SETTINGS.waterSizes; SETTINGS.bottle = null;
+    return { o, nb: nb.ask, bad };
   });
-  ok(u.o.join('|') === 'water 150ml|water 180ml|water 300ml|water 750ml|water 360ml', 'water units come from my buttons and bottle setting', JSON.stringify(u.o));
-  ok(u.nb === 'water 700ml', 'bottle falls back to the 4th button when no bottle is set', u.nb);
+  ok(u.o.join('|') === 'water 150ml|water 180ml|water 300ml|water 750ml|water 360ml', 'named water sizes come from Settings and My water bottle (button order does not matter)', JSON.stringify(u.o));
+  ok(/bottle size/.test(u.nb), 'bottle with no My water bottle set -> asks, does not guess', u.nb);
+  ok(u.bad === 'water 200ml', 'a bad saved size falls back to the default', u.bad);
+  // past totals do not change
+  const pt = await pg.evaluate(() => { SETTINGS.waterSizes = { glass: 300, cup: 300, katori: 300 }; const v = extractWaterMl('2 glass water'); delete SETTINGS.waterSizes; return v; });
+  ok(pt === 400, 'old entries like "2 glass water" still count 200 each', pt);
 
   // AI water with a unit: stored text uses my glass size, not a fixed 200
   const w = await pg.evaluate(async () => {
-    SETTINGS.quickMl = [100, 250, 250, 500];
+    SETTINGS.waterSizes = { glass: 250, cup: 250, katori: 100 };
     chatHistory.length = 0; window.__aiOn = () => true;
     window.__aiServer = async () => ({ text: JSON.stringify({ reply: 'I will add 2 glass water.', action: 'propose', entries: [{ text: '2 glass water', category: 'water', time: '09:00', day: 'today' }], todos: [], reminders: [] }) });
     document.getElementById('chat-input').value = 'I drank 2 glass of paani at 9 am';
     await sendChat();
     const p = chatHistory[chatHistory.length - 1].proposals;
-    delete SETTINGS.quickMl;
+    delete SETTINGS.waterSizes;
     return p && p.map(x => x.text);
   });
   ok(w && w[0] === 'water 500ml', 'AI "2 glass" is stored as 2 x my glass size', JSON.stringify(w));
@@ -202,6 +208,19 @@ const SENTENCES = [
     return JSON.stringify(allData) === before;
   });
   ok(sk, 'a skipped card changes nothing');
+
+  // Settings > Water sizes: opens, saves, refuses a bad value
+  await pg.evaluate(() => document.getElementById('set-wsz-row').click());
+  await pg.waitForTimeout(300);
+  const ws = await pg.evaluate(() => {
+    const m = document.getElementById('ws-modal'), o = { open: m.classList.contains('open') };
+    const set = (k, v) => { m.querySelector('input[data-k="' + k + '"]').value = v; };
+    set('glass', '5000'); m.querySelector('[data-ws="save"]').click(); o.badKept = !SETTINGS.waterSizes && m.classList.contains('open');
+    set('glass', '220'); set('cup', '260'); set('katori', '120'); m.querySelector('[data-ws="save"]').click();
+    o.saved = JSON.stringify(SETTINGS.waterSizes); o.label = document.getElementById('set-wsz-val').textContent; o.closed = !m.classList.contains('open');
+    delete SETTINGS.waterSizes; return o;
+  });
+  ok(ws.open && ws.badKept && ws.saved === '{"glass":220,"cup":260,"katori":120}' && ws.closed && /Glass 220/.test(ws.label), 'Settings > Water sizes opens, refuses a bad value, saves good ones', JSON.stringify(ws));
 
   // ===== 4. quick sort (the Add entry sheet) uses local rules first, then the AI with MY categories =====
   const qs = await pg.evaluate(async () => {

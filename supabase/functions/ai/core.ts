@@ -10,10 +10,15 @@ export const DEFAULTS: Cfg = {
 export const MAX_REQ_BYTES = 40000;
 export const MAX_ANS_BYTES = 32000;
 
-// Same check the app has always used: approved AND the admin's AI switch is on.
-export function isAllowed(p: { status?: string; ai_access?: boolean } | null | undefined): boolean {
-  return !!p && p.status === 'approved' && p.ai_access === true;
+// Same rule as the old get_ai_keys: is_admin() OR (approved AND ai_access).
+// isAdmin comes from public.is_admin() called with the caller's own JWT (so it sees auth.uid()).
+export function isAllowed(isAdmin: boolean, p: { status?: string | null; ai_access?: boolean | null } | null | undefined): boolean {
+  return isAdmin === true || ((p?.status ?? '') === 'approved' && (p?.ai_access ?? false) === true);
 }
+
+// Origins allowed to call the function: the live site and the Android app (Capacitor).
+export const ALLOWED_ORIGINS = ['https://daily-log-5jbg.onrender.com', 'https://localhost'];
+export function corsOrigin(origin: string | null): string | null { return origin && ALLOWED_ORIGINS.includes(origin) ? origin : null; }
 
 // Reads the config row. Anything missing or wrong falls back to the defaults.
 export function cleanCfg(row: any): Cfg {

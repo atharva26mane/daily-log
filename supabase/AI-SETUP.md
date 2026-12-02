@@ -8,7 +8,7 @@ No keys are stored in this repo. They live only in Supabase secrets.
 3. At the top, click **Secrets** (also called "Manage secrets").
 4. Click **Add new secret**. Name: `GROQ_API_KEY`. Value: paste your Groq key. Click **Save**.
 5. Click **Add new secret** again. Name: `GEMINI_API_KEY`. Value: paste your Gemini key. Click **Save**.
-6. Do not add `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY`. Supabase adds them for you.
+6. Do not add `SUPABASE_URL`, `SUPABASE_ANON_KEY` or `SUPABASE_SERVICE_ROLE_KEY`. Supabase adds them for you.
 
 ## B. Create the model list (once)
 1. Left menu: **SQL Editor** > **New query**.
@@ -22,7 +22,9 @@ No keys are stored in this repo. They live only in Supabase secrets.
 4. The function imports `./core.ts`. In the editor click **+ Add file** (top left of the file list), name it `core.ts`, paste the contents of `supabase/functions/ai/core.ts`.
 5. Click **Deploy function**.
 6. Open the function > **Details** (or Settings). Make sure **Verify JWT** is **ON**.
-7. Test: open the website or app-test, Settings > AI helper > "Check my AI access". It should say "Server AI is on for this account" and "AI call worked via server groq ...".
+7. Who is allowed: the same rule as the old `get_ai_keys`: `is_admin()` OR (approved AND `ai_access`). The function calls `public.is_admin()` with the caller's own login token. If an admin is refused, run `grant execute on function public.is_admin() to authenticated;` in the SQL Editor.
+8. Browsers may only call the function from the live site (`https://daily-log-5jbg.onrender.com`) and the app (`https://localhost`).
+9. Test: open the website or app-test, Settings > AI helper > "Check my AI access". It should say "Server AI is on for this account" and "AI call worked via server groq ...".
 
 ## D. Rotate a key (Groq or Gemini)
 1. Make a NEW key: Groq at https://console.groq.com/keys, Gemini at https://aistudio.google.com/apikey.
