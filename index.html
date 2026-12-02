@@ -5014,8 +5014,10 @@
     try {
       var p = await n.getPending();
       if (p && p.notifications && p.notifications.length) await n.cancel({ notifications: p.notifications.map(function (x) { return { id: x.id }; }) });
-      if (!subscribedHere()) return;
-      var list = buildSchedule(); if (!list.length) return;
+      if (!subscribedHere()) { try { if (window.__wp2native) window.__wp2native.clear(); } catch (e0) {} return; }
+      var list = buildSchedule();
+      try { if (window.__wp2native) list = window.__wp2native.take(list); } catch (e1) {}   // app level 4: plan reminders run on the phone (snooze, restart)
+      if (!list.length) return;
       await channels(n);
       await n.schedule({ notifications: list.map(function (x, i) { var o = { id: i + 1, title: x.title, body: x.body, schedule: { at: new Date(x.at), allowWhileIdle: true }, extra: { go: goFor(x.tag) } }; if (x.channel && chOk) o.channelId = x.channel; return o; }) });
     } catch (e) {}
@@ -8678,7 +8680,7 @@
 <script>
 /* Android app only: asks to install a new app version when the phone-side code changed */
 (function () {
-  var NATIVE_NEEDED = 3, APK = 'https://github.com/atharva26mane/daily-log/releases/download/app-latest/DailyLog.apk', SNOOZE = 'dl_apk_snooze';
+  var NATIVE_NEEDED = 4, APK = 'https://github.com/atharva26mane/daily-log/releases/download/app-latest/DailyLog.apk', SNOOZE = 'dl_apk_snooze';
   if (!window.__NATIVE) return;
   async function level() {
     try { var wb = window.Capacitor.Plugins.WidgetBridge; if (!wb) return 1; var r = await wb.info(); return +(r && r.level) || 1; } catch (e) { return 1; }
@@ -8717,7 +8719,9 @@
     SIGNAL_TTL_MIN: 180,    // a body signal counts for 3 hours
     CHECKIN_CLAMP_PCT: 20,  // morning check-in can change the goal by at most +/-20%
     CATCHUP_TOLERANCE: 20,  // ml left over before we say "no need to catch up"
-    SIGNAL_MAX_UP: 150, SIGNAL_MAX_DOWN: 100
+    SIGNAL_MAX_UP: 150, SIGNAL_MAX_DOWN: 100,
+    REMINDER_COVER_MIN: 15, // water drunk up to 15 min before a slot counts for that slot...
+    REMINDER_COVER_PCT: 50  // ...when it is at least 50% of the planned ml (the reminder is then skipped)
   };
   // check-in answers -> % change of the day's goal
   var CHECKIN = { sleep: [0, 0, 5], urine: [-5, 0, 5, 10], thirst: [0, 5, 10], activity: [0, 5, 10] };
@@ -9036,10 +9040,30 @@
 
   // ---------- saving answers ----------
   function setSignal(kind, v) {
-    if (!E.SIGNAL[kind]) return; var w = W2w(), now = Date.now(), cur = freshSig()[kind];
+    if (!E.SIGNAL[kind]) return; var w = W2w(), now = Date.now();
     w.sig = (w.sig || []).filter(function (s) { return s && s.kind !== kind && now - s.at < 36 * 3600000; });
-    if (v !== null && !(cur && cur.v === v && false)) w.sig.push({ kind: kind, v: v, at: now });
+    if (v !== null) w.sig.push({ kind: kind, v: v, at: now });
     saveSettings(); renderMain();
+  }
+  // answers tapped on the phone widget while the app was closed: [[ms, kind, v], ...] (a newer answer made in the app wins)
+  function addSignals(list) {
+    var w = W2w(), now = Date.now(), n = 0;
+    (list || []).forEach(function (x) {
+      var at = +x[0], kind = x[1], v = +x[2]; if (!(at > 0) || !E.SIGNAL[kind] || E.SIGNAL[kind][v] == null || at > now + 60000) return;
+      if ((w.sig || []).some(function (s) { return s && s.kind === kind && s.at >= at; })) return;
+      w.sig = (w.sig || []).filter(function (s) { return s && s.kind !== kind && now - s.at < 36 * 3600000; }); w.sig.push({ kind: kind, v: v, at: at }); n++;
+    });
+    if (n) { saveSettings(); renderMain(); }
+    return n;
+  }
+  // what the phone needs for the widgets and for checking reminders while the app is closed
+  function nativeSummary() {
+    var P = plan(), key = getTodayKey(); if (!P) return {};
+    var base = midnight(key), slots = P.slots.filter(function (s) { return s.state !== 'past' && s.planned > 0; }).map(function (s) { return [base + Math.round(s.start * 60000), base + Math.round(s.end * 60000), s.planned, s.meal ? 1 : 0]; });
+    var k2 = shiftDateKey(key, 1), T = E.plan(input(k2, E.dayMin(pr().wake) - 1, true)), b2 = midnight(k2);
+    if (T.on) T.slots.forEach(function (s) { if (s.planned > 0) slots.push([b2 + Math.round(s.start * 60000), b2 + Math.round(s.end * 60000), s.planned, s.meal ? 1 : 0]); });
+    var sig = {}, f = freshSig(); Object.keys(f).forEach(function (k) { sig[k] = [f[k].v, f[k].at]; });
+    return { pushedAt: Date.now(), key: key, goal: P.goal, drunk: P.drunk, status: P.status, message: P.message, reason: P.reason, slots: slots, logs: logsMs(key), sig: sig };
   }
   function clearSignalIfSame(kind, v) { var c = freshSig()[kind]; if (c && c.v === v) { setSignal(kind, null); return true; } return false; }
   function saveCheckin(a) {
@@ -9116,13 +9140,24 @@
   }
 
   // ---------- reminders (read by buildSchedule when WP2 is on) ----------
+  // water logged from 15 min before the slot up to now, at least half of the planned ml
+  function covered(at, ml, key) {
+    var from = at - E.C.REMINDER_COVER_MIN * 60000, sum = 0;
+    logsMs(key).forEach(function (l) { if (l[0] >= from && l[0] <= Date.now()) sum += l[1]; });
+    return ml > 0 && sum * 100 >= ml * E.C.REMINDER_COVER_PCT;
+  }
+  function logsMs(key) {
+    var base = midnight(key);
+    return getDayEntries(key).filter(function (e) { return e && e.cat === 'water'; }).map(function (e) { var m = E.dayMin(e.time); return [m === null ? 0 : base + m * 60000, extractWaterMl(e.text)]; }).filter(function (l) { return l[0] > 0 && l[1] > 0; });
+  }
   function remindersFor(P, key, horizon, first) {
     var out = [], nowMs = Date.now(), base = midnight(key);
     P.slots.forEach(function (s, idx) {
       if (s.state === 'past' || !(s.planned > 0)) return;
       var at = base + Math.round(s.start * 60000); if (at <= nowMs + 60000 || at > horizon) return;
+      if (first && covered(at, s.planned, key)) return; // already drunk for this slot: no reminder
       var w = sip(s.planned); w = w ? w.charAt(0).toUpperCase() + w.slice(1) + '.' : '';
-      out.push({ at: at, title: 'Water: ' + s.planned + ' ml', body: (w + (s.meal ? ' Meal hour: sips only.' : '') + (first && !out.length && P.reason ? ' ' + P.reason : '')).trim(), tag: 'water', ml: s.planned });
+      out.push({ at: at, title: 'Water: ' + s.planned + ' ml', body: (w + (s.meal ? ' Meal hour: sips only.' : '') + (first && !out.length && P.reason ? ' ' + P.reason : '')).trim(), tag: 'water', ml: s.planned, wp2: true, w2: { ml: s.planned, end: base + Math.round(s.end * 60000) } });
     });
     return out;
   }
@@ -9154,7 +9189,7 @@
   setTimeout(function () { try { draw(); drawSettings(); } catch (e) {} }, 0);
   setTimeout(maybeCheckin, 2500);
 
-  window.__wp2ui = { on: on, plan: plan, input: input, reminders: reminders, setSignal: setSignal, saveCheckin: saveCheckin, openCheckin: openCheckin, draw: draw, drawSettings: drawSettings, freshSig: freshSig };
+  window.__wp2ui = { addSignals: addSignals, nativeSummary: nativeSummary, on: on, plan: plan, input: input, reminders: reminders, setSignal: setSignal, saveCheckin: saveCheckin, openCheckin: openCheckin, draw: draw, drawSettings: drawSettings, freshSig: freshSig };
 })();
 </script>
 <script>
@@ -9223,6 +9258,53 @@
     var v = document.getElementById('sn-view');
     secure(!!(v && !v.hidden));
   }, 400);
+})();
+</script>
+<script id="wp2-native">
+/* Android app only, level 4 or newer. Every call to the phone goes through ready(): an older app (level 3) does not have the
+   Wp2Bridge plugin, so nothing here runs and the website keeps working exactly as in Part 1 (reminders via the old path). */
+(function () {
+  var UI = window.__wp2ui, E = window.__wp2; if (!UI || !E) return;
+  var lvl = 0, plug = null, timer = null, lastSig = '';
+  function P() { try { return window.__NATIVE && window.Capacitor.Plugins.Wp2Bridge || null; } catch (e) { return null; } }
+  function ready() { return lvl >= 4 && !!plug; }
+  function id(at) { return Math.floor(at / 60000) % 2000000000; }
+  function send(items) {
+    var j = JSON.stringify(items.map(function (x) { return { id: id(x.at), at: x.at, end: x.w2.end, ml: x.w2.ml, title: x.title, body: x.body }; }));
+    try { plug.setReminders({ json: j }); } catch (e) {}
+  }
+  window.__wp2native = {
+    ready: ready,
+    // splits the schedule: plan reminders go to the phone, the rest stays with the notification plugin
+    take: function (list) {
+      if (!ready()) return list;
+      var mine = list.filter(function (x) { return x && x.wp2 && x.w2; }), rest = list.filter(function (x) { return !(x && x.wp2 && x.w2); });
+      send(mine); return rest;
+    },
+    clear: function () { if (ready()) { try { plug.setReminders({ json: '[]' }); } catch (e) {} } }
+  };
+  function push() {
+    if (!ready()) return;
+    var j = JSON.stringify(UI.nativeSummary()); if (j === lastSig) return; lastSig = j;
+    try { plug.update({ json: j }); } catch (e) {}
+  }
+  function soon() { clearTimeout(timer); timer = setTimeout(push, 800); }
+  async function takeSignals() {
+    if (!ready()) return;
+    try { var r = await plug.takeSignals(), list = []; try { list = JSON.parse((r && r.list) || '[]'); } catch (e) {} if (list.length) UI.addSignals(list); } catch (e) {}
+  }
+  async function init() {
+    plug = P(); if (!plug) return;
+    try { var r = await plug.info(); lvl = +(r && r.level) || 0; } catch (e) { lvl = 0; }
+    if (!ready()) return;
+    await takeSignals(); push();
+    try { if (window.__schedSoon) window.__schedSoon(); } catch (e) {}   // move the plan reminders over to the phone
+  }
+  var rm = window.renderMain;
+  if (typeof rm === 'function') window.renderMain = function () { var r = rm.apply(this, arguments); soon(); return r; };
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { takeSignals().then(soon); } else push(); });
+  setInterval(function () { takeSignals(); soon(); }, 30000);
+  setTimeout(init, 1200);
 })();
 </script>
 </body>

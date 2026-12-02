@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ns_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:gravity="center_vertical" android:orientation="horizontal"
+    android:paddingLeft="14dp" android:paddingRight="10dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Next sip" android:textColor="#6B7A64" android:textSize="12sp" />
+        <TextView android:id="@+id/ns_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:text="Next sip" android:textColor="#40513B" android:textSize="22sp" android:textStyle="bold" />
+        <TextView android:id="@+id/ns_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="2" android:ellipsize="end" android:text="" android:textColor="#526247" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/ns_btn" android:layout_width="wrap_content" android:layout_height="match_parent"
+        android:layout_marginLeft="8dp" android:minWidth="92dp" android:minHeight="44dp" android:paddingLeft="12dp" android:paddingRight="12dp"
+        android:background="@drawable/widget_btn" android:gravity="center" android:text="Drank" android:textColor="#FDF8E3" android:textSize="14sp" android:textStyle="bold" />
+</LinearLayout>

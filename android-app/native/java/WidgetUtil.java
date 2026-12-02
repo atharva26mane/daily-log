@@ -29,7 +29,7 @@ public class WidgetUtil {
     public static final String ADD_WATER = "com.atharva.dailylog.ADD_WATER";
     public static final String TICK = "com.atharva.dailylog.WIDGET_TICK";
     /** Raise this when the phone-side code changes, and NATIVE_NEEDED in index.html with it. */
-    public static final int LEVEL = 3;
+    public static final int LEVEL = 4;
 
     static final int FOREST = Color.rgb(64, 81, 59);
 

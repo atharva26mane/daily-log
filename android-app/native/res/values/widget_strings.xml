@@ -5,4 +5,6 @@
     <string name="widget_snippets_desc">New snippets from your friends</string>
     <string name="widget_timeline_desc">Your water plan: what to drink now, the day timeline, and quick logging</string>
     <string name="widget_quick_desc">Log water in one tap</string>
+    <string name="widget_nextsip_desc">Your next planned sip. One tap logs it</string>
+    <string name="widget_signals_desc">Answer urine, lips and sweat without opening the app</string>
 </resources>

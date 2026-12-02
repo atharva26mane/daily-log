@@ -52,11 +52,20 @@ for sub in ['layout', 'xml', 'drawable', 'values']:
 m = open(mp, encoding='utf-8').read()
 if 'WaterWidget' not in m:
     recv = ''
-    for cls, info in [('WaterWidget', 'widget_water_info'), ('TimelineWidget', 'widget_timeline_info'), ('QuickWidget', 'widget_quick_info'), ('TodoWidget', 'widget_todo_info'), ('SnippetsWidget', 'widget_snippets_info')]:
+    for cls, info in [('WaterWidget', 'widget_water_info'), ('TimelineWidget', 'widget_timeline_info'), ('QuickWidget', 'widget_quick_info'), ('TodoWidget', 'widget_todo_info'), ('SnippetsWidget', 'widget_snippets_info'), ('NextSipWidget', 'widget_nextsip_info'), ('SignalsWidget', 'widget_signals_info')]:
         recv += ('        <receiver android:name=".%s" android:exported="false">\n'
                  '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
                  '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/%s" />\n'
                  '        </receiver>\n') % (cls, info)
+    # water-plan reminders: the alarm / snooze receiver, and the restart receiver (re-arms the saved plan)
+    recv += ('        <receiver android:name=".WaterAlarmReceiver" android:exported="false" />\n'
+             '        <receiver android:name=".WaterBootReceiver" android:exported="true">\n'
+             '            <intent-filter>\n'
+             '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+             '                <action android:name="android.intent.action.QUICKBOOT_POWERON" />\n'
+             '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+             '            </intent-filter>\n'
+             '        </receiver>\n')
     m = m.replace('</application>', recv + '    </application>')
     m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>')
     open(mp, 'w', encoding='utf-8').write(m)
