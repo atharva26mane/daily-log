@@ -231,6 +231,65 @@
     .h-bar i { display: block; height: 100%; background: var(--fern); border-radius: 6px; }
     .h-count { font-size: 13px; color: var(--moss); }
     #history-screen .ground { min-height: 70vh; padding-bottom: 120px; }
+    /* ---------- Phase 5: history (calendar, search, best and worst day) ---------- */
+    .p5-card { background: rgba(254,250,224,0.97); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(44,56,40,0.14); color: var(--ink); }
+    .p5-card[hidden] { display: none; }
+    .p5-title { font-family: var(--display); font-size: 18px; font-weight: 600; color: var(--forest); margin: 0 0 8px; }
+    .p5-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .p5-cal-head b { font-family: var(--display); font-size: 18px; color: var(--forest); }
+    .p5-nav { width: 44px; height: 44px; border: none; border-radius: 12px; background: var(--mist); color: var(--forest); display: grid; place-items: center; cursor: pointer; }
+    .p5-nav:disabled { opacity: 0.35; cursor: default; }
+    .p5-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; touch-action: pan-y; }
+    .p5-grid.slide-l { animation: p5SlideL 0.18s ease-out; } .p5-grid.slide-r { animation: p5SlideR 0.18s ease-out; }
+    @keyframes p5SlideL { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+    @keyframes p5SlideR { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+    .p5-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--moss); padding: 4px 0; }
+    .p5-d { position: relative; min-height: 44px; border: none; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+    .p5-d.met { background: rgba(96,153,102,0.3); }
+    .p5-d.today { box-shadow: inset 0 0 0 2px var(--forest); }
+    .p5-d.sel { background: var(--forest); color: var(--cream); }
+    .p5-d.fut { opacity: 0.3; pointer-events: none; }
+    .p5-d.pad { visibility: hidden; pointer-events: none; }
+    .p5-dots { display: flex; gap: 2px; height: 6px; }
+    .p5-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(254,250,224,0.7); }
+    .p5-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--moss); }
+    .p5-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: rgba(96,153,102,0.45); }
+    .p5-legend i.dot { border-radius: 50%; background: #b99470; width: 7px; height: 7px; }
+    .p5-day-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .p5-day-h b { font-family: var(--display); font-size: 18px; color: var(--forest); }
+    .p5-day-h span { font-size: 13px; color: var(--moss); text-align: right; }
+    .p5-list { list-style: none; margin: 0 0 10px; padding: 0; }
+    .p5-list button, .p5-res { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; border: none; background: transparent; color: var(--ink); font: inherit; font-size: 15px; padding: 6px 2px; border-bottom: 1px solid rgba(64,81,59,0.12); cursor: pointer; }
+    .p5-t { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--forest); flex-shrink: 0; min-width: 44px; }
+    .p5-c { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--moss); flex-shrink: 0; max-width: 96px; }
+    .p5-c i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+    .p5-tx { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+    .p5-empty { font-size: 14px; color: var(--moss); margin: 4px 0 10px; }
+    .p5-btn { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: var(--forest); color: var(--cream); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .p5-btn.ghost { background: var(--mist); color: var(--forest); }
+    .p5-field { width: 100%; min-height: 44px; border: 1px solid rgba(64,81,59,0.3); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; padding: 0 12px; }
+    .p5-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .p5-row label { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: var(--moss); }
+    .p5-row label .p5-field { margin-top: 3px; }
+    .p5-res { flex-wrap: wrap; row-gap: 2px; }
+    .p5-res .p5-when { flex-basis: 100%; font-size: 12px; font-weight: 700; color: var(--moss); }
+    .p5-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .p5-chips button { min-height: 44px; padding: 0 14px; border: 1px solid rgba(64,81,59,0.3); border-radius: 999px; background: transparent; color: var(--forest); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .p5-chips button[aria-pressed="true"] { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+    .p5-bw { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; text-align: left; border: none; border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; font: inherit; color: var(--ink); cursor: pointer; }
+    .p5-bw.best { background: rgba(96,153,102,0.25); } .p5-bw.worst { background: rgba(185,148,112,0.28); }
+    .p5-bw .p5-k { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--moss); width: 46px; flex-shrink: 0; }
+    .p5-bw .p5-m { flex: 1; min-width: 0; } .p5-bw .p5-m b { display: block; font-family: var(--display); font-size: 17px; color: var(--forest); } .p5-bw .p5-m small { font-size: 13px; color: var(--moss); }
+    .p5-bw .p5-s { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--forest); font-variant-numeric: tabular-nums; }
+    .p5-foot { font-size: 12px; color: var(--moss); margin: 4px 0 0; }
+    .p5-ro { background: rgba(185,148,112,0.25); color: var(--ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+    body.day-ro .card-add-btn, body.day-ro .chip-add, body.day-ro .more, body.day-ro #big-add-btn { display: none; }
+    .entry-item.p5-hit { background: rgba(143,208,242,0.5); box-shadow: 0 0 0 2px rgba(64,81,59,0.5); }
+    body.theme-volcano .p5-d.met { background: rgba(232,100,26,0.28); } body.theme-volcano .p5-d.sel, body.theme-volcano .p5-chips button[aria-pressed="true"], body.theme-volcano .p5-btn { background: #b4400e; border-color: #b4400e; color: #fff; } body.theme-volcano .p5-btn.ghost { background: #f3dccb; color: #7a2b06; }
+    body.theme-volcano .p5-legend i:not(.dot) { background: rgba(232,100,26,0.45); }
+    body.theme-volcano .p5-d.today { box-shadow: inset 0 0 0 2px #b4400e; } body.theme-volcano .p5-bw.best { background: rgba(232,100,26,0.2); }
+    body.theme-volcano .p5-title, body.theme-volcano .p5-cal-head b, body.theme-volcano .p5-day-h b, body.theme-volcano .p5-t, body.theme-volcano .p5-bw .p5-m b, body.theme-volcano .p5-bw .p5-s { color: #7a2b06; }
+    @media (prefers-reduced-motion: reduce) { .p5-grid.slide-l, .p5-grid.slide-r { animation: none; } .p5-d, .p5-btn, .p5-nav { transition: none; } }
 
     /* Toast */
     .toast { position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); background: var(--forest); color: var(--cream); padding: 11px 18px; border-radius: 999px; font-size: 15px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 100; max-width: 90vw; text-align: center; box-shadow: 0 8px 22px rgba(26,38,24,0.35); }
@@ -566,6 +625,7 @@
     #ai-undo { bottom: calc(120px + var(--safe-bottom)); z-index: 9100; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
     #undo-bar.show, #ai-undo.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
     #undo-bar button, #ai-undo button { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: #fefae0; color: #40513b; font: inherit; font-weight: 700; cursor: pointer; }
+    #undo-bar button { min-height: 44px; min-width: 64px; }
     /* swipe on Home to-dos */
     #todo-today .td-item { position: relative; overflow: hidden; touch-action: pan-y; }
     #todo-today .td-item > * { transform: translateX(var(--sx, 0px)); transition: transform 230ms cubic-bezier(0.32, 0.72, 0, 1); }
@@ -1838,6 +1898,19 @@
     </div>
     <div class="ground">
       <div class="container">
+        <section class="p5-card" id="p5-cal" aria-label="Calendar"></section>
+        <section class="p5-card" id="p5-day" aria-live="polite" hidden></section>
+        <section class="p5-card" id="p5-search" aria-label="Search entries">
+          <h2 class="p5-title">Search</h2>
+          <div class="p5-row"><input id="p5-q" class="p5-field" type="search" placeholder="Search all entries" enterkeyhint="search" autocomplete="off" aria-label="Search all entries" /></div>
+          <div class="p5-row"><select id="p5-cat" class="p5-field" aria-label="Category"></select></div>
+          <div class="p5-row"><label>From<input id="p5-from" class="p5-field" type="date" /></label><label>To<input id="p5-to" class="p5-field" type="date" /></label></div>
+          <div class="p5-empty" id="p5-count" aria-live="polite"></div>
+          <div id="p5-results"></div>
+          <button type="button" id="p5-clear" class="p5-btn ghost" hidden>Clear search</button>
+        </section>
+        <section class="p5-card" id="p5-bwcard" aria-label="Best and worst day"></section>
+        <h2 class="more-title" id="p5-all">All days</h2>
         <div id="history-list" class="history-list"></div>
       </div>
     </div>
@@ -3019,7 +3092,7 @@
       return () => s.forEach(([k, v]) => setStorage(k, v === undefined ? undefined : JSON.parse(v)));
     }
     function refreshAll() { saveData(); saveSettings(); renderMain(); }
-    function findLog(ref) { const list = allData[ref.key]; if (!Array.isArray(list)) return null; const i = list.findIndex(e => e.id === ref.id); return i < 0 ? null : { list, i, e: list[i] }; }
+    function findLog(ref) { if (window.__p5 && !window.__p5.canEdit(ref.key)) return null; const list = allData[ref.key]; if (!Array.isArray(list)) return null; const i = list.findIndex(e => e.id === ref.id); return i < 0 ? null : { list, i, e: list[i] }; }
     function findTodo(ref) { const list = Array.isArray(SETTINGS.todos) ? SETTINGS.todos : []; const i = list.findIndex(t => t.id === ref.id); return i < 0 ? null : { list, i, t: list[i] }; }
     function findRem(ref) { const list = (SETTINGS.reminders && SETTINGS.reminders.custom) || []; const i = list.findIndex(r => r.id === ref.id); return i < 0 ? null : { list, i, r: list[i] }; }
     function todoRefresh() { saveSettings(); if (window.__todoRender) window.__todoRender(); if (window.__schedSoon) window.__schedSoon(); renderMain(); }
@@ -4534,6 +4607,7 @@
     }
 
     function openAddModal(forcedCat = null) {
+      if (window.__p5 && !window.__p5.canEdit(activeDateKey)) { showToast('Older than 30 days: view only'); return; }
       editingEntryId = null;
       document.getElementById('modal-title').textContent = 'Add entry';
       textInput.value = '';
@@ -4558,6 +4632,7 @@
     }
 
     function openEditModal(entryId) {
+      if (window.__p5 && !window.__p5.canEdit(activeDateKey)) { showToast('Older than 30 days: view only'); return; }
       const entries = getDayEntries(activeDateKey);
       const item = entries.find(e => e.id === entryId);
       if (!item) return;
@@ -4656,6 +4731,7 @@
 
     function deleteEntry() {
       if (!editingEntryId) return;
+      if (window.__delUndo) { const id = editingEntryId; closeEntryModal(); window.__delUndo(id); return; }
       const list = getDayEntries(activeDateKey).filter(e => e.id !== editingEntryId);
       if (list.length === 0) {
         delete allData[activeDateKey];
@@ -6392,15 +6468,17 @@
     saveData(); renderMain();
   });
   function deleteById(id) {
+    if (window.__p5 && !window.__p5.canEdit(activeDateKey)) return;
     var arr = allData[activeDateKey] || [], i = arr.findIndex(function (e) { return e.id === id; });
     if (i < 0) return;
     undoData = { key: activeDateKey, idx: i, entry: arr[i] };
-    arr.splice(i, 1); saveData(); renderMain();
+    arr.splice(i, 1); if (!arr.length) delete allData[activeDateKey]; saveData(); renderMain();
     bar.classList.add('show'); clearTimeout(undoTimer); undoTimer = setTimeout(function () { bar.classList.remove('show'); undoData = null; }, 5000);
   }
+  window.__delUndo = deleteById;
   cards.addEventListener('touchstart', function (e) {
     var li = e.target.closest('.entry-item');
-    if (!li || e.touches.length !== 1) { st = null; return; }
+    if (!li || e.touches.length !== 1 || (window.__p5 && !window.__p5.canEdit(activeDateKey))) { st = null; return; }
     st = { li: li, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false }; buzzed = false;
   }, { passive: true });
   cards.addEventListener('touchmove', function (e) {
@@ -8893,7 +8971,7 @@
   function bestDay() {
     var today = getTodayKey(), goal = WATER_TARGET_ML, sig = today + '|' + goal, cands = [];
     for (var d = 1; d <= 30; d++) {
-      var k = shiftDateKey(today, -d), ws = waters(k); sig += '|' + ws.length;
+      var k = shiftDateKey(today, -d), ws = waters(k); sig += '|' + ws.length + ':' + ws.map(function (e) { return e.time + '=' + extractWaterMl(e.text); }).join(',');
       if (ws.length) cands.push({ k: k, ws: ws });
     }
     if (gCache.sig === sig) return gCache.best;
@@ -9380,6 +9458,242 @@
   setTimeout(all, 0);
   // a one-time tip about the new gestures
   setTimeout(function () { if (past() || LSg('daily_log_tip_pour') ) return; LSs('daily_log_tip_pour', '1'); showToast('New: hold the water card and drag up to pour. Hold a + button to change it.'); }, 3500);
+})();
+</script>
+<script id="p5-history">
+/* Phase 5, part 1: History calendar, search, best and worst day, the 30-day edit limit, and the done-to-do log. */
+(function () {
+  'use strict';
+  var EDIT_DAYS = 30, MAXRES = 200;
+  var calm = false; try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+  var MLONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var DOWS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  function isKey(k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }
+  function utc(k) { var p = k.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function dayDiff(a, b) { return Math.round((utc(b) - utc(a)) / 864e5); }
+  function nice(k) { var d = keyToDate(k); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function catOf(id) { return CATEGORIES.filter(function (c) { return c.id === id; })[0]; }
+  function catName(id) { var c = catOf(id); return c ? c.name : id; }
+  function catColor(id) { return CAT_COLORS[id] || '#b4c2c0'; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+  // ---- 1. The edit limit, counted in 4 AM days: today and the 30 days before it can be changed ----
+  function canEdit(key) { if (!isKey(key)) return false; var d = dayDiff(key, getTodayKey()); return d >= 0 && d <= EDIT_DAYS; }
+
+  // ---- 2. The done-to-do log. to-dos are removed 14 days after they are done, so the day counts are kept here ----
+  function dayOfMs(ms) { return dateToKey(new Date(ms - NEW_DAY_HOUR * 3600e3)); }
+  function liveTodos() { return Array.isArray(SETTINGS.todos) ? SETTINGS.todos.filter(function (t) { return t && t.id; }) : []; }
+  function norm(o) { var k = Object.keys(o).sort(), out = {}; k.forEach(function (x) { out[x] = o[x].slice().sort(); }); return JSON.stringify(out); }
+  function cleanLog(src) {
+    var out = {}; if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+    Object.keys(src).forEach(function (k) { if (isKey(k) && Array.isArray(src[k])) out[k] = src[k].filter(function (x) { return typeof x === 'string'; }); });
+    return out;
+  }
+  // Writes to SETTINGS only when the content really changed (so a redraw never causes a save or a sync).
+  function syncDoneLog() {
+    var todos = liveTodos(), live = {}, next = cleanLog(SETTINGS.doneLog), before = norm(cleanLog(SETTINGS.doneLog));
+    todos.forEach(function (t) { live[t.id] = t; });
+    Object.keys(next).forEach(function (k) {                    // un-ticked or moved: take it out. Gone from the list (pruned): keep.
+      next[k] = next[k].filter(function (id) { var t = live[id]; return !t || (t.done && t.doneAt && dayOfMs(t.doneAt) === k); });
+    });
+    todos.forEach(function (t) {
+      if (!t.done || !t.doneAt) return;
+      var k = dayOfMs(t.doneAt); if (!next[k]) next[k] = [];
+      if (next[k].indexOf(t.id) < 0) next[k].push(t.id);
+    });
+    var cut = shiftDateKey(getTodayKey(), -400);
+    Object.keys(next).forEach(function (k) { if (!next[k].length || k < cut) delete next[k]; });
+    if (norm(next) === before) return false;
+    SETTINGS.doneLog = next; saveSettings(); return true;
+  }
+  function doneCount(k) {
+    var live = {}, set = {}; liveTodos().forEach(function (t) { live[t.id] = t; });
+    var log = cleanLog(SETTINGS.doneLog);
+    (log[k] || []).forEach(function (id) { var t = live[id]; if (!t || (t.done && t.doneAt && dayOfMs(t.doneAt) === k)) set[id] = 1; });
+    liveTodos().forEach(function (t) { if (t.done && t.doneAt && dayOfMs(t.doneAt) === k) set[t.id] = 1; });
+    return Object.keys(set).length;
+  }
+
+  // ---- 3. Best and worst day ----
+  // score = water (50 if the goal is met, else 0-39) + logs (2 each, up to 30) + to-dos done (5 each, up to 20)
+  function scoreDay(k) {
+    var es = getDayEntries(k), ml = getWaterTotal(es), goal = WATER_TARGET_ML, met = ml >= goal, td = doneCount(k);
+    var w = met ? 50 : Math.floor(40 * ml / goal), l = Math.min(30, 2 * es.length), t = Math.min(20, 5 * td);
+    return { k: k, score: w + l + t, ml: ml, n: es.length, todos: td, met: met };
+  }
+  // opts.includeToday is for the weekly summary only (on Sunday evening today is nearly over)
+  function bestWorst(keys, opts) {
+    var today = getTodayKey(), inc = !!(opts && opts.includeToday);
+    var days = keys.filter(function (k) { return (k < today || (inc && k === today)) && getDayEntries(k).length > 0; }).map(scoreDay);
+    if (days.length < 2) return { days: days, best: null, worst: null, enough: false };
+    var best = days.slice().sort(function (a, b) { return b.score - a.score || b.ml - a.ml || (a.k < b.k ? 1 : -1); })[0];
+    var worst = days.slice().sort(function (a, b) { return a.score - b.score || a.ml - b.ml || (a.k < b.k ? -1 : 1); })[0];
+    return { days: days, best: best, worst: worst, enough: true };
+  }
+  function weekKeys(off) {
+    var t = getTodayKey(), mon = shiftDateKey(t, -((keyToDate(t).getDay() + 6) % 7) + off * 7), out = [];
+    for (var i = 0; i < 7; i++) out.push(shiftDateKey(mon, i));
+    return out;
+  }
+  function monthKeys(y, m) { var n = new Date(y, m + 1, 0).getDate(), out = []; for (var d = 1; d <= n; d++) out.push(y + '-' + pad2(m + 1) + '-' + pad2(d)); return out; }
+  function rangeKeys(kind) {
+    var t = keyToDate(getTodayKey());
+    if (kind === 'week') return weekKeys(0);
+    if (kind === 'lastweek') return weekKeys(-1);
+    if (kind === 'month') return monthKeys(t.getFullYear(), t.getMonth());
+    var p = new Date(t.getFullYear(), t.getMonth() - 1, 1); return monthKeys(p.getFullYear(), p.getMonth());
+  }
+
+  // ---- 4. Search ----
+  function search(q, cat, from, to) {
+    var words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean), out = [];
+    if (from && to && from > to) { var s = from; from = to; to = s; }
+    Object.keys(allData).forEach(function (k) {
+      if (!isKey(k) || !Array.isArray(allData[k])) return;
+      if ((from && k < from) || (to && k > to)) return;
+      allData[k].forEach(function (e) {
+        if (!e || typeof e.text !== 'string') return;
+        if (cat && e.cat !== cat) return;
+        var hay = e.text.toLowerCase();
+        if (words.every(function (w) { return hay.indexOf(w) >= 0; })) out.push({ k: k, e: e });
+      });
+    });
+    out.sort(function (a, b) { return a.k === b.k ? timeToSortMinutes(b.e.time) - timeToSortMinutes(a.e.time) || (b.e.createdAt || 0) - (a.e.createdAt || 0) : (a.k < b.k ? 1 : -1); });
+    return out;
+  }
+
+  // ---- open a day on Home (and flash one entry) ----
+  function openDay(key, id) {
+    activeDateKey = key; viewingPastDay = key !== getTodayKey();
+    if (id) { var f = getDayEntries(key).filter(function (x) { return x.id === id; })[0]; if (f && f.cat === 'water') window.__waterOpen = key; }
+    renderMain(); showScreen('main');
+    if (id) setTimeout(function () {
+      var li = null, rows = document.querySelectorAll('#cards-container .entry-item');
+      for (var i = 0; i < rows.length; i++) if (rows[i].dataset.id === id) li = rows[i];
+      if (!li) return;
+      li.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); li.classList.add('p5-hit');
+      setTimeout(function () { li.classList.remove('p5-hit'); }, 2600);
+    }, 80);
+  }
+
+  // ---- calendar ----
+  var cal = null, sel = null, bwKind = 'week', slide = '';
+  function monthIdx(y, m) { return y * 12 + m; }
+  function earliestMonth() {
+    var ks = Object.keys(allData).filter(function (k) { return isKey(k) && getDayEntries(k).length; }).sort(), k = ks[0] || getTodayKey(), d = keyToDate(k);
+    return monthIdx(d.getFullYear(), d.getMonth());
+  }
+  function renderCal() {
+    var box = $('p5-cal'); if (!box) return;
+    var today = getTodayKey(), td = keyToDate(today), cur = monthIdx(td.getFullYear(), td.getMonth());
+    if (!cal) cal = { y: td.getFullYear(), m: td.getMonth() };
+    var first = new Date(cal.y, cal.m, 1), lead = (first.getDay() + 6) % 7, n = new Date(cal.y, cal.m + 1, 0).getDate(), idx = monthIdx(cal.y, cal.m);
+    var h = '<div class="p5-cal-head"><button type="button" class="p5-nav" data-nav="-1" aria-label="Previous month"' + (idx <= earliestMonth() ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+      '<b>' + MLONG[cal.m] + ' ' + cal.y + '</b><button type="button" class="p5-nav" data-nav="1" aria-label="Next month"' + (idx >= cur ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+    h += '<div class="p5-grid' + (slide && !calm ? ' slide-' + slide : '') + '" role="grid">' + DOWS.map(function (d) { return '<div class="p5-dow" aria-hidden="true">' + d + '</div>'; }).join('');
+    for (var i = 0; i < lead; i++) h += '<span class="p5-d pad"></span>';
+    for (var d = 1; d <= n; d++) {
+      var k = cal.y + '-' + pad2(cal.m + 1) + '-' + pad2(d), es = getDayEntries(k), met = es.length > 0 && getWaterTotal(es) >= WATER_TARGET_ML;
+      var cats = CATEGORIES.filter(function (c) { return es.some(function (e) { return e.cat === c.id; }); }).slice(0, 3);
+      var dots = cats.map(function (c) { return '<i style="--c:' + catColor(c.id) + '"></i>'; }).join('');
+      var cls = 'p5-d' + (met ? ' met' : '') + (k === today ? ' today' : '') + (k === sel ? ' sel' : '') + (k > today ? ' fut' : '');
+      var label = keyToDate(k).toDateString() + ', ' + (es.length ? plural(es.length, 'entry') : 'no entries') + (met ? ', water goal met' : '');
+      h += '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + label + '"' + (k > today ? ' disabled' : '') + (k === sel ? ' aria-pressed="true"' : '') + '>' + d + '<span class="p5-dots">' + dots + '</span></button>';
+    }
+    h += '</div><div class="p5-legend"><span><i class="dot"></i>has entries</span><span><i></i>water goal met</span></div>';
+    box.innerHTML = h; slide = '';
+  }
+  function renderDay() {
+    var box = $('p5-day'); if (!box) return;
+    if (!sel) { box.hidden = true; return; }
+    var es = sortEntries(getDayEntries(sel)), ml = getWaterTotal(es);
+    var h = '<div class="p5-day-h"><b>' + weekdayLong(sel) + ' ' + shortDate(sel) + '</b><span>' + ml + ' ml · ' + plural(es.length, 'entry').replace('entrys', 'entries') + '</span></div>';
+    if (!es.length) h += '<p class="p5-empty">Nothing was logged on this day.</p>';
+    else h += '<ul class="p5-list">' + es.map(function (e) { return '<li><button type="button" data-open="' + sel + '" data-id="' + escapeHtml(e.id) + '"><span class="p5-t">' + escapeHtml(e.time || '') + '</span><span class="p5-c" style="--c:' + catColor(e.cat) + '"><i></i>' + escapeHtml(catName(e.cat)) + '</span><span class="p5-tx">' + escapeHtml(e.text) + '</span></button></li>'; }).join('') + '</ul>';
+    if (!canEdit(sel)) h += '<p class="p5-empty">Older than ' + EDIT_DAYS + ' days: view only.</p>';
+    h += '<button type="button" class="p5-btn" data-open="' + sel + '">' + (canEdit(sel) ? 'Open day' : 'View day') + '</button>';
+    box.innerHTML = h; box.hidden = false;
+  }
+
+  // ---- search UI ----
+  var sT = null;
+  function fillCats() {
+    var s = $('p5-cat'); if (!s) return; var keep = s.value;
+    s.innerHTML = '<option value="">All categories</option>' + CATEGORIES.map(function (c) { return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + (c.hidden ? ' (hidden)' : '') + '</option>'; }).join('');
+    s.value = keep && catOf(keep) ? keep : '';
+  }
+  function runSearch() {
+    var q = $('p5-q').value, cat = $('p5-cat').value, from = $('p5-from').value, to = $('p5-to').value, on = !!(q.trim() || cat || from || to);
+    var res = $('p5-results'), cnt = $('p5-count'); $('p5-clear').hidden = !on;
+    if (!on) { res.innerHTML = ''; res.dataset.sig = ''; cnt.textContent = 'Type a word, or pick a category or dates.'; return; }
+    var r = search(q, cat, from, to); cnt.textContent = r.length ? (r.length > MAXRES ? 'Showing the newest ' + MAXRES + ' of ' + r.length : plural(r.length, 'result')) : 'Nothing found.';
+    var html = r.slice(0, MAXRES).map(function (x) { return '<button type="button" class="p5-res" data-open="' + x.k + '" data-id="' + escapeHtml(x.e.id) + '"><span class="p5-when">' + weekdayLong(x.k).slice(0, 3) + ' ' + shortDate(x.k) + '</span><span class="p5-t">' + escapeHtml(x.e.time || '') + '</span><span class="p5-c" style="--c:' + catColor(x.e.cat) + '"><i></i>' + escapeHtml(catName(x.e.cat)) + '</span><span class="p5-tx">' + escapeHtml(x.e.text) + '</span></button>'; }).join('');
+    if (res.dataset.sig !== html) { res.dataset.sig = html; res.innerHTML = html; }   // same output: leave the DOM alone, or a tap on a result is lost when the box loses focus
+  }
+
+  // ---- best and worst card ----
+  var KINDS = [['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['lastmonth', 'Last month']];
+  function bwRow(cls, label, d) {
+    return '<button type="button" class="p5-bw ' + cls + '" data-open="' + d.k + '"><span class="p5-k">' + label + '</span><span class="p5-m"><b>' + weekdayLong(d.k) + ' ' + keyToDate(d.k).getDate() + ' ' + MONTHS[keyToDate(d.k).getMonth()] + '</b><small>' + d.ml + ' ml' + (d.met ? ' (goal met)' : '') + ' · ' + plural(d.n, 'log') + ' · ' + plural(d.todos, 'to-do') + ' done</small></span><span class="p5-s" aria-label="score ' + d.score + '">' + d.score + '</span></button>';
+  }
+  function renderBW() {
+    var box = $('p5-bwcard'); if (!box) return;
+    var r = bestWorst(rangeKeys(bwKind));
+    var h = '<h2 class="p5-title">Best and worst day</h2><div class="p5-chips" role="group" aria-label="Range">' + KINDS.map(function (k) { return '<button type="button" data-kind="' + k[0] + '" aria-pressed="' + (k[0] === bwKind) + '">' + k[1] + '</button>'; }).join('') + '</div>';
+    h += r.enough ? bwRow('best', 'Best', r.best) + bwRow('worst', 'Worst', r.worst) : '<p class="p5-empty">Not enough days yet. It needs 2 finished days with entries.</p>';
+    h += '<p class="p5-foot">Score out of 100: water goal met 50 (or up to 39), logs 2 each up to 30, to-dos done 5 each up to 20. Today is not counted.</p>';
+    box.innerHTML = h;
+  }
+
+  function refresh() { try { fillCats(); renderCal(); renderDay(); runSearch(); renderBW(); } catch (e) { try { console.error(e); } catch (x) {} } }
+
+  // ---- events ----
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var nav = t.closest && t.closest('#p5-cal [data-nav]');
+    if (nav && !nav.disabled) { var d = +nav.dataset.nav; cal = { y: cal.y, m: cal.m + d }; if (cal.m < 0) { cal.m = 11; cal.y--; } if (cal.m > 11) { cal.m = 0; cal.y++; } slide = d > 0 ? 'l' : 'r'; renderCal(); return; }
+    var day = t.closest && t.closest('#p5-cal .p5-d[data-k]');
+    if (day && !day.disabled) { sel = sel === day.dataset.k ? null : day.dataset.k; renderCal(); renderDay(); return; }
+    var op = t.closest && t.closest('#history-screen [data-open]');
+    if (op) { openDay(op.dataset.open, op.dataset.id || null); return; }
+    var kd = t.closest && t.closest('#p5-bwcard [data-kind]');
+    if (kd) { bwKind = kd.dataset.kind; renderBW(); return; }
+    if (t.id === 'p5-clear') { $('p5-q').value = ''; $('p5-cat').value = ''; $('p5-from').value = ''; $('p5-to').value = ''; runSearch(); }
+  });
+  ['p5-q', 'p5-cat', 'p5-from', 'p5-to'].forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.addEventListener('input', function () { clearTimeout(sT); sT = setTimeout(runSearch, 150); });
+    el.addEventListener('change', runSearch);
+  });
+  var cb = $('p5-cal'), sx = 0, sy = 0, sOn = false;
+  if (cb) {
+    cb.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { sOn = false; return; } sOn = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    cb.addEventListener('touchend', function (e) {
+      if (!sOn) return; sOn = false; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+      var b = cb.querySelector('[data-nav="' + (dx < 0 ? 1 : -1) + '"]'); if (b && !b.disabled) b.click();
+    }, { passive: true });
+  }
+
+  // ---- hooks into the existing screens (no existing function is replaced, only wrapped) ----
+  var rh = window.renderHistory;
+  if (typeof rh === 'function') window.renderHistory = function () { var r = rh.apply(this, arguments); refresh(); return r; };
+  var rm = window.renderMain;
+  if (typeof rm === 'function') window.renderMain = function () {
+    var r = rm.apply(this, arguments);
+    try {
+      var lock = !canEdit(activeDateKey); document.body.classList.toggle('day-ro', lock);
+      var c = $('cards-container'); if (lock && c) c.insertAdjacentHTML('afterbegin', '<div class="p5-ro">View only. This day is older than ' + EDIT_DAYS + ' days.</div>');
+      syncDoneLog();
+    } catch (e) {}
+    return r;
+  };
+  setInterval(function () { try { syncDoneLog(); } catch (e) {} }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { try { syncDoneLog(); } catch (e) {} } });
+  setTimeout(function () { try { syncDoneLog(); } catch (e) {} }, 1500);
+
+  window.__p5 = { EDIT_DAYS: EDIT_DAYS, canEdit: canEdit, scoreDay: scoreDay, bestWorst: bestWorst, rangeKeys: rangeKeys, weekKeys: weekKeys, monthKeys: monthKeys, doneCount: doneCount, syncDoneLog: syncDoneLog, dayOfMs: dayOfMs, search: search, openDay: openDay, refresh: refresh };
 })();
 </script>
 <script>

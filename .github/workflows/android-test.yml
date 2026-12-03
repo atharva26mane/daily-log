@@ -5,7 +5,7 @@ name: Build Android TEST app
 # pre-release "app-test". It never touches "app-latest".
 on:
   push:
-    branches: [fix/task1, feat/water-plan, feat/ai-v2, feat/ai-ui]
+    branches: [fix/task1, feat/water-plan, feat/ai-v2, feat/ai-ui, feat/history-rewards]
   workflow_dispatch:
 
 permissions:

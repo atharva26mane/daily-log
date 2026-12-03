@@ -55,3 +55,6 @@ jobs:
           node tests/plan-tests.js
           node tests/signal-tests.js
           node tests/wp2-ui-tests.js
+
+      - name: History, search, editing past days, best and worst day (Phase 5)
+        run: node tests/history-tests.js
