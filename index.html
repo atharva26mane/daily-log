@@ -1791,6 +1791,7 @@
     <div class="lk-dots" id="lk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="lk-pad" id="lk-pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span aria-hidden="true"></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9l4 6M17 9l-4 6"/></svg></button>
     </div>
+    <button type="button" class="lk-link" id="lk-bio-btn" hidden>Use fingerprint</button>
     <button type="button" class="lk-link" id="lk-forgot">Forgot PIN?</button>
     <button type="button" class="lk-link" id="lk-cancel" hidden>Cancel</button>
   </div>
@@ -9977,6 +9978,33 @@
   function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function clear() { try { localStorage.removeItem(KEY); } catch (e) {} }
 
+  // ---- fingerprint (Android test app only). Every call is guarded: the website and the old app never see it, and the PIN always works.
+  function bioPlugin() {
+    try {
+      var C = window.Capacitor;
+      if (!window.__NATIVE || !C || !C.isPluginAvailable || !C.isPluginAvailable('BiometricAuthNative')) return null;
+      var P = C.Plugins && C.Plugins.BiometricAuthNative;
+      return P && typeof P.authenticate === 'function' ? P : null;
+    } catch (e) { return null; }
+  }
+  var bioAsking = 0;
+  async function bioAsk(reason) {   // true only when the phone says the finger matched; anything else is false
+    var P = bioPlugin(); if (!P) return false;
+    try {
+      if (P.checkBiometry) { var c = await P.checkBiometry(); if (c && c.isAvailable === false) return false; }
+      await P.authenticate({ reason: reason || 'Unlock Daily Log', cancelTitle: 'Use PIN', allowDeviceCredential: false, androidTitle: 'Daily Log', androidSubtitle: reason || 'Unlock Daily Log' });
+      return true;
+    } catch (e) { return false; }
+  }
+  function bioOffer() { var o = cfg(), b = $('lk-bio-btn'); if (b) b.hidden = !(o && o.bio === true && bioPlugin() && mode === 'unlock' && waitLeft() === 0 && $('lk-confirm').hidden); }
+  async function bioTry() {
+    var o = cfg(); if (!o || o.bio !== true || mode !== 'unlock' || !locked || waitLeft() > 0 || !$('lk-confirm').hidden || !bioPlugin() || bioAsking) return;
+    var id = ++bioAsking; var ok = await bioAsk('Unlock Daily Log'); bioAsking = 0;
+    // the wait after wrong PINs, the Forgot PIN panel and a newer lock screen all win over a late fingerprint answer
+    if (!ok || !locked || mode !== 'unlock' || waitLeft() > 0 || !$('lk-confirm').hidden || !cfg()) { if (!ok && locked && mode === 'unlock' && !waitLeft()) setMsg('Use your PIN'); return; }
+    unlock();
+  }
+
   // ---- crypto (WebCrypto only; without it the lock cannot be turned on)
   function subtle() { try { return window.crypto && window.crypto.subtle && window.crypto.getRandomValues ? window.crypto.subtle : null; } catch (e) { return null; } }
   function b64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
@@ -10012,14 +10040,14 @@
     ticker = setInterval(function () {
       var l = waitLeft();
       if (l > 0) { setMsg('Too many tries. Try again in ' + fmt(l)); return; }
-      clearInterval(ticker); ticker = null; pad.classList.remove('lk-wait'); pad.setAttribute('aria-disabled', 'false'); setMsg('You can try again.');
+      clearInterval(ticker); ticker = null; pad.classList.remove('lk-wait'); pad.setAttribute('aria-disabled', 'false'); setMsg('You can try again.'); bioOffer();
     }, 250);
   }
   function show(m, title, msg) {
     mode = m; buf = ''; first = ''; busy = false; dots();
     $('lk-title').textContent = title; $('lk-confirm').hidden = true; $('lk-box').hidden = false;
     $('lk-forgot').hidden = m !== 'unlock'; $('lk-cancel').hidden = m === 'unlock';
-    el.hidden = false; setMsg(msg); countdown();
+    el.hidden = false; setMsg(msg); countdown(); bioOffer();
   }
   function setInert(on) {
     Array.prototype.forEach.call(document.body.children, function (c) {
@@ -10031,6 +10059,7 @@
     if (!cfg()) return;
     locked = true; setInert(true); try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
     show('unlock', 'Enter your PIN', subtle() ? '' : 'This phone cannot check the PIN right now. Tap Forgot PIN to remove the lock.');
+    bioTry();
   }
   function unlock() { locked = false; clearInterval(ticker); ticker = null; el.hidden = true; setInert(false); }
   function leaveSetup() { clearInterval(ticker); ticker = null; el.hidden = true; drawModal(); }
@@ -10073,8 +10102,9 @@
   $('lk-cancel').addEventListener('click', leaveSetup);
 
   // ---- Forgot PIN: remove the lock, then sign out through the real Sign out row (it takes two taps, so tap twice)
-  $('lk-forgot').addEventListener('click', function () { $('lk-box').hidden = true; $('lk-fg-msg').textContent = ''; $('lk-confirm').hidden = false; });
-  $('lk-fg-no').addEventListener('click', function () { $('lk-confirm').hidden = true; $('lk-box').hidden = false; });
+  $('lk-forgot').addEventListener('click', function () { $('lk-box').hidden = true; $('lk-fg-msg').textContent = ''; $('lk-confirm').hidden = false; bioOffer(); });
+  $('lk-fg-no').addEventListener('click', function () { $('lk-confirm').hidden = true; $('lk-box').hidden = false; bioOffer(); });
+  $('lk-bio-btn').addEventListener('click', bioTry);
   // What do we know about the account? Only the app's own screens count:
   //  synced   = signed in, the account label says "Synced", and the Sign out row is there and visible
   //  unsynced = signed in, but the label says Saving / Waiting for internet (something may not be in the cloud yet)
@@ -10115,6 +10145,7 @@
     if (!b) return;
     b.innerHTML = '<div class="chat-head"><h2 class="sheet-title">Lock</h2><div class="chat-head-btns"><button type="button" data-lk="done">Done</button></div></div>' +
       '<div class="set-group"><div class="set-row"><span class="set-name">PIN lock</span><label class="switch"><input type="checkbox" id="lk-sw"' + (o ? ' checked' : '') + (can || o ? '' : ' disabled') + ' aria-label="PIN lock" /><span></span></label></div>' +
+      (o && bioPlugin() ? '<div class="set-row"><span class="set-name">Fingerprint</span><label class="switch"><input type="checkbox" id="lk-bio"' + (o.bio === true ? ' checked' : '') + ' aria-label="Fingerprint" /><span></span></label></div>' : '') +
       (o ? '<button class="set-row set-link" type="button" data-lk="change"><span class="set-name">Change PIN</span><span class="set-val">Needs the old one</span></button>' : '') +
       (can || o ? '' : '<p class="set-note" id="lk-nocrypto">This phone cannot keep a PIN safely (WebCrypto is missing here), so the lock cannot be turned on.</p>') +
       '<p class="set-note">The lock only covers the screens. Widgets, reminders, snooze, widget water logging and timers keep running underneath.</p>' +
@@ -10127,6 +10158,18 @@
     if (e.target.closest('[data-lk="change"]')) show('old-change', 'Enter your current PIN', '');
   });
   $('lock-modal').addEventListener('change', function (e) {
+    if (e.target.id === 'lk-bio') {
+      var want = e.target.checked, cur = cfg(); e.target.disabled = true;
+      (async function () {
+        if (cur && bioPlugin()) {
+          if (!want) { cur.bio = false; write(cur); }
+          else if (await bioAsk('Turn on fingerprint')) { cur = cfg() || cur; cur.bio = true; write(cur); }
+          else showToast('Fingerprint not turned on');
+        }
+        drawModal();
+      })();
+      return;
+    }
     if (e.target.id !== 'lk-sw') return;
     var on = e.target.checked; drawModal();
     if (on) { if (subtle()) show('set1', 'Choose a 4-digit PIN', ''); } else if (cfg()) show('old-off', 'Enter your PIN to turn the lock off', '');
@@ -10140,7 +10183,7 @@
   });
   if (cfg()) lockNow();
   drawModal();
-  window.__lock = { lockNow: lockNow, cfg: cfg, waitLeft: waitLeft, busy: function () { return busy; }, locked: function () { return locked; }, LOCK_AFTER_MS: LOCK_AFTER_MS };
+  window.__lock = { bioAvailable: function () { return !!bioPlugin(); }, lockNow: lockNow, cfg: cfg, waitLeft: waitLeft, busy: function () { return busy; }, locked: function () { return locked; }, LOCK_AFTER_MS: LOCK_AFTER_MS };
 })();
 </script>
 <script>
