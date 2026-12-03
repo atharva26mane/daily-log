@@ -885,6 +885,26 @@
     .bd small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--moss); }
     .bd.on svg { color: var(--forest); opacity: 1; }
     .bd:not(.on) b, .bd:not(.on) small { opacity: .7; }
+    .wk { color: var(--ink); }
+    .wk-card { --ink: #2c3828; --forest: #40513b; --moss: #5d6b57; --cream: #fefae0; --mist: rgba(64,81,59,0.1); margin: 0 0 14px; padding: 14px; border-radius: 20px; background: rgba(254,250,224,0.97); box-shadow: 0 4px 16px rgba(44,56,40,0.14); }
+    body.theme-volcano .wk-card { --forest: #7a2b06; --moss: #6b4a38; --mist: #f3dccb; }
+    .wk-card[hidden] { display: none; }
+    .wk-h { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; margin: 0 0 8px; }
+    .wk-h h3 { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 600; color: var(--forest); }
+    .wk-h span { font-size: 13px; font-weight: 600; color: var(--moss); }
+    .wk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0 0 8px; }
+    .wk-grid div { padding: 10px 8px; border-radius: 14px; background: var(--mist); text-align: center; }
+    .wk-grid b { display: block; font-family: var(--display); font-size: 24px; font-weight: 800; line-height: 1.1; color: var(--forest); font-variant-numeric: tabular-nums; }
+    .wk-grid span { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--moss); }
+    .wk-line { margin: 4px 2px; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+    .wk-line b { color: var(--forest); }
+    .wk-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .wk-btn { flex: 1 1 120px; min-height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: var(--forest); color: var(--cream); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .wk-btn.ghost { background: var(--mist); color: var(--forest); }
+    .wk-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--forest); }
+    #wk-body .chat-head-btns button { min-height: 44px; min-width: 44px; }
+    .wk-seg { display: flex; gap: 8px; margin: 0 0 10px; }
+    .wk-seg .wk-btn { margin: 0; }
     .fr-cap { text-align: center; font-size: 14px; font-weight: 600; color: var(--forest); margin: 10px 4px 6px; min-height: 20px; font-variant-numeric: tabular-nums; }
     .fr-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--moss); margin-bottom: 6px; }
     .fr-legend span { display: inline-flex; align-items: center; gap: 2px; }
@@ -1837,6 +1857,7 @@
 
         <section class="wp-tl" id="wp-tl" role="button" tabindex="0" aria-label="Water timeline" hidden></section>
 
+        <section class="wk-card wk" id="wk-card" aria-label="Weekly summary" hidden></section>
         <button class="todo-strip" id="todo-strip" type="button" aria-label="Open to-do list"></button>
         <button class="todo-strip plan-strip" id="plan-strip" type="button" aria-label="Open plans"></button>
         <button class="todo-strip sn-strip" id="sn-strip" type="button" aria-label="Open Snippets"></button>
@@ -1919,6 +1940,7 @@
           <button type="button" id="p5-clear" class="p5-btn ghost" hidden>Clear search</button>
         </section>
         <section class="p5-card" id="p5-bwcard" aria-label="Best and worst day"></section>
+        <section class="p5-card" id="wk-hist" aria-label="Weekly summary"><h2 class="p5-title">Weekly summary</h2><button type="button" class="p5-btn" data-wk="open">See my week</button></section>
         <h2 class="more-title" id="p5-all">All days</h2>
         <div id="history-list" class="history-list"></div>
       </div>
@@ -2298,6 +2320,10 @@
 
   <div id="fr-modal" class="overlay">
     <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Your forest"><div id="fr-body"></div></div>
+  </div>
+
+  <div id="wk-modal" class="overlay">
+    <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Weekly summary"><div id="wk-body"></div></div>
   </div>
 
   <div id="wp-modal" class="overlay">
@@ -9802,12 +9828,85 @@
     return '<div class="bd-row"><h3 class="bd-h">Badges</h3><ul class="bd-list">' + li + '</ul></div>';
   }
 
+
+  // ---------------- weekly summary (Monday to Sunday; local only, no AI call) ----------------
+  function $(id) { return document.getElementById(id); }
+  function pl(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function monKey(off) { var t = getTodayKey(); return shiftDateKey(t, -((keyToDate(t).getDay() + 6) % 7) + (off || 0) * 7); }
+  function wkKeys(off) { var m = monKey(off), o = []; for (var i = 0; i < 7; i++) o.push(shiftDateKey(m, i)); return o; }
+  function firstLogged() { var ks = Object.keys(allData || {}).filter(function (k) { return isKey(k) && getDayEntries(k).length; }).sort(); return ks[0] || ''; }
+  // Shown from Sunday 18:00 until the Monday 4 AM rollover (Monday 00:00 to 03:59 is still the Sunday day).
+  function wkVisible() { if (keyToDate(getTodayKey()).getDay() !== 0) return false; var h = new Date().getHours(); return h >= 18 || h < NEW_DAY_HOUR; }
+  function hideKey() { return 'dl_wk_hide_' + monKey(0); } // one flag per Monday, so next week starts fresh
+  function wkHidden() { try { return localStorage.getItem(hideKey()) === '1'; } catch (e) { return false; } }
+  function weekData(off) {
+    var keys = wkKeys(off), today = getTodayKey(), first = firstLogged(), ml = 0, met = 0, any = 0, todos = 0, days = 0;
+    keys.forEach(function (k) {
+      if (k > today) return;
+      if (first && k >= first) days++;
+      var es = getDayEntries(k), w = getWaterTotal(es); ml += w; if (w >= WATER_TARGET_ML) met++; if (es.length) any++;
+      try { todos += window.__p5.doneCount(k); } catch (e) {}
+    });
+    var bw = null; try { bw = window.__p5.bestWorst(keys, { includeToday: true }).best; } catch (e) {}
+    var bd = clean(SETTINGS.badges), got = IDS.filter(function (id) { return bd[id] && keys.indexOf(bd[id].on) >= 0; }).map(function (id) { return { id: id, on: bd[id].on }; });
+    return { keys: keys, avg: Math.round(ml / Math.max(1, days)), days: Math.max(1, days), goal: Math.round(WATER_TARGET_ML), met: met, any: any, todos: todos, best: bw, badges: got };
+  }
+  // Plain text that reads well when pasted into Claude.
+  function weekText(d) {
+    var L = ['Daily Log weekly summary: ' + nice(d.keys[0]) + ' to ' + nice(d.keys[6]) + ' ' + keyToDate(d.keys[6]).getFullYear()];
+    L.push('Water: average ' + d.avg + ' ml a day over ' + pl(d.days, 'day', 'days') + ' (goal ' + d.goal + ' ml)');
+    L.push('Days water goal met: ' + d.met + ' of 7');
+    L.push('Days with any log: ' + d.any + ' of 7');
+    L.push('To-dos done: ' + d.todos);
+    L.push('Best day: ' + (d.best ? nice(d.best.k) + ' (' + Math.round(d.best.ml) + ' ml, ' + pl(d.best.n, 'entry', 'entries') + ', ' + pl(d.best.todos, 'to-do', 'to-dos') + ' done)' : 'not enough logged days yet'));
+    L.push('Badges earned this week: ' + (d.badges.length ? d.badges.map(function (b) { return NAMES[b.id] + ' (' + nice(b.on) + ')'; }).join(', ') : 'none'));
+    L.push('', 'Please read my week and tell me, in a few short lines, what went well and one thing to try next week.');
+    return L.join('\n');
+  }
+  function weekHtml(d, mode) {
+    var bestTxt = d.best ? esc(nice(d.best.k)) + ', ' + Math.round(d.best.ml) + ' ml' : 'not enough logged days yet';
+    var bdTxt = d.badges.length ? d.badges.map(function (b) { return esc(NAMES[b.id] + ' (' + nice(b.on) + ')'); }).join(', ') : 'none';
+    return '<div class="wk-h"><h3>Your week</h3><span>' + esc(nice(d.keys[0]) + ' to ' + nice(d.keys[6])) + '</span></div>' +
+      '<div class="wk-grid"><div><b>' + d.avg + '</b><span>ml water a day</span></div><div><b>' + d.met + '/7</b><span>goal days</span></div><div><b>' + d.any + '/7</b><span>days with a log</span></div><div><b>' + d.todos + '</b><span>to-dos done</span></div></div>' +
+      '<p class="wk-line"><b>Best day:</b> ' + bestTxt + '</p><p class="wk-line"><b>Badges this week:</b> ' + bdTxt + '</p>' +
+      '<div class="wk-btns"><button type="button" class="wk-btn" data-wk="copy">Copy summary</button>' + (mode === 'home' ? '<button type="button" class="wk-btn ghost" data-wk="hide">Hide this week</button>' : '') + '</div>';
+  }
+  var wkOff = 0;
+  function wkCard() {
+    var el = $('wk-card'); if (!el) return;
+    var show = wkVisible() && !wkHidden() && !(typeof viewingPastDay !== 'undefined' && viewingPastDay);
+    if (!show) { el.hidden = true; return; }
+    var h = weekHtml(weekData(0), 'home'); if (el.dataset.sig !== h) { el.dataset.sig = h; el.innerHTML = h; }
+    el.hidden = false;
+  }
+  function wkSheet() {
+    var b = $('wk-body'); if (!b) return;
+    b.innerHTML = '<div class="chat-head"><h2 class="sheet-title">Weekly summary</h2><div class="chat-head-btns"><button type="button" data-wk="close">Done</button></div></div>' +
+      '<div class="wk-seg"><button type="button" class="wk-btn ghost" data-wk="off0" aria-pressed="' + (wkOff === 0) + '">This week</button><button type="button" class="wk-btn ghost" data-wk="off1" aria-pressed="' + (wkOff === -1) + '">Last week</button></div>' +
+      '<div class="wk-card wk" style="margin:0">' + weekHtml(weekData(wkOff), 'sheet') + '</div>';
+  }
+  function wkOpen() { document.querySelectorAll('.overlay.open').forEach(function (o) { o.classList.remove('open'); }); wkOff = 0; wkSheet(); $('wk-modal').classList.add('open'); }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('#wk-modal'); if (m && e.target.id === 'wk-modal') { m.classList.remove('open'); return; }
+    var t = e.target.closest && e.target.closest('[data-wk]'); if (!t) return;
+    var a = t.dataset.wk;
+    if (a === 'open') { wkOpen(); return; }
+    if (a === 'close') { $('wk-modal').classList.remove('open'); return; }
+    if (a === 'off0' || a === 'off1') { wkOff = a === 'off1' ? -1 : 0; wkSheet(); return; }
+    if (a === 'hide') { try { localStorage.setItem(hideKey(), '1'); } catch (e2) {} wkCard(); showToast('Hidden until next Sunday'); return; }
+    if (a === 'copy') {
+      var inSheet = !!t.closest('#wk-modal'), txt = weekText(weekData(inSheet ? wkOff : 0));
+      Promise.resolve(copyText(txt)).then(function (ok) { showToast(ok === false ? 'Could not copy' : 'Summary copied'); });
+    }
+  });
+
+  function tick() { try { reconcile(); } catch (e) {} try { wkCard(); } catch (e) {} }
   var rm = window.renderMain;
-  if (typeof rm === 'function') window.renderMain = function () { var r = rm.apply(this, arguments); try { reconcile(); } catch (e) {} return r; };
-  setInterval(function () { try { reconcile(); } catch (e) {} }, 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { reconcile(); } catch (e) {} } });
-  setTimeout(function () { try { reconcile(); } catch (e) {} }, 0);
-  window.__rewards = { compute: compute, reconcile: reconcile, html: html, clean: clean, merge: merge, NAMES: NAMES };
+  if (typeof rm === 'function') window.renderMain = function () { var r = rm.apply(this, arguments); tick(); return r; };
+  setInterval(tick, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  setTimeout(tick, 0);
+  window.__rewards = { compute: compute, reconcile: reconcile, html: html, clean: clean, merge: merge, NAMES: NAMES, weekData: weekData, weekText: weekText, wkVisible: wkVisible };
 })();
 </script>
 <script>

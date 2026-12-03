@@ -179,6 +179,105 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     }
   }
 
+  if (want('B')) {
+    console.log('--- Step B: weekly summary ---');
+    const fs = require('fs');
+    const FIXTURE = fs.readFileSync(path.resolve(__dirname, 'fixtures/weekly-summary.txt'), 'utf8').replace(/\n$/, '');
+    // Mon 2 to Sun 8 March 2026. Goal 2500. Worked out by hand (see the fixture): average 14100/7 = 2014, 4 goal days, 6 logged days, 3 to-dos.
+    const wk = () => ({
+      [key(3, 2)]: [water(2600), note()],
+      [key(3, 3)]: [water(1500), water(500)],
+      [key(3, 4)]: [water(3000), note(), note()],
+      [key(3, 6)]: [water(1000)],
+      [key(3, 7)]: [water(2500), note()],
+      [key(3, 8)]: [water(3000), note(), note(), note(), note()]
+    });
+    const WKS = Object.assign({}, BASE, {
+      badges: { streak7: { on: key(3, 6) }, comeback: { on: '2026-02-20', n: 2 } },
+      todos: [{ id: 't1', text: 'a', done: true, doneAt: at(2026, 3, 3, 12, 0).getTime() }, { id: 't2', text: 'b', done: true, doneAt: at(2026, 3, 3, 13, 0).getTime() }, { id: 't3', text: 'c', done: true, doneAt: at(2026, 3, 7, 12, 0).getTime() }]
+    });
+    const SUN18 = at(2026, 3, 8, 18, 0);
+    const card = pg => pg.evaluate(() => { const e = document.getElementById('wk-card'); return !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; });
+    const stubClip = pg => pg.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__copied = t; } } }); });
+    const jump = async (pg, d) => { await pg.clock.setFixedTime(d); await pg.evaluate(() => renderMain()); await pg.waitForTimeout(60); };
+
+    // B1. when the card shows
+    let pg = await open(b, at(2026, 3, 7, 17, 59), wk(), WKS);
+    const cases = [[at(2026, 3, 7, 17, 59), false, 'Saturday 17:59'], [at(2026, 3, 8, 3, 59), false, 'Sunday 03:59 (still Saturday)'], [at(2026, 3, 8, 4, 0), false, 'Sunday 04:00'], [at(2026, 3, 8, 17, 59), false, 'Sunday 17:59'],
+      [at(2026, 3, 8, 18, 0), true, 'Sunday 18:00'], [at(2026, 3, 8, 23, 59), true, 'Sunday 23:59'], [at(2026, 3, 9, 0, 30), true, 'Monday 00:30'], [at(2026, 3, 9, 3, 59), true, 'Monday 03:59'], [at(2026, 3, 9, 4, 0), false, 'Monday 04:00 (rollover)'], [at(2026, 3, 11, 20, 0), false, 'Wednesday evening']];
+    for (const [d, want_, label] of cases) { await jump(pg, d); T('B1 card ' + (want_ ? 'visible' : 'hidden') + ' at ' + label, (await card(pg)) === want_); }
+    T('B1 no page errors', pg.errs.length === 0, pg.errs); await pg.ctx.close();
+
+    // B2. the copied text matches the fixture exactly (best day uses today)
+    pg = await open(b, SUN18, wk(), WKS); await stubClip(pg);
+    T('B2 card is visible on Sunday 18:00', await card(pg));
+    await pg.evaluate(() => document.querySelector('#wk-card [data-wk="copy"]').click()); await pg.waitForTimeout(200);
+    const got = await pg.evaluate(() => window.__copied);
+    T('B2 copied text equals the fixture exactly', got === FIXTURE, got);
+    T('B2 a toast confirms', await pg.evaluate(() => window.__toasts.some(t => /copied/i.test(t))));
+    const tiles = await pg.evaluate(() => Array.from(document.querySelectorAll('#wk-card .wk-grid b')).map(e => e.textContent));
+    T('B2 the card tiles show the same numbers', eq(tiles, ['2014', '4/7', '6/7', '3']), tiles);
+    T('B2 badges listed on the card', /First Log \(Mon 2 Mar\), 7-Day Streak \(Fri 6 Mar\)/.test(await pg.evaluate(() => document.getElementById('wk-card').textContent)));
+    // no saves from drawing the card; the hide flag is not in settings
+    await pg.waitForTimeout(300); const s0 = await pg.evaluate(() => window.__saves); await redraw(pg, 20);
+    T('B2 20 redraws with the card: zero settings saves', (await pg.evaluate(() => window.__saves)) === s0, s0);
+    await pg.ctx.close();
+
+    // B3. hide for this week; comes back by itself next week
+    pg = await open(b, SUN18, wk(), WKS);
+    await pg.evaluate(() => document.querySelector('#wk-card [data-wk="hide"]').click()); await pg.waitForTimeout(150);
+    T('B3 Hide removes the card', !(await card(pg)));
+    const keys = await pg.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('dl_wk_hide_')));
+    T('B3 the flag is per Monday (this week = 2026-03-02) and not in settings', eq(keys, ['dl_wk_hide_2026-03-02']) && !(await pg.evaluate(() => JSON.stringify(SETTINGS))).includes('dl_wk_hide'), keys);
+    await jump(pg, at(2026, 3, 9, 3, 59)); T('B3 still hidden on Monday 03:59 (same week)', !(await card(pg)));
+    await pg.reload(); await pg.addStyleTag({ content: '#auth-gate{display:none!important}' }); await pg.waitForTimeout(1500);
+    T('B3 stays hidden after a restart', !(await card(pg)));
+    await jump(pg, at(2026, 3, 15, 17, 59)); T('B3 next Sunday 17:59: hidden (not time yet)', !(await card(pg)));
+    await jump(pg, at(2026, 3, 15, 18, 0)); T('B3 next Sunday 18:00: the card is back without any reset', await card(pg));
+    await pg.ctx.close();
+
+    // B4. reachable from History (this week and last week), no AI call, no network
+    pg = await open(b, at(2026, 3, 11, 10, 0), wk(), WKS); await stubClip(pg);
+    const net = []; pg.on('request', r => { if (!r.url().startsWith('file:')) net.push(r.url()); });
+    await pg.evaluate(() => document.getElementById('open-history-btn').click()); await pg.waitForTimeout(250);
+    T('B4 History has a Weekly summary button, 44 px', await pg.evaluate(() => { const e = document.querySelector('#wk-hist [data-wk="open"]'); const r = e.getBoundingClientRect(); return r.height >= 43.5 && r.width >= 43.5; }));
+    await pg.evaluate(() => document.querySelector('#wk-hist [data-wk="open"]').click()); await pg.waitForTimeout(200);
+    T('B4 the sheet opens on Wednesday (not only Sunday)', await pg.evaluate(() => document.getElementById('wk-modal').classList.contains('open') && /Mon 9 Mar to Sun 15 Mar/.test(document.getElementById('wk-body').textContent)));
+    await pg.evaluate(() => document.querySelector('#wk-modal [data-wk="copy"]').click()); await pg.waitForTimeout(150);
+    const mid = await pg.evaluate(() => window.__copied);
+    T('B4 on Wed 11 Mar "this week" is Mar 9 to 15 and is still empty', /^Daily Log weekly summary: Mon 9 Mar to Sun 15 Mar 2026/.test(mid) && /Days with any log: 0 of 7/.test(mid) && /Best day: not enough logged days yet/.test(mid), mid);
+    await pg.evaluate(() => document.querySelector('#wk-modal [data-wk="off1"]').click()); await pg.waitForTimeout(100);
+    await pg.evaluate(() => document.querySelector('#wk-modal [data-wk="copy"]').click()); await pg.waitForTimeout(150);
+    const last = await pg.evaluate(() => window.__copied);
+    T('B4 last week copy: Mon 2 to Sun 8 Mar, 4 goal days, best day Sun 8 Mar', /^Daily Log weekly summary: Mon 2 Mar to Sun 8 Mar 2026/.test(last) && /Days water goal met: 4 of 7/.test(last) && /Best day: Sun 8 Mar/.test(last), last);
+    await pg.evaluate(() => document.querySelector('#wk-modal [data-wk="close"]').click()); await pg.waitForTimeout(100);
+    T('B4 Done closes the sheet', await pg.evaluate(() => !document.getElementById('wk-modal').classList.contains('open')));
+    T('B4 nothing left the phone (no requests)', net.length === 0, net);
+    T('B4 no page errors', pg.errs.length === 0, pg.errs); await pg.ctx.close();
+
+    // B5. an empty week does not break
+    pg = await open(b, SUN18, {}, BASE); await stubClip(pg);
+    await pg.evaluate(() => document.querySelector('#wk-card [data-wk="copy"]').click()); await pg.waitForTimeout(150);
+    const em = await pg.evaluate(() => window.__copied);
+    T('B5 empty week: text still makes sense, no errors', /Days with any log: 0 of 7/.test(em) && /Badges earned this week: none/.test(em) && pg.errs.length === 0, [em, pg.errs]);
+    await pg.ctx.close();
+
+    // B6. three themes at 390 px: inside the screen, no sideways scroll, 44 px buttons
+    for (const th of THEMES) {
+      pg = await open(b, SUN18, wk(), WKS, { theme: th });
+      const m = await pg.evaluate(() => {
+        const c = document.getElementById('wk-card'), r = c.getBoundingClientRect(), bt = Array.from(c.querySelectorAll('button'));
+        return { shown: !c.hidden, inside: r.left >= 0 && r.right <= 391, side: document.documentElement.scrollWidth > 391, tall: bt.length === 2 && bt.every(e => e.getBoundingClientRect().height >= 43.5) };
+      });
+      T('B6 ' + th + ': card inside 390 px, two 44 px buttons, no sideways scroll', m.shown && m.inside && !m.side && m.tall, m);
+      await pg.evaluate(() => document.getElementById('open-history-btn').click()); await pg.waitForTimeout(200);
+      await pg.evaluate(() => document.querySelector('#wk-hist [data-wk="open"]').click()); await pg.waitForTimeout(200);
+      const m2 = await pg.evaluate(() => { const sh = document.querySelector('#wk-modal .sheet'); return { side: sh.scrollWidth > sh.clientWidth + 1, tall: Array.from(sh.querySelectorAll('button')).every(e => e.getBoundingClientRect().height >= 43.5) }; });
+      T('B6 ' + th + ': sheet has no sideways scroll and 44 px buttons', !m2.side && m2.tall, m2);
+      await pg.ctx.close();
+    }
+  }
+
   await b.close();
   console.log(bad ? '\n' + bad + ' FAILED' : '\nALL PASSED');
   process.exit(bad ? 1 : 0);
