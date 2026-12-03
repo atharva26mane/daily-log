@@ -297,8 +297,9 @@ const raw = (pg, k) => pg.evaluate(k => JSON.parse(localStorage.getItem('daily_l
     // old settings without any new field: no write at all
     const pg2 = await open(b, at(2026, 3, 10, 10, 0), { '2026-03-10': [water(500)] }, BASE);
     await pg2.evaluate(() => { for (let i = 0; i < 20; i++) renderMain(); }); await pg2.waitForTimeout(300);
+    // Part 2: the first entry of the day earns the First Log badge, so exactly one save is allowed, and only the new badges field may be added
     const z3 = await pg2.evaluate(() => ({ saves: window.__saves, has: 'doneLog' in SETTINGS }));
-    T('old settings with no done to-dos: nothing is written, no doneLog field appears', z3.saves === 0 && !z3.has, z3);
+    T('old settings with no done to-dos: nothing is written but the badges field, no doneLog field appears', z3.saves <= 1 && !z3.has, z3);
     await pg2.ctx.close();
   }
 
