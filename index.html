@@ -876,6 +876,15 @@
     .fr-svg { display: block; width: 100%; height: auto; }
     .fr-svg, .fr-mini svg, .fr-legend svg, .pal svg, .hm-kite, .hm-birds svg { stroke: none; }
     .fr-c { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .bd-row { margin: 0 0 10px; }
+    .bd-h { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--moss); margin: 0 4px 6px; }
+    .bd-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .bd { min-height: 44px; padding: 10px 6px; border-radius: 16px; background: rgba(255,255,255,0.6); border: 1px solid rgba(64,81,59,0.12); text-align: center; overflow-wrap: anywhere; }
+    .bd svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--moss); opacity: .5; }
+    .bd b { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--forest); }
+    .bd small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--moss); }
+    .bd.on svg { color: var(--forest); opacity: 1; }
+    .bd:not(.on) b, .bd:not(.on) small { opacity: .7; }
     .fr-cap { text-align: center; font-size: 14px; font-weight: 600; color: var(--forest); margin: 10px 4px 6px; min-height: 20px; font-variant-numeric: tabular-nums; }
     .fr-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--moss); margin-bottom: 6px; }
     .fr-legend span { display: inline-flex; align-items: center; gap: 2px; }
@@ -8943,11 +8952,12 @@
     if (K.k === 'none') return nice(selKey) + ': before you started.';
     return nice(selKey) + ': ' + fmt(K.ml) + ' ml. ' + (K.k === 'tree' ? 'Goal reached, a tree grew.' : K.k === 'young' ? 'Close, a young tree.' : K.k === 'grow' ? 'Today. Your tree grows as you drink.' : 'A dry day.');
   }
+  function badgesHtml() { try { return window.__rewards ? window.__rewards.html() : ''; } catch (e) { return ''; } }
   function drawForest() {
     var st = stats(), b = $('fr-body'); if (!b) return;
     b.innerHTML = '<div class="chat-head"><h2 class="sheet-title">Your forest</h2><div class="chat-head-btns"><button type="button" data-fr="close">Done</button></div></div>' +
       '<div class="fr-stats"><div><b>' + st.trees + '</b><span>' + (st.trees === 1 ? 'tree' : 'trees') + '</span></div><div><b>' + st.cur + '</b><span>day streak</span></div><div><b>' + st.best + '</b><span>best streak</span></div></div>' +
-      '<div class="fr-scene">' + scene() + '</div><p class="fr-cap" aria-live="polite">' + esc(caption()) + '</p>' +
+      badgesHtml() + '<div class="fr-scene">' + scene() + '</div><p class="fr-cap" aria-live="polite">' + esc(caption()) + '</p>' +
       '<div class="fr-legend"><span><svg viewBox="-18 -48 36 52">' + plant('tree', 0.2, 1) + '</svg>Goal reached</span><span><svg viewBox="-18 -48 36 52">' + plant('young', 0.2, 1) + '</svg>Close (60%+)</span><span><svg viewBox="-18 -48 36 52">' + plant('dry', 0.2, 1) + '</svg>Dry day</span></div>' +
       '<p class="set-note">Every day you reach your water goal, a tree grows here. Back rows are older weeks, the front row is this week.</p>';
   }
@@ -9005,11 +9015,12 @@
   }
 
   // ---------------- THE CRAB PAL ----------------
-  var palMood = '', happyUntil = 0, lastTotal = null, bubbleT = null, bootAt = Date.now();
+  var palMood = '', celebUntil = 0, happyUntil = 0, lastTotal = null, bubbleT = null, bootAt = Date.now();
   function mood() {
     var es = getDayEntries(getTodayKey()), total = getWaterTotal(es), goal = WATER_TARGET_ML, now = nowMin();
     var pr = SETTINGS.profile || {}, wp = (pr.wake || '06:30').split(':'), bp = (pr.bed || '23:00').split(':');
     var wake = (+wp[0]) * 60 + (+wp[1] || 0), bed = (+bp[0]) * 60 + (+bp[1] || 0); if (bed <= wake) bed += 1440;
+    if (Date.now() < celebUntil) return 'happy';
     if (now < wake - 15 || now > bed) return 'asleep';
     if (total >= goal) return 'party';
     if (Date.now() < happyUntil) return 'happy';
@@ -9067,7 +9078,13 @@
     var c = e.target.closest('.fr-c'); if (c) { selKey = c.dataset.k; drawForest(); }
   });
   setTimeout(all, 0);
-  window.__forest = { open: openForest, stats: stats, bestDay: bestDay, mood: mood };
+  // a badge was just earned today: the crab shows the happy face for a few seconds (no hop when motion is reduced)
+  function celebrate() {
+    celebUntil = Date.now() + 5000; palMood = ''; pal();
+    var el = $('pal'); if (el && calm) el.classList.remove('bounce');
+    setTimeout(function () { palMood = ''; pal(); }, 5100);
+  }
+  window.__forest = { open: openForest, stats: stats, bestDay: bestDay, mood: mood, celebrate: celebrate };
 })();
 </script>
 <script>
@@ -9694,6 +9711,103 @@
   setTimeout(function () { try { syncDoneLog(); } catch (e) {} }, 1500);
 
   window.__p5 = { EDIT_DAYS: EDIT_DAYS, canEdit: canEdit, scoreDay: scoreDay, bestWorst: bestWorst, rangeKeys: rangeKeys, weekKeys: weekKeys, monthKeys: monthKeys, doneCount: doneCount, syncDoneLog: syncDoneLog, dayOfMs: dayOfMs, search: search, openDay: openDay, refresh: refresh };
+})();
+</script>
+<script id="p5-rewards">
+/* Phase 5, part 2: badges (First Log, 7-Day Streak, Comeback) and the weekly summary.
+   SETTINGS.badges = {first:{on}, streak7:{on}, comeback:{on, n}}. "on" is the day it was earned (a 4 AM day key).
+   A copy lives in localStorage "daily_log_badges_v1" only (never in SETTINGS, never synced, never in the backup export):
+   if a sync merge wipes SETTINGS.badges, the copy puts it back. Earliest date wins, comeback n only goes up. */
+(function () {
+  'use strict';
+  var SHADOW = 'daily_log_badges_v1', IDS = ['first', 'streak7', 'comeback'];
+  var NAMES = { first: 'First Log', streak7: '7-Day Streak', comeback: 'Comeback' };
+  var HINT = { first: 'Log anything', streak7: '7 goal days in a row', comeback: 'Log after 3 quiet days' };
+  var ICON = {
+    first: '<path d="M5 19l1-4L17 4l3 3L9 18z"/><path d="M14 7l3 3"/>',
+    streak7: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+    comeback: '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>'
+  };
+  var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function isKey(k) { return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k); }
+  function nice(k) { var d = keyToDate(k); return DN[d.getDay()] + ' ' + d.getDate() + ' ' + MN[d.getMonth()]; }
+  function esc(t) { return escapeHtml(String(t == null ? '' : t)); }
+  // only well-formed entries, always in the same key order
+  function clean(b) {
+    var out = {}; if (!b || typeof b !== 'object') return out;
+    IDS.forEach(function (id) {
+      var x = b[id]; if (!x || typeof x !== 'object' || !isKey(x.on)) return;
+      out[id] = { on: x.on }; if (id === 'comeback') out[id].n = Math.max(1, Math.floor(+x.n) || 1);
+    });
+    return out;
+  }
+  // earliest date wins, comeback n only goes up
+  function merge(a, b) {
+    var out = {};
+    IDS.forEach(function (id) {
+      var x = a[id], y = b[id]; if (!x && !y) return;
+      var pick = !x ? y : !y ? x : (y.on < x.on ? y : x);
+      out[id] = { on: pick.on };
+      if (id === 'comeback') out[id].n = Math.max((x && x.n) || 0, (y && y.n) || 0, 1);
+    });
+    return out;
+  }
+  function readShadow() { try { return clean(JSON.parse(localStorage.getItem(SHADOW) || '{}')); } catch (e) { return {}; } }
+  function writeShadow(o) { try { localStorage.setItem(SHADOW, JSON.stringify(o)); } catch (e) {} }
+
+  // What the logs say right now (before anything saved is added). Same goal rule as the Forest.
+  function compute() {
+    var out = {}, today = getTodayKey(), last = '';
+    var ks = Object.keys(allData || {}).filter(function (k) { return isKey(k) && getDayEntries(k).length; }).sort();
+    if (!ks.length) return { b: out, last: last };
+    out.first = { on: ks[0] };
+    var k = ks[0], run = 0, gap = 0, seen = false, cb = 0, guard = 0;
+    while (k <= today && guard++ < 4000) {
+      var es = getDayEntries(k);
+      if (es.length) { if (seen && gap >= 3) { cb++; last = k; if (!out.comeback) out.comeback = { on: k }; } seen = true; gap = 0; } else gap++;
+      if (getWaterTotal(es) >= WATER_TARGET_ML) { run++; if (run === 7 && !out.streak7) out.streak7 = { on: k }; } else run = 0;
+      k = shiftDateKey(k, 1);
+    }
+    if (out.comeback) out.comeback.n = cb;
+    return { b: out, last: last };
+  }
+
+  function celebrate(ids) {
+    try { if (window.__forest && window.__forest.celebrate) window.__forest.celebrate(); } catch (e) {}
+    try { showToast('Badge earned: ' + ids.map(function (i) { return NAMES[i]; }).join(', ')); } catch (e) {}
+  }
+  // Writes only when something really changed, so a plain redraw never saves (no sync loop).
+  function reconcile() {
+    var cur = clean(SETTINGS.badges), sh = readShadow(), c = compute(), today = getTodayKey();
+    var merged = merge(merge(cur, sh), clean(c.b)), after = JSON.stringify(merged);
+    if (JSON.stringify(cur) !== after) {
+      SETTINGS.badges = merged; saveSettings();
+      // celebrate only what was earned today; older days are saved quietly
+      var cel = IDS.filter(function (id) {
+        if (!merged[id]) return false;
+        if (!cur[id]) return merged[id].on === today;
+        return id === 'comeback' && merged.comeback.n > cur.comeback.n && c.last === today;
+      });
+      if (cel.length) celebrate(cel);
+    }
+    if (JSON.stringify(sh) !== after) writeShadow(merged);
+  }
+
+  function html() {
+    var b = clean(SETTINGS.badges);
+    var li = IDS.map(function (id) {
+      var x = b[id], d = x ? 'Earned ' + nice(x.on) + (id === 'comeback' && x.n > 1 ? ', ' + x.n + ' times' : '') : 'Not yet';
+      return '<li class="bd' + (x ? ' on' : '') + '" aria-label="' + esc(NAMES[id] + ': ' + (x ? d : HINT[id])) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><b>' + NAMES[id] + '</b><small>' + esc(x ? d : HINT[id]) + '</small></li>';
+    }).join('');
+    return '<div class="bd-row"><h3 class="bd-h">Badges</h3><ul class="bd-list">' + li + '</ul></div>';
+  }
+
+  var rm = window.renderMain;
+  if (typeof rm === 'function') window.renderMain = function () { var r = rm.apply(this, arguments); try { reconcile(); } catch (e) {} return r; };
+  setInterval(function () { try { reconcile(); } catch (e) {} }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { reconcile(); } catch (e) {} } });
+  setTimeout(function () { try { reconcile(); } catch (e) {} }, 0);
+  window.__rewards = { compute: compute, reconcile: reconcile, html: html, clean: clean, merge: merge, NAMES: NAMES };
 })();
 </script>
 <script>
