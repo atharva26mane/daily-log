@@ -1557,6 +1557,116 @@
     .prop-edit { width: 100%; font: inherit; font-size: 15px; color: var(--ink); border: 1px solid var(--forest); border-radius: 8px; padding: 6px 8px; background: #fff; }
     .prop-hint { font-size: 13px; color: var(--moss); margin-top: 6px; }
   </style>
+  <style id="ai-ui-css">
+  /* ===== Phase 4: full-screen AI page. Look only; nothing here changes what the AI does. ===== */
+  #chat-modal, #ai-modal {
+    --ai-bg: #fefae0; --ai-ink: #2c3828; --ai-moss: #526247; --ai-card: #ffffff; --ai-line: rgba(64,81,59,0.28);
+    --ai-bubble: #ffffff; --ai-bubble-ink: #2c3828; --ai-user: #40513b; --ai-user-ink: #fefae0;
+    --ai-accent: #40513b; --ai-accent-ink: #fefae0; --ai-soft: rgba(64,81,59,0.10); --ai-ok: #25652f; --ai-okbg: #e4f1dc;
+  }
+  body.theme-himalaya #chat-modal, body.theme-himalaya #ai-modal {
+    --ai-bg: #f1eee3; --ai-ink: #25302a; --ai-moss: #46544a; --ai-user: #2f4a3e; --ai-accent: #2f4a3e; --ai-line: rgba(47,74,62,0.3); --ai-soft: rgba(47,74,62,0.10);
+  }
+  body.theme-volcano #chat-modal, body.theme-volcano #ai-modal {
+    --ai-bg: #1b1210; --ai-ink: #ffe3c8; --ai-moss: #dcbda5; --ai-card: #2a1d18; --ai-line: rgba(255,160,100,0.42);
+    --ai-bubble: #fff3e6; --ai-bubble-ink: #3a2418; --ai-user: #8a3410; --ai-user-ink: #fff3e6;
+    --ai-accent: #ff7a2f; --ai-accent-ink: #1f120c; --ai-soft: rgba(255,122,47,0.18); --ai-ok: #1d6a33; --ai-okbg: #e2f3e0;
+  }
+  #chat-modal { align-items: stretch; }
+  #chat-modal .sheet.ai-page::before { display: none; }
+  #chat-modal .sheet.ai-page { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; background: var(--ai-bg); color: var(--ai-ink);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(10px + var(--safe-bottom)); display: flex; flex-direction: column; overflow: hidden; box-shadow: none; }
+  .ai-page .chat-head { margin-bottom: 4px; gap: 8px; flex: none; }
+  .ai-page .chat-head .sheet-title { color: var(--ai-ink); font-size: 22px; white-space: nowrap; }
+  .ai-page .chat-head button { min-height: 44px; min-width: 44px; padding: 0 12px; background: var(--ai-card); color: var(--ai-ink); border: 1px solid var(--ai-line); border-radius: 12px; }
+  .ai-page .chat-head button[aria-pressed="true"] { background: var(--ai-accent); color: var(--ai-accent-ink); border-color: var(--ai-accent); }
+  .ai-page #chat-close-btn { background: var(--ai-accent); color: var(--ai-accent-ink); border-color: var(--ai-accent); }
+  .ai-top { flex: none; display: flex; flex-direction: column; align-items: center; padding: 0 0 2px; }
+  .ai-mascot-wrap { width: 84px; height: 84px; }
+  .ai-statusline { margin: 2px 0 0; min-height: 20px; font-size: 14px; font-weight: 600; color: var(--ai-moss); text-align: center; }
+  .ai-tone-row { display: flex; gap: 8px; margin: 6px 0 4px; flex: none; }
+  .ai-tone-row button { flex: 1; min-height: 48px; padding: 4px 6px; border-radius: 14px; border: 2px solid var(--ai-line); background: var(--ai-card); color: var(--ai-ink);
+    font: 700 15px var(--body); line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .ai-tone-row button small { font-weight: 500; font-size: 12px; color: var(--ai-moss); }
+  .ai-tone-row button[aria-checked="true"] { border-color: var(--ai-accent); background: var(--ai-soft); }
+  #ai-modal .ai-tone-h { margin: 14px 0 4px; font-size: 16px; }
+  #ai-modal .ai-tone-row { margin-bottom: 12px; }
+  .ai-page .chat-log { flex: 1 1 auto; min-height: 0; }
+  .ai-page .chat-hint { background: var(--ai-soft); color: var(--ai-ink); max-width: none; }
+  .ai-page .bubble { max-width: 94%; }
+  .ai-page .bubble.ai { background: var(--ai-bubble); color: var(--ai-bubble-ink); border: 1px solid var(--ai-line); }
+  .ai-page .bubble.ai.thinking i { background: var(--ai-user); }
+  .ai-page .bubble.user { background: var(--ai-user); color: var(--ai-user-ink); }
+  .ai-page .ai-mem, .ai-page .prop-hint { color: var(--ai-moss); }
+  body.theme-volcano .ai-page .bubble.ai .ai-mem, body.theme-volcano .ai-page .bubble.ai .prop-hint { color: #5a3a28; }
+  /* confirm cards */
+  .ai-page .bubble.ai .prop { display: block; background: rgba(64,81,59,0.07); border: 1px solid rgba(64,81,59,0.22); border-radius: 16px; padding: 12px; }
+  .ai-page .bubble.ai .prop-cat { color: var(--ai-user); font-size: 13px; }
+  body.theme-volcano .ai-page .bubble.ai .prop { background: rgba(138,52,16,0.08); border-color: rgba(138,52,16,0.3); }
+  body.theme-volcano .ai-page .bubble.ai .prop-cat { color: #8a3410; }
+  .ai-page .prop-text { font-size: 16px; line-height: 1.4; color: var(--ai-bubble-ink); }
+  .ai-page .prop-old { color: #5d6b55; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .ai-page .prop-arrow { font-weight: 800; padding: 0 2px; }
+  .ai-page .prop-new { font-weight: 800; }
+  .ai-page .prop-actions { display: flex; gap: 8px; margin-top: 10px; width: 100%; }
+  .ai-page .prop-btn { flex: 1; min-height: 48px; border-radius: 14px; font-size: 16px; font-weight: 800; }
+  .ai-page .prop-btn.add { background: var(--ai-user); color: var(--ai-user-ink); border: none; }
+  .ai-page .prop-btn.skip { background: transparent; color: var(--ai-bubble-ink); border: 2px solid rgba(64,81,59,0.4); }
+  .ai-page .prop-state { display: inline-flex; align-items: center; min-height: 36px; font-size: 15px; font-weight: 700; color: #5d6b55; }
+  .ai-page .prop.is-done { background: var(--ai-okbg); border-color: var(--ai-ok); }
+  .ai-page .prop.is-done .prop-state { color: var(--ai-ok); font-weight: 800; }
+  .ai-page .prop.is-off { opacity: 0.72; }
+  .ai-page .prop-all { min-height: 48px; background: var(--ai-user); color: var(--ai-user-ink); width: 100%; }
+  .ai-page .prop.is-plan .prop-actions { margin-top: 10px; }
+  /* suggested replies */
+  .ai-chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0 2px; }
+  .ai-chips:empty { display: none; }
+  .ai-chip { min-height: 44px; max-width: 100%; padding: 0 16px; border-radius: 22px; border: 2px solid var(--ai-accent); background: var(--ai-card); color: var(--ai-ink); font: 700 15px var(--body); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ai-chip:active { transform: scale(0.96); }
+  /* input bar */
+  .ai-page .chat-input-row { flex: none; background: var(--ai-card); border-color: var(--ai-line); margin-top: 6px; }
+  .ai-page .chat-field { color: var(--ai-ink); }
+  .ai-page .chat-field::placeholder { color: var(--ai-moss); opacity: 1; }
+  .ai-page .chat-mic { background: var(--ai-soft); color: var(--ai-accent); }
+  .ai-page .chat-send { background: var(--ai-accent); color: var(--ai-accent-ink); }
+  .ai-page .chat-send.empty { transform: none; opacity: 0.5; }
+  body.kb-open .ai-page .ai-tone-row, body.kb-open .ai-page .ai-statusline { display: none; }
+  body.kb-open .ai-page .ai-mascot-wrap { width: 44px; height: 44px; }
+  /* Undo bar: right above the input bar, where the thumb is */
+  body.ai-open #ai-undo { bottom: calc(var(--kb, 0px) + var(--safe-bottom) + 84px); width: calc(100% - 28px); max-width: 520px; justify-content: space-between; white-space: normal; z-index: 9100; }
+  body.ai-open #ai-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.ai-open #ai-undo button { min-height: 48px; min-width: 88px; font-size: 16px; }
+  /* mascot: original water drop, drawn in code */
+  .mascot { width: 100%; height: 100%; display: block; overflow: visible; }
+  .mascot * { transform-box: fill-box; }
+  .mini-mascot { display: inline-flex; width: 26px; height: 26px; flex: none; }
+  .ms-sway, .ms-jump, .ms-breath { transform-origin: 50% 100%; }
+  .ms-eye { transform-origin: 50% 50%; }
+  .ms-dots circle, .ms-sparks .spk { opacity: 0; }
+  .m-idle .ms-breath { animation: msBreath 4.2s ease-in-out infinite; }
+  .m-idle .ms-eye { animation: msBlink 5s ease-in-out infinite; }
+  .m-think .ms-sway { animation: msSway 1.8s ease-in-out infinite; }
+  .m-think .ms-eyes { transform: translateY(-3px); }
+  .m-think .ms-dots circle { animation: msDot 1.2s ease-in-out infinite; }
+  .m-think .ms-dots circle:nth-child(2) { animation-delay: 0.2s; }
+  .m-think .ms-dots circle:nth-child(3) { animation-delay: 0.4s; }
+  .m-happy .ms-jump { animation: msJump 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 1; }
+  .m-happy .ms-mouth { transform: scaleY(1.5); }
+  .m-happy .spk { animation: msSpark 1.2s ease-out 1 forwards; }
+  .m-happy .ms-sparks g:nth-child(2) .spk { animation-delay: 0.12s; }
+  .m-happy .ms-sparks g:nth-child(3) .spk { animation-delay: 0.24s; }
+  @keyframes msBreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.035, 0.97); } }
+  @keyframes msBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+  @keyframes msSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @keyframes msDot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  @keyframes msJump { 0% { transform: translateY(0); } 45% { transform: translateY(-9px); } 100% { transform: translateY(0); } }
+  @keyframes msSpark { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(0.8); } }
+  @media (prefers-reduced-motion: reduce) {
+    .mascot, .mascot * { animation: none !important; transition: none !important; }
+    .m-think .ms-dots circle, .m-happy .spk { opacity: 1; }
+    .ai-chip:active { transform: none; }
+  }
+  </style>
 </head>
 <body>
 
@@ -1664,7 +1774,7 @@
         <button class="todo-strip fr-strip" id="fr-strip" type="button" aria-label="Open your forest"></button>
 
         <div class="actions">
-          <button class="act primary" id="open-chat-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10.5H10l-4.5 3.8V16h-1z"/></svg><span>Talk to AI</span></button>
+          <button class="act primary" id="open-chat-btn"><span class="mini-mascot" id="home-mascot" aria-hidden="true"></span><span>Talk to AI</span></button>
           <button class="act" id="big-add-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
         </div>
 
@@ -1782,6 +1892,9 @@
       <h2 class="sheet-title">AI settings</h2>
       <p class="backup-note">AI sorts what you type and powers the chat. It runs on the server, so there is nothing to paste here. If AI is busy or off, normal keyword sorting is used.</p>
       <p class="backup-note" id="ai-status" style="margin-top:10px;"></p>
+      <h3 class="ai-tone-h">Personality</h3>
+      <p class="backup-note">Changes only how the AI talks. It never changes what it is allowed to do.</p>
+      <div class="ai-tone-row" data-ai-tones role="radiogroup" aria-label="Personality"></div>
       <div id="ai-diag" class="ai-diag" hidden></div>
       <button class="btn-secondary" id="ai-diag-btn" type="button" style="margin-bottom:10px;">Check my AI access</button>
       <div class="backup-stack">
@@ -1890,7 +2003,7 @@
 
   <!-- CHAT MODAL -->
   <div id="chat-modal" class="overlay">
-    <div class="sheet chat-sheet" role="dialog" aria-modal="true" aria-label="Talk to AI">
+    <div class="sheet chat-sheet ai-page" role="dialog" aria-modal="true" aria-label="Talk to AI">
       <div class="chat-head">
         <h2 class="sheet-title">Talk to AI</h2>
         <div class="chat-head-btns">
@@ -1899,7 +2012,10 @@
           <button id="chat-close-btn">Close</button>
         </div>
       </div>
+      <div class="ai-top"><div id="ai-mascot-wrap" class="ai-mascot-wrap m-idle"></div><p id="ai-status-line" class="ai-statusline" role="status"></p></div>
+      <div id="ai-tone-row" class="ai-tone-row" data-ai-tones role="radiogroup" aria-label="Personality"></div>
       <div id="chat-log" class="chat-log" aria-live="polite"></div>
+      <div id="ai-chips" class="ai-chips" aria-label="Suggested replies"></div>
       <div class="chat-input-row">
         <button id="chat-mic-btn" class="chat-mic" type="button" aria-label="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></button>
         <input id="chat-input" class="chat-field" type="text" autocomplete="off" enterkeyhint="send" placeholder="Tell me what you did..." />
@@ -3428,7 +3544,8 @@
         '24. TYPOS. The user types fast on a phone and often misspells words. Always work out the most likely word from the context and go on, for example gyn or gim = gym, wter = water, slp = sleep, tablt = tablet, brekfast = breakfast. NEVER ask what a word means when it is probably a typo, and never say a message is out of scope because of a typo. If the user asks "what is X" about a word from their own message, explain it in one short line and carry on with their goal.',
         need.plan && '25. PLAN MODE DETAILS. When the goal and a time frame are given (for example "gain 5 kg in a year"), build the plan right away. Start today. Do not ask when to start. Ask a question only if the goal itself is missing, and at most one. If the user gives two goals in one message, make ONE plan for the main goal and put the other as steps (gym is a good step for gaining weight), then mention it in the reply. Make the steps concrete and small: what to eat or do, how often, and when to check progress.',
         need.act && ACTION_RULE,
-        need.app && APP_GUIDE
+        need.app && APP_GUIDE,
+        aiToneLine()
       ].filter(Boolean).join('\n');
     }
 
@@ -3469,14 +3586,132 @@
       p.status = 'added';
     }
 
-    function renderChat() {
+    // ---------- Phase 4: AI page look and feel. Reads state only; it never changes what the AI may do. ----------
+    // Personality: only the tone line in the system prompt and the greeting text. It is never read by the parser, the action checks or the schema.
+    const AI_TONES = {
+      calm:  { name: 'Calm',  desc: 'Gentle', hi: 'Hi! Tell me what you did today, and what you did not do.',
+               line: 'TONE: Speak in a calm, gentle and reassuring way, in short plain sentences. This only changes how you word your reply. It never changes which actions you may use or any rule above.' },
+      coach: { name: 'Coach', desc: 'Upbeat', hi: 'Hey, nice to see you! Let us make today count. Tell me what you did today, and what you did not do.',
+               line: 'TONE: Speak like a friendly, upbeat coach: positive and encouraging, with at most one short cheer. This only changes how you word your reply. It never changes which actions you may use or any rule above.' },
+      short: { name: 'Short', desc: 'Brief', hi: 'Tell me what you did today.',
+               line: 'TONE: Keep every reply as short as possible: one short sentence, no extra advice. This only changes how you word your reply. It never changes which actions you may use or any rule above.' }
+    };
+    function toneOf() { const t = SETTINGS && SETTINGS.aiTone; return typeof t === 'string' && Object.prototype.hasOwnProperty.call(AI_TONES, t) ? t : 'calm'; }
+    function aiToneLine() { return AI_TONES[toneOf()].line; }
+    function aiGreet() { return AI_TONES[toneOf()].hi; }
+    function aiToneDraw() {
+      const cur = toneOf();
+      document.querySelectorAll('[data-ai-tones]').forEach(row => {
+        row.innerHTML = Object.keys(AI_TONES).map(k => '<button type="button" role="radio" aria-checked="' + (k === cur) + '" data-ai-tone="' + k + '">' + AI_TONES[k].name + '<small>' + AI_TONES[k].desc + '</small></button>').join('');
+      });
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-ai-tone]'); if (!b || !AI_TONES[b.dataset.aiTone]) return;
+      SETTINGS.aiTone = b.dataset.aiTone; saveSettings(); aiToneDraw(); renderChat();
+    });
+
+    // Mascot: original water drop. Colours: body #4F9DB8, highlight #A9D4E3, eyes and mouth #2F3E2F, sparkles #EF9F27.
+    const MASCOT_SVG = '<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<g class="ms-sway"><g class="ms-jump"><g class="ms-breath">' +
+      '<path fill="#4F9DB8" stroke="none" d="M50 8C50 8 22 40 22 62a28 28 0 0 0 56 0C78 40 50 8 50 8z"/>' +
+      '<path fill="none" stroke="#A9D4E3" stroke-width="5" stroke-linecap="round" d="M33 62a17 17 0 0 1 6-13"/>' +
+      '<circle cx="35" cy="71" r="2.4" fill="#A9D4E3" stroke="none"/>' +
+      '<g class="ms-eyes"><ellipse class="ms-eye" cx="41" cy="63" rx="4" ry="5.5" fill="#2F3E2F" stroke="none"/><ellipse class="ms-eye" cx="59" cy="63" rx="4" ry="5.5" fill="#2F3E2F" stroke="none"/></g>' +
+      '<path class="ms-mouth" fill="none" stroke="#2F3E2F" stroke-width="3" stroke-linecap="round" d="M43 74q7 6 14 0"/>' +
+      '</g></g></g>' +
+      '<g class="ms-dots" fill="#4F9DB8" stroke="none"><circle cx="72" cy="20" r="3.4"/><circle cx="83" cy="20" r="3.4"/><circle cx="94" cy="20" r="3.4"/></g>' +
+      '<g class="ms-sparks" fill="#EF9F27" stroke="none">' +
+      '<g transform="translate(14 34)"><path class="spk" d="M0-7L2-2 7 0 2 2 0 7-2 2-7 0-2-2z"/></g>' +
+      '<g transform="translate(86 30)"><path class="spk" d="M0-7L2-2 7 0 2 2 0 7-2 2-7 0-2-2z"/></g>' +
+      '<g transform="translate(90 66)"><path class="spk" d="M0-6L1.7-1.7 6 0 1.7 1.7 0 6-1.7 1.7-6 0-1.7-1.7z"/></g>' +
+      '</g></svg>';
+    let aiMood = 'idle', aiMoodTimer = null, aiHappyUntil = 0, aiAddedSeen = null;
+    function aiSetMood(m, hold) {
+      const w = document.getElementById('ai-mascot-wrap'); if (!w) return;
+      clearTimeout(aiMoodTimer); aiMood = m;
+      w.className = 'ai-mascot-wrap'; void w.offsetWidth; w.className = 'ai-mascot-wrap m-' + m;
+      if (hold) { aiHappyUntil = Date.now() + hold; aiMoodTimer = setTimeout(aiPageSync, hold + 20); }
+    }
+    function aiAddedCount() { let n = 0; chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'added') n++; })); return n; }
+    function aiPageSync() {
+      const added = aiAddedCount();
+      if (aiAddedSeen === null || added < aiAddedSeen) aiAddedSeen = added;
+      let want = chatBusy ? 'think' : 'idle';
+      if (!chatBusy && added > aiAddedSeen) { aiAddedSeen = added; aiSetMood('happy', 1400); }
+      else if (!(want === 'idle' && aiMood === 'happy' && Date.now() < aiHappyUntil) && aiMood !== want) aiSetMood(want);
+      const pend = chatHistory.some(m => (m.proposals || []).some(p => p.status === 'pending'));
+      const st = document.getElementById('ai-status-line');
+      if (st) st.textContent = chatBusy ? 'Thinking...' : Date.now() < aiHappyUntil ? 'Done ✓' : pend ? 'Tap Apply or Skip' : 'Ready when you are';
+      aiChipsDraw();
+    }
+    // Suggested replies: made here from the app state. No AI call. Max 3.
+    function aiSuggest() {
+      const out = [];
+      const add = (label, text, extra) => { if (out.length < 3 && !out.some(c => c.label === label)) out.push(Object.assign({ label, text }, extra || {})); };
+      const last = chatHistory[chatHistory.length - 1];
+      if (chatHistory.some(m => (m.proposals || []).some(p => p.status === 'pending'))) {
+        const pend = []; chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') pend.push(p); }));
+        add(pend.length > 1 ? 'Yes, add all' : pend[0].cat === 'action' ? 'Yes, apply' : 'Yes, add it', 'yes'); add('Skip', '', { skip: true });
+        return out;
+      }
+      if (window.__planMode && !chatHistory.length) {
+        add('Gain 3 kg in 3 months', 'I want to gain 3 kg in 3 months'); add('Sleep before 11 pm', 'I want to sleep before 11 pm every day'); add('Water goal for a month', 'I want to drink my full water goal every day for a month');
+        return out;
+      }
+      if (last && last.role === 'model' && /what time|which time/i.test(last.text || '')) {
+        const d = new Date(), h = d.getHours(), t = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (h < 12 ? 'am' : 'pm'); add('Now (' + t + ')', t);
+      }
+      if (last && last.role === 'model' && /how much water/i.test(last.text || '')) { add('250 ml', 'water 250'); add('500 ml', 'water 500'); }
+      let P = null; try { P = window.__wp2ui && window.__wp2ui.plan ? window.__wp2ui.plan() : null; } catch (e) { P = null; }
+      let sipDone = false;
+      if (P && P.next && P.next.now && P.next.ml > 0) { add('Log ' + P.next.ml + ' ml', 'water ' + P.next.ml); sipDone = true; }
+      const hr = new Date().getHours();
+      if (!sipDone && hr >= 6 && hr < 22) {
+        const nowM = hr * 60 + new Date().getMinutes();
+        const w = getDayEntries(activeDateKey).filter(e => e.cat === 'water' && /^\d{1,2}:\d{2}$/.test(e.time || '')).map(e => { const p = e.time.split(':'); return +p[0] * 60 + +p[1]; });
+        if (!w.length || nowM - Math.max.apply(null, w) >= 120) add('Log water 250', 'water 250');
+      }
+      if (P) {
+        const ci = SETTINGS.wp2 && SETTINGS.wp2.ci && SETTINGS.wp2.ci[getTodayKey()];
+        if (hr < 11 && !ci) add('Change wake time', 'Change my wake time'); else add('How is my plan?', 'How is my plan today?');
+      }
+      add('Add a reminder', 'Remind me to take my vitamin at 9 am'); add('How is my plan?', 'How is my plan today?'); add('What did I log today?', 'What did I log today?');
+      return out;
+    }
+    function aiChipsDraw() {
+      const box = document.getElementById('ai-chips'); if (!box) return;
+      if (chatBusy) { box.innerHTML = ''; return; }
+      box.innerHTML = aiSuggest().map((c, i) => '<button type="button" class="ai-chip" data-ai-chip="' + i + '"' + (c.skip ? ' data-ai-skip="1"' : '') + ' data-text="' + escapeHtml(c.text) + '">' + escapeHtml(c.label) + '</button>').join('');
+    }
+    document.getElementById('ai-chips').addEventListener('click', e => {
+      const b = e.target.closest('.ai-chip'); if (!b || chatBusy) return;
+      if (b.dataset.aiSkip) { document.querySelectorAll('#chat-log .prop-btn.skip').forEach(x => x.click()); return; }
+      const inp = document.getElementById('chat-input'); inp.value = b.dataset.text; inp.dispatchEvent(new Event('input')); document.getElementById('chat-send-btn').click();
+    });
+    function propTextHtml(p) {
+      const parts = p.cat === 'action' ? String(p.text).split(' → ') : [];
+      if (parts.length === 2) return '<span class="prop-old">' + escapeHtml(parts[0]) + '</span><span class="prop-arrow"> → </span><span class="prop-new">' + escapeHtml(parts[1]) + '</span>';
+      return escapeHtml(p.text);
+    }
+    (function () {
+      const w = document.getElementById('ai-mascot-wrap'); if (w) w.innerHTML = MASCOT_SVG;
+      const hm = document.getElementById('home-mascot'); if (hm) hm.innerHTML = MASCOT_SVG;
+      const cm = document.getElementById('chat-modal');
+      const sync = () => document.body.classList.toggle('ai-open', cm.classList.contains('open'));
+      new MutationObserver(sync).observe(cm, { attributes: true, attributeFilter: ['class'] }); sync();
+      aiToneDraw();
+      window.__ai4 = { suggest: aiSuggest, toneOf: toneOf, tones: AI_TONES, mascot: MASCOT_SVG };
+    })();
+
+    function renderChat() { renderChatLog(); aiPageSync(); }
+    function renderChatLog() {
       const log = document.getElementById('chat-log');
       if (chatHistory.length === 0 && !chatBusy && window.__planMode) {
-        log.innerHTML = '<div class="chat-hint">Plan mode is on. Tell me a big goal and I will build a plan with steps and dates, and you tap Add. I may ask one or two quick questions first.</div><div class="chat-suggs"><button type="button" data-sugg="I want to gain 3 kg in 3 months">Gain 3 kg in 3 months</button><button type="button" data-sugg="I want to sleep before 11 pm every day">Sleep before 11 pm</button><button type="button" data-sugg="I want to finish my course in 6 weeks">Finish a course</button><button type="button" data-sugg="I want to drink my full water goal every day for a month">Water goal for a month</button></div>';
+        log.innerHTML = '<div class="chat-hint">Plan mode is on. Tell me a big goal and I will build a plan with steps and dates, and you tap Add. I may ask one or two quick questions first.</div>';
         return;
       }
       if (chatHistory.length === 0 && !chatBusy) {
-        log.innerHTML = '<div class="chat-hint">Hi! Tell me what you did today, and what you did not do. Example: "drank 2 glasses of water, had idli 3 with sambar, forgot my iron tablet". I will suggest where to save each thing, and you tap Add.</div><div class="chat-suggs"><button type="button" data-sugg="Drank 500 ml water">Drank 500 ml water</button><button type="button" data-sugg="Had idli with sambar for breakfast">Idli for breakfast</button><button type="button" data-sugg="Took my vitamin tablet">Took my vitamin</button><button type="button" data-sugg="Slept 7 hours last night">Slept 7 hours</button><button type="button" data-sugg="Remind me to buy bananas tomorrow">Add a to-do</button></div>';
+        log.innerHTML = '<div class="chat-hint">' + escapeHtml(aiGreet()) + ' Example: "drank 2 glasses of water, had idli 3 with sambar, forgot my iron tablet". I will suggest where to save each thing, and you tap Add.</div>';
         return;
       }
       log.innerHTML = chatHistory.map((m, mi) => {
@@ -3495,9 +3730,9 @@
               const label = p.status === 'added' ? (p.cat === 'action' ? '✓ Done' : '✓ Added') : p.status === 'skipped' ? 'Skipped' : p.status === 'undone' ? 'Undone' : p.status === 'refused' ? 'Not done' : 'Replaced';
               right = '<span class="prop-state">' + label + '</span>';
             }
-            return '<div class="prop' + (p.cat === 'plan' ? ' is-plan' : '') + (p.status === 'pending' && p.cat !== 'action' ? ' editable' : '') + '"><div class="prop-main"><div class="prop-cat">' +
+            return '<div class="prop' + (p.cat === 'plan' ? ' is-plan' : '') + (p.status === 'pending' && p.cat !== 'action' ? ' editable' : '') + (p.status === 'added' ? ' is-done' : p.status !== 'pending' ? ' is-off' : '') + '"><div class="prop-main"><div class="prop-cat">' +
               (p.cat === 'action' ? escapeHtml(p.title) : (p.cat === 'todo' || p.cat === 'reminder' || p.cat === 'plan') && window.__propLabel ? escapeHtml(window.__propLabel(p)) : escapeHtml(c ? c.name : p.cat) + ' · ' + escapeHtml(p.time) + dayTag) +
-              '</div><div class="prop-text">' + escapeHtml(p.text) + '</div>' +
+              '</div><div class="prop-text">' + propTextHtml(p) + '</div>' +
               (p.cat === 'plan' && p.plan ? '<ol class="prop-steps">' + p.plan.steps.slice(0, 9).map(st => '<li>' + escapeHtml(st.text) + '</li>').join('') + '</ol>' : '') + '</div><div class="prop-actions">' + right + '</div></div>';
           }).join('') +
  (m.proposals.some(p => p.status === 'pending' && p.cat !== 'action') ? '<div class="prop-hint">Tap a line to fix it before adding.</div>' : (pending ? '<div class="prop-hint">Nothing changes until you tap Apply.</div>' : '')) +
@@ -9503,7 +9738,31 @@
   body.theme-volcano .wp2-chips button, body.theme-volcano .wp2-link, body.theme-volcano .wp2-cards button, body.theme-volcano .wp2-ci-nav button { background: rgba(255,255,255,0.08); border-color: rgba(255,160,100,0.38); color: #ffe3c8; }
   body.theme-volcano .wp2-chips button.on, body.theme-volcano .wp2-log, body.theme-volcano .wp2-ci-nav button.solid { background: var(--ember); border-color: var(--ember); color: #1f120c; }
   body.theme-volcano .wp2-ci { background: #1b1210; color: #ffe3c8; }
-  @media (prefers-reduced-motion: reduce) { .wp2-log, .wp2-chips button, .wp2-cards button, .wp2-prog i { transition: none; } }
+  /* Phase 4: questionnaire look (same questions, same answers) */
+  .wp2-ci { background: #fefae0; }
+  body.theme-himalaya .wp2-ci { background: #f1eee3; }
+  .wp2-ci-top { gap: 8px; }
+  .wp2-ci-top button { min-height: 44px; min-width: 44px; }
+  .wp2-back-sp { width: 64px; flex: none; }
+  .wp2-back { width: 64px; flex: none; font-weight: 800 !important; color: var(--forest) !important; text-align: left; padding: 0 !important; }
+  .wp2-step { flex: none; min-width: 44px; text-align: center; font-size: 13px; font-weight: 700; color: var(--moss); }
+  .wp2-prog { height: 10px; }
+  .wp2-slide { display: flex; flex-direction: column; flex: 1; }
+  .wp2-slide.go-f { animation: wciF 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .wp2-slide.go-b { animation: wciB 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes wciF { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes wciB { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  .wp2-ci h2 { font-size: 27px; }
+  .wp2-ci p.why { padding: 10px 12px; border-radius: 12px; background: rgba(64,81,59,0.09); color: #44523d; }
+  .wp2-cards { gap: 12px; }
+  .wp2-cards button { min-height: 72px; font-size: 18px; border-radius: 20px; }
+  body.theme-volcano .wp2-ci { background: #1b1210; }
+  body.theme-volcano .wp2-ci p.why { background: rgba(255,160,100,0.12); color: #f0d2bb; }
+  body.theme-volcano .wp2-back, body.theme-volcano .wp2-step, body.theme-volcano .wp2-ci-top button { color: #ffe3c8 !important; }
+  body.theme-volcano .wp2-prog { background: rgba(255,227,200,0.22); }
+  body.theme-volcano .wp2-prog i { background: #ff7a2f; }
+  body.theme-volcano .wp2-cards button.on { background: rgba(255,122,47,0.22); border-color: #ff7a2f; }
+  @media (prefers-reduced-motion: reduce) { .wp2-log, .wp2-chips button, .wp2-cards button, .wp2-prog i { transition: none; } .wp2-slide.go-f, .wp2-slide.go-b { animation: none; } }
 </style>
 <script id="wp2-ui">
 /* Dynamic water plan (WP2): Home plan card, Body Signals card, morning check-in, Settings switch, reminders.
@@ -9635,17 +9894,19 @@
   ];
   var ci = null, ciEl = null;
   function ciDraw() {
-    var n = Q.length, st = ci.step, h = '<div class="wp2-ci-top"><div class="wp2-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + Math.min(st, n) + '"><i style="width:' + Math.round(Math.min(st, n) / n * 100) + '%"></i></div><button type="button" data-ci="skip">' + (st >= n ? 'Close' : 'Skip') + '</button></div>';
+    var n = Q.length, st = ci.step, anim = ci.anim; ci.anim = false;
+    var h = '<div class="wp2-ci-top">' + (st > 0 && st < n ? '<button type="button" class="wp2-back" data-ci="back" aria-label="Back">\u2039 Back</button>' : '<span class="wp2-back-sp"></span>') + '<div class="wp2-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + Math.min(st, n) + '"><i style="width:' + Math.round(Math.min(st, n) / n * 100) + '%"></i></div><span class="wp2-step">' + (st < n ? (st + 1) + ' of ' + n : '') + '</span><button type="button" data-ci="skip">' + (st >= n ? 'Close' : 'Skip') + '</button></div>';
+    h += '<div class="wp2-slide' + (anim ? ' go-' + (ci.dir || 'f') : '') + '">';
     if (st < n) {
       var q = Q[st];
       h += '<h2>' + q.q + '</h2><p class="why">Why we ask: ' + esc(q.why) + '</p><div class="wp2-cards">' + q.o.map(function (o, i) {
         return '<button type="button" data-ci="pick" data-v="' + i + '"' + (ci.a[q.k] === i ? ' class="on"' : '') + '>' + (q.k === 'urine' ? '<span class="wp2-sw" style="background:' + o[1] + '"></span>' : '') + '<span>' + o[0] + (q.k === 'activity' ? '<small>' + o[1] + '</small>' : '') + '</span></button>';
-      }).join('') + '</div><div class="wp2-ci-nav">' + (st > 0 ? '<button type="button" data-ci="back">Back</button>' : '') + '</div>';
+      }).join('') + '</div>';
     } else {
       var P = E.plan(input(getTodayKey(), nowMin())), pct = P.goalPct;
       h += '<h2>Your plan for today</h2><p class="why">Why we ask: your answers set where today starts. Body signals can still adjust it.</p><div class="wp2-sum"><b>' + fmt(P.goal) + ' ml</b> today' + (pct ? ' (' + (pct > 0 ? '+' : '') + pct + '% from your usual ' + fmt(P.baseGoal) + ')' : '') + '.<br>' + (P.next ? 'First sip: ' + (P.next.now ? 'now' : E.hm(P.next.at)) + ', ' + P.next.ml + ' ml.' : 'No sips left to plan today.') + '</div><div class="wp2-ci-nav"><button type="button" class="solid" data-ci="done">Done</button></div>';
     }
-    ciEl.innerHTML = h;
+    ciEl.innerHTML = h + '</div>';
     var b = ciEl.querySelector('.wp2-cards button'); if (b && st < n) b.focus({ preventScroll: true });
   }
   function openCheckin() {
@@ -9653,8 +9914,8 @@
     if (!ciEl) { ciEl = document.createElement('div'); ciEl.className = 'wp2-ci'; ciEl.id = 'wp2-ci'; ciEl.setAttribute('role', 'dialog'); ciEl.setAttribute('aria-modal', 'true'); ciEl.setAttribute('aria-label', 'Morning check-in'); ciEl.hidden = true; document.body.appendChild(ciEl);
       ciEl.addEventListener('click', function (e) {
         var b = e.target.closest('[data-ci]'); if (!b) return; var a = b.dataset.ci;
-        if (a === 'pick') { var q = Q[ci.step]; ci.a[q.k] = +b.dataset.v; ciDraw(); setTimeout(function () { ci.step++; if (ci.step >= Q.length) saveCheckin(ci.a); ciDraw(); }, 160); }
-        else if (a === 'back') { ci.step = Math.max(0, ci.step - 1); ciDraw(); }
+        if (a === 'pick') { var q = Q[ci.step]; ci.a[q.k] = +b.dataset.v; ciDraw(); setTimeout(function () { ci.step++; ci.dir = 'f'; ci.anim = true; if (ci.step >= Q.length) saveCheckin(ci.a); ciDraw(); }, 160); }
+        else if (a === 'back') { ci.step = Math.max(0, ci.step - 1); ci.dir = 'b'; ci.anim = true; ciDraw(); }
         else if (a === 'skip' || a === 'done') { if (a === 'skip' && ci.step < Q.length) { try { localStorage.setItem('dl_wp2_ci_skip', getTodayKey()); } catch (x) {} } ciEl.hidden = true; }
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ciEl && !ciEl.hidden) ciEl.hidden = true; });
