@@ -21,7 +21,7 @@
   <link id="pwa-manifest" rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
   <style>
     /* Forest to Shore. Greens from the forest palette, sand and sea from the seashore palette. */
     :root {
@@ -1782,6 +1782,113 @@
     .ai-chip:active { transform: none; }
   }
   </style>
+  <style id="ai-ui-v2-css">
+  /* ===== Phase 6: AI page restyled to match docs/reference/ai-chat-reference.webp (measured at 3x, 393 px wide). Look only. ===== */
+  body.ai-open { --a2-bot: max(46px, calc(var(--safe-bottom, 0px) + 12px)); }
+  body.ai-open.kb-open { --a2-bot: 10px; }
+  #chat-modal .sheet.ai-page {
+    --a2-top: max(59px, calc(env(safe-area-inset-top, 0px) + 8px));
+    --a2-font: "Inter", var(--body);
+    --a2-ink: #1C1819; --a2-date: #5A5455; --a2-sub: #7D797A; --a2-ph: #BBB8BC; --a2-mic: #7A777C;
+    --a2-circle: #FFF7FE; --a2-card: rgba(255,250,255,0.9); --a2-input: rgba(251,248,253,0.94);
+    --a2-sh: 0 7px 28px rgba(56,28,68,0.17); --a2-sh-card: 0 6px 22px rgba(56,28,68,0.10); --a2-sh-in: 0 5px 20px rgba(30,30,50,0.095);
+    --a2-send: #212325; --a2-send-ink: #fff;
+    --a2-base: linear-gradient(180deg, #F6F3F9 0%, #F4F5F9 100%);
+    --a2-glow: linear-gradient(90deg, #F5D8B7 0%, #F5DCDB 50%, #F5D9E9 100%);
+    padding: 0 16px var(--a2-bot); background: var(--a2-base); font-family: var(--a2-font); isolation: isolate; position: relative;
+  }
+  body.theme-volcano #chat-modal .sheet.ai-page {
+    --a2-ink: #FFE3C8; --a2-date: #DCBDA5; --a2-sub: #D2B49C; --a2-ph: #A98B76; --a2-mic: #D8B9A0;
+    --a2-circle: #33231D; --a2-card: rgba(52,35,29,0.9); --a2-input: rgba(46,31,26,0.94);
+    --a2-sh: 0 5px 20px rgba(0,0,0,0.4); --a2-sh-card: 0 5px 20px rgba(0,0,0,0.4); --a2-sh-in: 0 5px 20px rgba(0,0,0,0.4);
+    --a2-send: #FF7A2F; --a2-send-ink: #1F120C;
+    --a2-base: linear-gradient(180deg, #1B1210 0%, #170F0E 100%);
+    --a2-glow: linear-gradient(90deg, #5A331C 0%, #4B2A25 50%, #46243A 100%);
+  }
+  /* the soft peach (left) and pink (right) glow, strongest about 383 px from the top, fading up and down */
+  #chat-modal .sheet.ai-page::before {
+    display: block; content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; z-index: -1; pointer-events: none; background: var(--a2-glow);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,.08) 33px, rgba(0,0,0,.2) 67px, rgba(0,0,0,.33) 100px, rgba(0,0,0,.44) 133px, rgba(0,0,0,.54) 167px, rgba(0,0,0,.66) 200px, rgba(0,0,0,.75) 233px, rgba(0,0,0,.85) 267px, rgba(0,0,0,.92) 300px, rgba(0,0,0,.97) 333px, #000 367px, #000 400px, rgba(0,0,0,.95) 433px, rgba(0,0,0,.9) 467px, rgba(0,0,0,.83) 500px, rgba(0,0,0,.75) 533px, rgba(0,0,0,.66) 567px, rgba(0,0,0,.54) 600px, rgba(0,0,0,.45) 633px, rgba(0,0,0,.36) 667px, rgba(0,0,0,.27) 700px, rgba(0,0,0,.2) 733px, rgba(0,0,0,.14) 767px, rgba(0,0,0,.09) 800px, rgba(0,0,0,.06) 850px, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,.08) 33px, rgba(0,0,0,.2) 67px, rgba(0,0,0,.33) 100px, rgba(0,0,0,.44) 133px, rgba(0,0,0,.54) 167px, rgba(0,0,0,.66) 200px, rgba(0,0,0,.75) 233px, rgba(0,0,0,.85) 267px, rgba(0,0,0,.92) 300px, rgba(0,0,0,.97) 333px, #000 367px, #000 400px, rgba(0,0,0,.95) 433px, rgba(0,0,0,.9) 467px, rgba(0,0,0,.83) 500px, rgba(0,0,0,.75) 533px, rgba(0,0,0,.66) 567px, rgba(0,0,0,.54) 600px, rgba(0,0,0,.45) 633px, rgba(0,0,0,.36) 667px, rgba(0,0,0,.27) 700px, rgba(0,0,0,.2) 733px, rgba(0,0,0,.14) 767px, rgba(0,0,0,.09) 800px, rgba(0,0,0,.06) 850px, rgba(0,0,0,0) 100%);
+  }
+  /* compact layout: when there are messages, while the keyboard is open, and on short screens */
+  #chat-modal .sheet.ai-page:not(.is-empty), body.kb-open #chat-modal .sheet.ai-page { --a2-top: max(10px, calc(env(safe-area-inset-top, 0px) + 6px)); }
+  .ai-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* close button: 44 px circle, top right */
+  .ai-page .chat-head { position: absolute; top: var(--a2-top); right: 16px; left: auto; margin: 0; z-index: 4; display: block; }
+  .ai-page .chat-head-btns { display: block; }
+  .ai-page .chat-head #chat-close-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: none; border-radius: 50%; background: var(--a2-circle); color: var(--a2-ink); box-shadow: var(--a2-sh); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .ai-page #chat-close-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ai-page #chat-close-btn:active { transform: scale(0.94); }
+
+  /* mascot, date, heading */
+  .ai-page .ai-top { flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(var(--a2-top) + 76px) 0 0; }
+  .ai-page .ai-mascot-wrap { width: 106px; height: 106px; }
+  .ai-page .ai-date { margin: 17.6px 0 0; font: 400 14px/20px var(--a2-font); color: var(--a2-date); }
+  .ai-page .ai-heading { margin: 9.5px 0 0; font: 600 22px/28px var(--a2-font); letter-spacing: 0; color: var(--a2-ink); text-wrap: balance; }
+  .ai-page:not(.is-empty) .ai-top, body.kb-open .ai-page .ai-top { flex-direction: row; justify-content: flex-start; padding: calc(var(--a2-top) - 4px) 60px 0 0; }
+  .ai-page:not(.is-empty) .ai-mascot-wrap, body.kb-open .ai-page .ai-mascot-wrap { width: 52px; height: 52px; }
+  .ai-page:not(.is-empty) .ai-date, .ai-page:not(.is-empty) .ai-heading, body.kb-open .ai-page .ai-date, body.kb-open .ai-page .ai-heading { display: none; }
+  .ai-page #ai-tone-row { display: none; }
+
+  /* conversation */
+  .ai-page .chat-log { flex: 1 1 auto; min-height: 0; margin: 0 -16px; padding: 6px 16px 10px; }
+  .ai-page.is-empty:not(.is-plan) .chat-hint { display: none; }
+  .ai-page .chat-hint { font-family: var(--a2-font); }
+
+  /* Plan mode / Clear chat: a slim text row above the cards and the input */
+  .ai-page .ai-tools { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 4px; }
+  .ai-page .ai-tools button { min-height: 44px; padding: 0 14px; border: none; border-radius: 22px; background: transparent; color: var(--a2-date); font: 500 13px/1 var(--a2-font); cursor: pointer; }
+  .ai-page .ai-tools button[aria-pressed="true"] { background: var(--a2-card); color: var(--a2-ink); font-weight: 600; box-shadow: var(--a2-sh); }
+  .ai-page.is-empty #chat-clear-btn { display: none; }
+
+  /* suggested replies (only once there are messages) */
+  .ai-page .ai-chips { gap: 8px; padding: 4px 0 8px; }
+  .ai-page.is-empty .ai-chips { display: none; }
+  .ai-page.is-empty .chat-input-row { margin-top: 0; }
+  .ai-page .ai-chip { border: none; background: var(--a2-card); color: var(--a2-ink); font: 600 14px var(--a2-font); box-shadow: var(--a2-sh); }
+
+  /* two starter cards, scrolling sideways; the second one is cut off at the right edge */
+  .ai-page .ai-cards { flex: none; margin: -22px -16px -18px; padding: 22px 16px 30px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .ai-page .ai-cards::-webkit-scrollbar { display: none; }
+  .ai-page:not(.is-empty) .ai-cards, body.kb-open .ai-page .ai-cards { display: none; }
+  .ai-page .ai-cards-track { display: flex; gap: 10px; width: max-content; padding-right: 16px; }
+  .ai-page .ai-card { flex: none; box-sizing: border-box; width: 260px; height: 60px; display: flex; align-items: center; gap: 11px; padding: 0 0 0 18px; border: none; border-radius: 18px; background: var(--a2-card); box-shadow: var(--a2-sh-card); text-align: left; cursor: pointer; font-family: var(--a2-font); color: var(--a2-ink); -webkit-tap-highlight-color: transparent; }
+  .ai-page .ai-card:active { transform: scale(0.98); }
+  .ai-page .ai-card-ill { flex: none; width: 35px; height: 35px; display: block; filter: drop-shadow(0 1.5px 2px rgba(70,50,90,0.2)); }
+  .ai-page .ai-card-ill svg { width: 35px; height: 35px; display: block; stroke: none; fill: none; }
+  .ai-page .ai-card-txt { display: block; min-width: 0; }
+  .ai-page .ai-card-txt b { display: block; font: 600 15px/18px var(--a2-font); letter-spacing: -0.3px; color: var(--a2-ink); white-space: nowrap; }
+  .ai-page .ai-card-txt small { display: block; font: 400 14px/18px var(--a2-font); color: var(--a2-sub); white-space: nowrap; }
+
+  /* input box: field on top, mic and send underneath on the right */
+  .ai-page .chat-input-row { flex: none; position: relative; z-index: 2; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; grid-template-rows: 44px 44px; height: 88px; margin: 4px 0 0; padding: 0 2px 0 0; gap: 0; border: none; border-radius: 24px; background: var(--a2-input); box-shadow: var(--a2-sh-in); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .ai-page .chat-input-row:focus-within { border: none; box-shadow: var(--a2-sh-in), 0 0 0 1.5px rgba(60,60,80,0.10); }
+  .ai-page .chat-field { grid-area: 1 / 1 / 2 / 4; height: 44px; padding: 5px 16px 0; font: 400 16px/20px var(--a2-font); letter-spacing: -0.3px; color: var(--a2-ink); border-radius: 24px 24px 0 0; }
+  .ai-page .chat-field::placeholder { color: var(--a2-ph); opacity: 1; }
+  .ai-page .chat-mic { grid-area: 2 / 2; width: 44px; height: 44px; min-width: 44px; background: transparent; color: var(--a2-mic); justify-content: flex-end; padding: 0 9px 5px 0; box-sizing: border-box; }
+  .ai-page .chat-mic svg { width: 19px; height: 19px; }
+  .ai-page .chat-mic.live { background: transparent; color: #c0392b; }
+  .ai-page .chat-send { grid-area: 2 / 3; position: relative; width: 44px; height: 44px; min-width: 44px; background: transparent; color: var(--a2-send-ink); }
+  .ai-page .chat-send::before { content: ""; position: absolute; left: 6px; top: 4px; width: 32px; height: 32px; border-radius: 50%; background: var(--a2-send); }
+  .ai-page .chat-send svg { position: relative; width: 17px; height: 17px; margin-top: -8px; stroke-width: 2.2; }
+  .ai-page .chat-send.empty { opacity: 1; transform: none; }
+  .ai-page .chat-send:active::before { transform: scale(0.94); }
+
+  /* Undo bar sits right above the input box */
+  body.ai-open #ai-undo { bottom: calc(var(--kb, 0px) + var(--a2-bot) + 88px + 10px); }
+
+  /* short screens: use the compact layout so nothing overlaps */
+  @media (max-height: 640px) {
+    #chat-modal .sheet.ai-page { --a2-top: max(10px, calc(env(safe-area-inset-top, 0px) + 6px)); }
+    .ai-page .ai-top { flex-direction: row; justify-content: flex-start; padding: calc(var(--a2-top) - 4px) 60px 0 0; }
+    .ai-page .ai-mascot-wrap { width: 52px; height: 52px; }
+    .ai-page .ai-date, .ai-page .ai-heading { display: none; }
+    .ai-page .ai-cards { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ai-page #chat-close-btn:active, .ai-page .ai-card:active, .ai-page .chat-send:active::before { transform: none; } }
+  </style>
 </head>
 <body>
 <div id="lock-screen" class="lk" role="dialog" aria-modal="true" aria-label="App lock" hidden>
@@ -2152,23 +2259,34 @@
 
   <!-- CHAT MODAL -->
   <div id="chat-modal" class="overlay">
-    <div class="sheet chat-sheet ai-page" role="dialog" aria-modal="true" aria-label="Talk to AI">
+    <div class="sheet chat-sheet ai-page is-empty" role="dialog" aria-modal="true" aria-label="Talk to AI">
       <div class="chat-head">
-        <h2 class="sheet-title">Talk to AI</h2>
+        <h2 class="sheet-title ai-sr">Talk to AI</h2>
         <div class="chat-head-btns">
-          <button id="chat-plan-btn" type="button" aria-pressed="false" aria-label="Plan mode">Plan</button>
-          <button id="chat-clear-btn">Clear</button>
-          <button id="chat-close-btn">Close</button>
+          <button id="chat-close-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
       </div>
-      <div class="ai-top"><div id="ai-mascot-wrap" class="ai-mascot-wrap m-idle"></div><p id="ai-status-line" class="ai-statusline" role="status"></p></div>
-      <div id="ai-tone-row" class="ai-tone-row" data-ai-tones role="radiogroup" aria-label="Personality"></div>
+      <div class="ai-top"><div id="ai-mascot-wrap" class="ai-mascot-wrap m-idle"></div><p id="ai-date" class="ai-date"></p><h1 id="ai-heading" class="ai-heading">How are you feeling?</h1><p id="ai-status-line" class="ai-statusline ai-sr" role="status"></p></div>
+      <div id="ai-tone-row" class="ai-tone-row" data-ai-tones role="radiogroup" aria-label="Personality" hidden></div>
       <div id="chat-log" class="chat-log" aria-live="polite"></div>
+      <div class="ai-tools"><button id="chat-plan-btn" type="button" aria-pressed="false" aria-label="Plan mode">Plan mode</button><button id="chat-clear-btn" type="button">Clear chat</button></div>
       <div id="ai-chips" class="ai-chips" aria-label="Suggested replies"></div>
+      <div id="ai-cards" class="ai-cards" aria-label="Quick starts">
+        <div class="ai-cards-track">
+          <button id="ai-card-checkin" class="ai-card" type="button" data-ai-card="checkin">
+            <span class="ai-card-ill" aria-hidden="true"><svg viewBox="0 0 35 35"><rect x="3" y="5.5" width="29" height="26" rx="4.5" fill="#FBFAFF" stroke="#D9D4E4" stroke-width="1"/><path d="M3 10a4.5 4.5 0 0 1 4.5-4.5h20A4.5 4.5 0 0 1 32 10v2.5H3z" fill="#E7E3EF"/><rect x="9" y="2.5" width="3" height="6" rx="1.5" fill="#B7B1C6"/><rect x="23" y="2.5" width="3" height="6" rx="1.5" fill="#B7B1C6"/><g fill="#C4D4F2"><circle cx="9" cy="17.5" r="1.3"/><circle cx="14.5" cy="17.5" r="1.3"/><circle cx="20" cy="17.5" r="1.3"/><circle cx="25.5" cy="17.5" r="1.3"/><circle cx="9" cy="22.5" r="1.3"/><circle cx="14.5" cy="22.5" r="1.3"/><circle cx="25.5" cy="22.5" r="1.3"/><circle cx="9" cy="27.5" r="1.3"/><circle cx="14.5" cy="27.5" r="1.3"/><circle cx="20" cy="27.5" r="1.3"/></g><g fill="#4F8FE6"><circle cx="20" cy="22.5" r="1.5"/><circle cx="25.5" cy="27.5" r="1.5"/></g></svg></span>
+            <span class="ai-card-txt"><b>Check-in with me</b><small>Quick body check-in</small></span>
+          </button>
+          <button id="ai-card-plan" class="ai-card" type="button" data-ai-card="plan">
+            <span class="ai-card-ill" aria-hidden="true"><svg viewBox="0 0 35 35"><rect x="5.5" y="2.5" width="24" height="30" rx="3.5" fill="#FBFAFF" stroke="#D9D4E4" stroke-width="1"/><path d="M17.5 7.5s-4.4 5-4.4 8a4.4 4.4 0 0 0 8.8 0c0-3-4.4-8-4.4-8z" fill="#8FC6DE"/><path d="M15.3 16.2a2.4 2.4 0 0 0 1 1.9" fill="none" stroke="#DDF0F8" stroke-width="1.1" stroke-linecap="round"/><g stroke="#C9C4D6" stroke-width="1.2" stroke-linecap="round"><path d="M10.5 24h14"/><path d="M10.5 27.5h9"/></g></svg></span>
+            <span class="ai-card-txt"><b>My water plan</b><small>See what is next today</small></span>
+          </button>
+        </div>
+      </div>
       <div class="chat-input-row">
         <button id="chat-mic-btn" class="chat-mic" type="button" aria-label="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></button>
-        <input id="chat-input" class="chat-field" type="text" autocomplete="off" enterkeyhint="send" placeholder="Tell me what you did..." />
-        <button id="chat-send-btn" class="chat-send empty" type="button" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/></svg></button>
+        <input id="chat-input" class="chat-field" type="text" autocomplete="off" enterkeyhint="send" placeholder="Ask me anything" />
+        <button id="chat-send-btn" class="chat-send empty" type="button" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
       </div>
     </div>
   </div>
@@ -3802,6 +3920,30 @@
       if (st) st.textContent = chatBusy ? 'Thinking...' : Date.now() < aiHappyUntil ? 'Done ✓' : pend ? 'Tap Apply or Skip' : 'Ready when you are';
       aiChipsDraw();
     }
+    // Look only (phase 6): date line, heading with the first name, empty/plan state classes, the two starter cards. No AI logic here.
+    function aiDateText() {
+      const k = getTodayKey().split('-').map(Number);
+      return new Date(k[0], k[1] - 1, k[2]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+    function aiFirstName() {
+      let n = ''; try { const m = window.__auth && window.__auth.me && window.__auth.me(); n = (m && m.name) || ''; } catch (e) { n = ''; }
+      return String(n).trim().split(/\s+/)[0] || '';
+    }
+    function aiHeadDraw() {
+      const d = document.getElementById('ai-date'), h = document.getElementById('ai-heading'); if (!d || !h) return;
+      d.textContent = aiDateText(); const n = aiFirstName(); h.textContent = n ? 'How are you feeling, ' + n + '?' : 'How are you feeling?';
+    }
+    function aiViewSync() {
+      const pg = document.querySelector('.ai-page'); if (!pg) return;
+      pg.classList.toggle('is-empty', chatHistory.length === 0); pg.classList.toggle('is-plan', !!window.__planMode);
+    }
+    document.getElementById('ai-cards').addEventListener('click', e => {
+      const b = e.target.closest('[data-ai-card]'); if (!b || chatBusy) return;
+      if (b.dataset.aiCard === 'checkin') { if (window.__wp2ui && window.__wp2ui.openCheckin) window.__wp2ui.openCheckin(); return; }
+      const inp = document.getElementById('chat-input'); inp.value = 'How is my plan today?'; inp.dispatchEvent(new Event('input')); document.getElementById('chat-send-btn').click();
+    });
+    new MutationObserver(() => { if (document.getElementById('chat-modal').classList.contains('open')) aiHeadDraw(); }).observe(document.getElementById('chat-modal'), { attributes: true, attributeFilter: ['class'] });
+    aiHeadDraw();
     // Suggested replies: made here from the app state. No AI call. Max 3.
     function aiSuggest() {
       const out = [];
@@ -3861,7 +4003,7 @@
       window.__ai4 = { suggest: aiSuggest, toneOf: toneOf, tones: AI_TONES, mascot: MASCOT_SVG };
     })();
 
-    function renderChat() { renderChatLog(); aiPageSync(); }
+    function renderChat() { renderChatLog(); aiPageSync(); aiViewSync(); }
     function renderChatLog() {
       const log = document.getElementById('chat-log');
       if (chatHistory.length === 0 && !chatBusy && window.__planMode) {
@@ -7662,7 +7804,7 @@
   }
   function setMode(on) {
     window.__planMode = !!on; var bt = $('chat-plan-btn'); if (bt) bt.setAttribute('aria-pressed', on ? 'true' : 'false');
-    var inp = $('chat-input'); if (inp) inp.placeholder = on ? 'Tell me a goal to plan...' : 'Tell me what you did...';
+    var inp = $('chat-input'); if (inp) inp.placeholder = on ? 'Tell me a goal to plan...' : 'Ask me anything';
     if (typeof renderChat === 'function') renderChat();
   }
   window.__setPlanMode = setMode;

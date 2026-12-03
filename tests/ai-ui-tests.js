@@ -54,14 +54,14 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
     const L = await pg.evaluate(() => {
       const page = document.querySelector('.ai-page').getBoundingClientRect();
       const small = []; document.querySelectorAll('.ai-page button, .ai-page input').forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.height && (r.width < 44 || r.height < 44)) small.push((el.id || el.className || el.textContent).toString().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
-      const order = ['.ai-page .chat-head', '#ai-mascot-wrap', '#ai-status-line', '#ai-tone-row', '#chat-log', '#ai-chips', '.chat-input-row'].map(s => document.querySelector(s).getBoundingClientRect().top);
+      const order = ['#ai-mascot-wrap', '#chat-log', '#ai-chips', '.chat-input-row'].map(s => document.querySelector(s).getBoundingClientRect().top);
       return { sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, pw: Math.round(page.width), ph: Math.round(page.height), pageSw: document.querySelector('.ai-page').scrollWidth, small, order, mic: !!document.getElementById('chat-mic-btn') };
     });
     ok(L.sw <= 390 && L.bw <= 390 && L.pageSw <= 390, th + ': no horizontal scroll at 390 px', JSON.stringify(L));
     ok(L.pw === 390 && L.ph === 844, th + ': the AI page fills the screen', L.pw + 'x' + L.ph);
     ok(L.small.length === 0, th + ': every button and the input is at least 44 px', L.small.join(' | '));
-    ok(L.order.every((t, i) => i === 0 || t >= L.order[i - 1]), th + ': order is header, mascot, status, personality, conversation, chips, input', L.order.join());
-    for (const [sel, name] of [['.bubble.ai', 'assistant bubble'], ['.bubble.user', 'user bubble'], ['.prop-btn.add', 'Add button'], ['.prop-btn.skip', 'Skip button'], ['.ai-chip', 'suggested chip'], ['#ai-tone-row button small', 'tone caption'], ['.ai-statusline', 'status line'], ['.prop-text', 'card text'], ['.prop-cat', 'card label'], ['.chat-head #chat-close-btn', 'Close button'], ['.chat-field', 'input text']]) {
+    ok(L.order.every((t, i) => i === 0 || t >= L.order[i - 1]), th + ': order is mascot, conversation, chips, input (header, status and personality row are out of the flow in phase 6)', L.order.join());
+    for (const [sel, name] of [['.bubble.ai', 'assistant bubble'], ['.bubble.user', 'user bubble'], ['.prop-btn.add', 'Add button'], ['.prop-btn.skip', 'Skip button'], ['.ai-chip', 'suggested chip'], ['.prop-text', 'card text'], ['.prop-cat', 'card label'], ['.chat-head #chat-close-btn', 'Close button'], ['.chat-field', 'input text']]) {
       const c = await pg.evaluate('(' + CONTRAST + ')(' + JSON.stringify(sel) + ')');
       ok(c !== null && c >= 4.5, th + ': contrast of ' + name + ' is ' + (c && c.toFixed(1)) + ' (need 4.5)', String(c));
     }
