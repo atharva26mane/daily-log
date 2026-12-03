@@ -20,7 +20,10 @@ Install "app-test" next to the normal app. Do these in forest, then repeat 1 and
 ## Part 2: Badges, weekly summary, app lock
 Do 1 FIRST. Do not rely on the lock until it works.
 
-1. **Forgot PIN, before anything else.** Settings > Lock: turn it on and set a PIN. Close the app, open it, tap "Forgot PIN?". Read the sheet, then confirm. It must remove the lock, sign you out of this phone and show the sign-in screen. Sign in with Google again: your logs, to-dos and reminders must all come back. With airplane mode on, tap "Forgot PIN?" again (set a PIN first): it must say "Connect to the internet first so nothing is lost." and change nothing.
+1. **Forgot PIN, before anything else.** Settings > Lock: turn it on and set a PIN. Close the app, open it, tap "Forgot PIN?". Read the sheet, then confirm. While you are signed in and Settings shows "Synced", it must remove the lock, sign you out of this phone and show the sign-in screen. Sign in with Google again: your logs, to-dos and reminders must all come back.
+   - With airplane mode on (the account line says "Waiting for internet"), tapping "Remove lock and sign out" must say "Connect to the internet first so nothing is lost." and change nothing.
+   - If the app cannot tell whether you are signed in, it waits about 3 seconds and then says "Could not check your account. Try again in a moment." and keeps the lock. It never removes the lock in that case.
+   - The lock is removed without a sign-out only on the sign-in screen itself (a phone that is really signed out).
 2. Set a PIN and close the app fully, then reopen it: the lock screen appears at once. A wrong PIN says how many tries are left. The right PIN opens the app.
 3. Leave the app in the background for 30 seconds and come back: no lock. Leave it for 61 seconds: the lock screen appears.
 4. Type 5 wrong PINs in a row: "Too many tries. Try again in 0:30" and the pad stops. Close the app during the wait and open it again: the wait is still there. After it ends, 5 more wrong PINs give 1:00.

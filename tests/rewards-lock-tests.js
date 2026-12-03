@@ -23,20 +23,22 @@ async function open(b, when, data, settings, opts) {
   const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', x => pg.errs.push(String(x))); pg.on('dialog', d => d.accept());
   await pg.clock.setFixedTime(when);
   await pg.addInitScript(([d, s, th, sh, lk]) => {
-    if (!sessionStorage.getItem('__seeded')) {
-      sessionStorage.setItem('__seeded', '1');
+    if (window.name !== '__seeded') {
+      window.name = '__seeded';
       localStorage.setItem('daily_log_data_v1', JSON.stringify(d)); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s));
       localStorage.setItem('daily_log_theme_v1', th || 'forest'); localStorage.setItem('dl_wp2_ci_skip', '2026-03-10'); localStorage.setItem('daily_log_tip_pour', '1');
       if (sh) localStorage.setItem('daily_log_badges_v1', JSON.stringify(sh));
       if (lk) localStorage.setItem('daily_log_lock_v1', JSON.stringify(lk));
     }
     // every key the app removes, in order (a sign-out wipes the data keys and reloads)
-    const rem = Storage.prototype.removeItem; Storage.prototype.removeItem = function (k) { try { sessionStorage.setItem('__rm', (sessionStorage.getItem('__rm') || '') + k + '|'); } catch (e) {} return rem.call(this, k); };
+    // every key the app removes, reported to the test (outside the page, so a reload cannot lose it)
+    const rem = Storage.prototype.removeItem; Storage.prototype.removeItem = function (k) { try { window.__rmLog && window.__rmLog(String(k)); } catch (e) {} return rem.call(this, k); };
     // count every save of settings; record every toast from the very start
     window.__saves = 0; window.__toasts = [];
     const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'daily_log_settings_v1') window.__saves++; return set.call(this, k, v); };
     document.addEventListener('DOMContentLoaded', () => { const t = document.getElementById('toast'); if (t) new MutationObserver(() => window.__toasts.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); });
   }, [data || {}, settings || BASE, opts.theme, opts.shadow || null, opts.lock || null]);
+  pg.rmlog = []; await pg.exposeFunction('__rmLog', k => { pg.rmlog.push(k); });
   if (opts.pre) await pg.addInitScript(opts.pre, opts.preArg);
   await pg.goto(FILE);
   await pg.addStyleTag({ content: '#auth-gate{display:none!important}' });
@@ -295,16 +297,20 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const lk = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('daily_log_lock_v1') || 'null'));
     const inert = pg => pg.evaluate(() => document.querySelectorAll('[inert]').length);
     // only the keys that matter (the app also removes four old AI keys on every start)
-    const rm = pg => pg.evaluate(() => (sessionStorage.getItem('__rm') || '').split('|').filter(k => /^daily_log_(data|settings|lock)_v1$/.test(k)).map(k => k + '|').join(''));
+    const rm = async pg => pg.rmlog.filter(k => /^daily_log_(data|settings|lock)_v1$/.test(k)).map(k => k + '|').join('');
     const vis = (pg, hidden) => pg.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => h ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
     const wrongs = async (pg, n) => { for (let i = 0; i < n; i++) await press(pg, '0000'); };
     const jump = async (pg, d) => { await pg.clock.setFixedTime(d); await pg.waitForTimeout(400); };
-    const reload = async pg => { await pg.reload({ waitUntil: 'domcontentloaded' }); const early = await shown(pg); await pg.addStyleTag({ content: '#auth-gate{display:none!important}' }); await pg.waitForTimeout(1500); return early; };
+    const reload = async pg => { await pg.reload({ waitUntil: 'domcontentloaded' }); const early = await shown(pg); await pg.addStyleTag({ content: '#auth-gate{display:none!important}' }); await pg.waitForFunction(() => { const l = document.getElementById('lock-screen'); return l && !l.hidden || true; }, null, { timeout: 1000 }).catch(() => {}); await pg.waitForTimeout(3000); return early; };
     const FORGOT = 'This removes the lock and signs you out of this phone. Your logs are safe in your account and come back when you sign in.';
     const setSync = (pg, t) => pg.evaluate(t => { document.getElementById('acc-sync').textContent = t; }, t);
-    const forgot = async pg => { await pg.evaluate(() => document.getElementById('lk-forgot').click()); await pg.evaluate(() => document.getElementById('lk-fg-go').click()); await pg.waitForTimeout(1500); };
+    const signedOutYet = async pg => pg.rmlog.includes('daily_log_data_v1');
+    const reloaded = async pg => { await pg.waitForFunction(() => window.__m !== 1, null, { timeout: 12000 }).catch(() => {}); await pg.waitForTimeout(1500); };
+    const forgot = async pg => { await pg.evaluate(() => { window.__m = 1; document.getElementById('lk-forgot').click(); }); await pg.evaluate(() => document.getElementById('lk-fg-go').click()); for (let i = 0; i < 40 && !(await signedOutYet(pg).catch(() => false)); i++) await pg.waitForTimeout(200); await pg.waitForTimeout(300); await reloaded(pg); };
     const DATA = { [key(3, 9)]: [water(500)] };
 
+    const ONLYC = process.env.C_ONLY || '';
+    if (!ONLYC) {
     // C1. off by default, row between Theme and Reminders
     let pg = await open(b, NOW, DATA);
     T('C1 old settings: lock is off (no key, no screen)', (await lk(pg)) === null && !(await shown(pg)));
@@ -413,26 +419,33 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await setSync(pg, 'Synced');
     await pg.evaluate(() => document.getElementById('lk-forgot').click());
     T('C11 the confirm sheet says the agreed words', (await pg.evaluate(() => document.getElementById('lk-confirm').textContent)).includes(FORGOT));
-    await pg.evaluate(() => document.getElementById('lk-fg-go').click()); await pg.waitForTimeout(1800);
+    await pg.evaluate(() => { window.__m = 1; document.getElementById('lk-fg-go').click(); }); for (let i = 0; i < 40 && !(await signedOutYet(pg).catch(() => false)); i++) await pg.waitForTimeout(200); await reloaded(pg);
     let log = await rm(pg);
     T('C11 the lock key is removed, then the real sign-out wipes this phone (data keys removed once)', log.indexOf('daily_log_lock_v1|') >= 0 && log.indexOf('daily_log_lock_v1|') < log.indexOf('daily_log_data_v1|') && log.split('daily_log_data_v1|').length === 2, log);
+    await pg.waitForFunction(() => !/water 500ml/.test(localStorage.getItem('daily_log_data_v1') || ''), null, { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(500);
     T('C11 after the reload there is no lock and the old entries are gone from this phone', (await lk(pg)) === null && !(await shown(pg)) && !/water 500ml/.test((await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) || ''));
     await pg.ctx.close();
+    }
+    if (!ONLYC || ONLYC === 'C12') {
     // C12. it also works when the Sign out row was tapped before and its 4 s "tap again" timer has run out, or is still armed
     pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) }); await setSync(pg, 'Synced');
+    pg.navs = []; pg.docs = 0; pg.on('framenavigated', f => { if (f === pg.mainFrame()) pg.navs.push(f.url().slice(-40)); }); pg.on('request', r => { if (r.resourceType() === 'document') pg.docs++; });
     await pg.evaluate(() => document.getElementById('set-signout-row').click());
     T('C12 (setup) one tap arms the row', await pg.evaluate(() => document.getElementById('so-val').dataset.arm === '1'));
     await pg.waitForTimeout(4600);
+    const before = await pg.evaluate(() => ({ label: document.getElementById('acc-sync').textContent, arm: document.getElementById('so-val').dataset.arm, locked: !document.getElementById('lock-screen').hidden }));
     T('C12 (setup) the timer reset it', await pg.evaluate(() => document.getElementById('so-val').dataset.arm !== '1'));
     await forgot(pg); log = await rm(pg);
-    T('C12 expired timer: Forgot PIN still signs out', log.includes('daily_log_data_v1|') && log.includes('daily_log_lock_v1|'), log);
+    T('C12 expired timer: Forgot PIN still signs out', log.includes('daily_log_data_v1|') && log.includes('daily_log_lock_v1|'), [log, pg.rmlog, pg.errs]);
     await pg.ctx.close();
     pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) }); await setSync(pg, 'Synced');
     await pg.evaluate(() => document.getElementById('set-signout-row').click());   // armed right now
     await forgot(pg); log = await rm(pg);
-    T('C12 row already armed: exactly one sign-out, not two', log.split('daily_log_data_v1|').length === 2 && log.includes('daily_log_lock_v1|'), log);
+    T('C12 row already armed: exactly one sign-out, not two', log.split('daily_log_data_v1|').length === 2 && log.includes('daily_log_lock_v1|'), [log, pg.rmlog]);
     await pg.ctx.close();
 
+    }
+    if (!ONLYC) {
     // C13. not Synced: blocked, nothing removed
     for (const st2 of ['Waiting for internet', 'Saving']) {
       pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) }); await setSync(pg, st2);
@@ -441,17 +454,55 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       T('C13 "' + st2 + '": nothing wiped, lock key kept, still locked', (await rm(pg)) === '' && (await lk(pg)) !== null && (await shown(pg)) && (await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) !== null);
       await pg.ctx.close();
     }
-    // C14. not signed in: only the lock goes, data stays
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) });
-    await forgot(pg); log = await rm(pg);
-    T('C14 not signed in: lock removed, nothing else deleted', (await lk(pg)) === null && !(await shown(pg)) && log === 'daily_log_lock_v1|' && (await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) !== null, log);
+    // C14. the account state decides. Only a phone that is really signed out (the app's own sign-in screen) may lose the lock without a sign-out.
+    const sbPre = mode => { window.supabase = { createClient: () => ({ auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), getSession: () => mode === 'out' ? Promise.resolve({ data: { session: null } }) : new Promise(() => {}), signOut: async () => ({ error: null }) } }) }; };
+    const UNKNOWN = 'Could not check your account. Try again in a moment.';
+    const fgMsg = pg => pg.evaluate(() => document.getElementById('lk-fg-msg').textContent);
+    const goForgot = pg => pg.evaluate(() => { document.getElementById('lk-forgot').click(); document.getElementById('lk-fg-go').click(); });
+    const keptAll = async pg => (await rm(pg)) === '' && (await lk(pg)) !== null && (await shown(pg)) && (await inert(pg)) > 0 && (await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) !== null;
+    // a real signed-out phone (the app finds no session and shows its sign-in screen)
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: sbPre, preArg: 'out' }); await pg.waitForTimeout(500);
+    T('C14 (setup) the app really is on its sign-in screen', (await pg.evaluate(() => document.getElementById('auth-gate').dataset.st)) === 'signin');
+    await goForgot(pg); await pg.waitForTimeout(600); log = await rm(pg);
+    T('C14 signed out for real: the lock is removed, nothing else is deleted, no sign-out is run', (await lk(pg)) === null && !(await shown(pg)) && log === 'daily_log_lock_v1|' && (await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) !== null, log);
     T('C14 no page errors', pg.errs.length === 0, pg.errs); await pg.ctx.close();
-    // C15. Sign out row missing or hidden: the lock is still removable, no crash, nothing wiped
-    const breakers = { 'row missing': () => document.getElementById('set-signout-row').remove(), 'row hidden': () => { document.getElementById('set-signout-row').hidden = true; }, 'its group hidden': () => { document.getElementById('set-account').hidden = true; }, 'label missing': () => document.getElementById('so-val').remove() };
+    // signed in (app is open) but the account label is blank: not sure, keep the lock
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) });
+    await pg.evaluate(() => { document.getElementById('auth-gate').hidden = true; document.getElementById('acc-sync').textContent = ''; });
+    const t0 = Date.now(); await goForgot(pg); await pg.waitForTimeout(600);
+    T('C14 blank label, app open (signed in): says it is checking first', (await fgMsg(pg)) === 'Checking your account...', await fgMsg(pg));
+    await pg.waitForTimeout(3000);
+    T('C14 blank label, signed in: after 3 s it says "Could not check your account" and keeps the lock', (await fgMsg(pg)) === UNKNOWN && Date.now() - t0 >= 2900 && (await keptAll(pg)), [await fgMsg(pg), await rm(pg)]);
+    await pg.evaluate(() => document.getElementById('lk-fg-no').click());
+    await press(pg, PIN);
+    T('C14 Cancel, then the right PIN still opens the app (the lock was never touched)', !(await shown(pg)) && (await lk(pg)) !== null);
+    await pg.ctx.close();
+    // still loading (sign-in never answers) and the error screen
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: sbPre, preArg: 'loading' }); await pg.waitForTimeout(300);
+    T('C14 (setup) the app is still loading', (await pg.evaluate(() => document.getElementById('auth-gate').dataset.st)) === 'loading');
+    await goForgot(pg); await pg.waitForTimeout(3600);
+    T('C14 still loading: lock kept, same message', (await fgMsg(pg)) === UNKNOWN && (await keptAll(pg)), [await fgMsg(pg), await rm(pg)]); await pg.ctx.close();
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) });   // no sign-in library reachable: the app shows its error screen
+    T('C14 (setup) error screen', (await pg.evaluate(() => document.getElementById('auth-gate').dataset.st)) === 'error');
+    await goForgot(pg); await pg.waitForTimeout(3600);
+    T('C14 error screen (cannot reach sign-in): lock kept', (await fgMsg(pg)) === UNKNOWN && (await keptAll(pg)), [await fgMsg(pg), await rm(pg)]); await pg.ctx.close();
+    // the re-check sees the answer if it arrives within the 3 seconds
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: sbPre, preArg: 'loading' });
+    await goForgot(pg); await pg.waitForTimeout(900);
+    await pg.evaluate(() => { const g = document.getElementById('auth-gate'); g.hidden = false; g.dataset.st = 'signin'; });
+    await pg.waitForTimeout(900); log = await rm(pg);
+    T('C14 the answer arrives during the wait (now signed out): the lock is removed', (await lk(pg)) === null && log === 'daily_log_lock_v1|', log); await pg.ctx.close();
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) });
+    await pg.evaluate(() => { document.getElementById('auth-gate').hidden = true; });
+    await goForgot(pg); await pg.waitForTimeout(900); await setSync(pg, 'Synced'); await pg.waitForTimeout(900); log = await rm(pg);
+    T('C14 the account answers "Synced" during the wait: the real sign-out runs', log.includes('daily_log_lock_v1|') && log.includes('daily_log_data_v1|'), log); await pg.ctx.close();
+
+    // C15. Sign out row unusable (even with Synced): not sure, keep the lock, wipe nothing, no crash
+    const breakers = { 'row missing': () => document.getElementById('set-signout-row').remove(), 'row hidden': () => { document.getElementById('set-signout-row').hidden = true; }, 'its group hidden': () => { document.getElementById('set-account').hidden = true; }, 'label missing': () => document.getElementById('so-val').remove(), 'row does not react (no handler)': () => { const r = document.getElementById('set-signout-row'); r.replaceWith(r.cloneNode(true)); } };
     for (const [name, fn] of Object.entries(breakers)) {
       pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) }); await setSync(pg, 'Synced'); await pg.evaluate(fn);
-      await forgot(pg); log = await rm(pg);
-      T('C15 ' + name + ': lock removed, nothing wiped, no crash', (await lk(pg)) === null && !(await shown(pg)) && log === 'daily_log_lock_v1|' && pg.errs.length === 0, [log, pg.errs]);
+      await goForgot(pg); await pg.waitForTimeout(3700);
+      T('C15 ' + name + ': lock kept, nothing wiped, says it could not check, no crash', (await fgMsg(pg)) === UNKNOWN && (await keptAll(pg)) && pg.errs.length === 0, [await fgMsg(pg), await rm(pg), pg.errs]);
       await pg.ctx.close();
     }
 
@@ -473,7 +524,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     };
     const SETR = Object.assign({}, BASE, { reminders: { custom: [{ id: 'p1', label: 'Pill', time: '20:00', on: true, days: [] }] } });
     pg = await open(b, NOW, { [key(3, 10)]: [water(250)] }, SETR, { lock: mkLock(PIN), pre: nat });
-    await pg.waitForTimeout(5000);
+    await pg.waitForFunction(() => window.__sched.length > 0 && (allData['2026-03-10'] || []).some(e => e.text === 'water 300ml') && window.__calls.wbUpdate > 0, null, { timeout: 20000 }).catch(() => {});
+    await pg.waitForTimeout(300);
     T('C17 locked the whole time', (await shown(pg)) && (await inert(pg)) > 0);
     const ml = await pg.evaluate(() => (allData['2026-03-10'] || []).filter(e => e.cat === 'water').map(e => e.text));
     T('C17 widget water (300 ml) was imported into the log while locked', ml.includes('water 300ml'), ml);
@@ -482,7 +534,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     T('C17 the reminder schedule was sent to the phone while locked (Pill)', sched.includes('Pill'), sched.slice(0, 6));
     T('C17 the widget got its update while locked', (await pg.evaluate(() => window.__calls.wbUpdate)) > 0);
     // and again when the app comes back after hours: still takes widget water while the lock screen is up
-    await pg.evaluate(() => { window.__took = false; }); await vis(pg, true); await pg.clock.setFixedTime(new Date(NOW.getTime() + 600000)); await vis(pg, false); await pg.waitForTimeout(800);
+    await pg.evaluate(() => { window.__took = false; }); await vis(pg, true); await pg.clock.setFixedTime(new Date(NOW.getTime() + 600000)); await vis(pg, false); await pg.waitForFunction(() => (allData['2026-03-10'] || []).filter(e => e.cat === 'water' && /300/.test(e.text)).length >= 2, null, { timeout: 10000 }).catch(() => {}); await pg.waitForTimeout(200);
     const ml2 = await pg.evaluate(() => (allData['2026-03-10'] || []).filter(e => e.cat === 'water' && /300/.test(e.text)).length);
     T('C17 coming back from the background while locked: widget water imported again', (await shown(pg)) && ml2 === 2, ml2);
     T('C17 no page errors', pg.errs.length === 0, pg.errs); await pg.ctx.close();
@@ -501,6 +553,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     T('C18 reduced motion: no shake', (await pg.evaluate(() => getComputedStyle(document.getElementById('lk-box')).animationName)) === 'none'); await pg.ctx.close();
     pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) }); await press(pg, '0000');
     T('C18 normal motion: the box shakes on a wrong PIN (control)', (await pg.evaluate(() => getComputedStyle(document.getElementById('lk-box')).animationName)) === 'lkShake'); await pg.ctx.close();
+    }
   }
 
   await b.close();

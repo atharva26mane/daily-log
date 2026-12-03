@@ -10075,14 +10075,38 @@
   // ---- Forgot PIN: remove the lock, then sign out through the real Sign out row (it takes two taps, so tap twice)
   $('lk-forgot').addEventListener('click', function () { $('lk-box').hidden = true; $('lk-fg-msg').textContent = ''; $('lk-confirm').hidden = false; });
   $('lk-fg-no').addEventListener('click', function () { $('lk-confirm').hidden = true; $('lk-box').hidden = false; });
-  $('lk-fg-go').addEventListener('click', function () {
-    var acc = $('acc-sync'), st = acc ? String(acc.textContent || '').trim() : '', signedIn = st !== '';
-    if (signedIn && st !== 'Synced') { $('lk-fg-msg').textContent = 'Connect to the internet first so nothing is lost.'; return; }
-    clear(); unlock(); drawModal();
-    if (!signedIn) { showToast('Lock removed'); return; }
-    var row = $('set-signout-row'), v = $('so-val');
-    if (!row || !v || row.hidden || (row.closest && row.closest('[hidden]'))) { showToast('Lock removed. Sign out from Settings when you can.'); return; }
-    try { v.dataset.arm = ''; row.click(); row.click(); } catch (e) { showToast('Lock removed. Sign out from Settings when you can.'); }
+  // What do we know about the account? Only the app's own screens count:
+  //  synced   = signed in, the account label says "Synced", and the Sign out row is there and visible
+  //  unsynced = signed in, but the label says Saving / Waiting for internet (something may not be in the cloud yet)
+  //  out      = the sign-in screen is showing ("signin": the app found no session)
+  //  unknown  = anything else (blank label, still loading, error screen, Sign out row unusable). The lock is kept.
+  var UNKNOWN = 'Could not check your account. Try again in a moment.', OFFLINE = 'Connect to the internet first so nothing is lost.', fgBusy = false;
+  function rowUsable() { var r = $('set-signout-row'), v = $('so-val'); return !!r && !!v && !r.hidden && !(r.closest && r.closest('[hidden]')); }
+  function accState() {
+    var acc = $('acc-sync'), st = acc ? String(acc.textContent || '').trim() : '', gate = $('auth-gate');
+    if (st === 'Synced') return rowUsable() ? 'synced' : 'unknown';
+    if (st) return 'unsynced';
+    if (gate && !gate.hidden && gate.dataset.st === 'signin') return 'out';
+    return 'unknown';
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  $('lk-fg-go').addEventListener('click', async function () {
+    if (fgBusy) return; fgBusy = true;
+    var m = $('lk-fg-msg'); m.textContent = '';
+    try {
+      var st = accState();
+      // unsure: wait up to 3 seconds and look again, never guess
+      for (var i = 0; i < 12 && st === 'unknown'; i++) { if (!i) m.textContent = 'Checking your account...'; await sleep(250); st = accState(); }
+      if (st === 'unknown') { m.textContent = UNKNOWN; return; }
+      if (st === 'unsynced') { m.textContent = OFFLINE; return; }
+      if (st === 'out') { clear(); unlock(); drawModal(); showToast('Lock removed'); return; }
+      // signed in and Synced: the real Sign out row takes two taps. The first tap must arm it; if it does not react, keep the lock.
+      var row = $('set-signout-row'), v = $('so-val');
+      v.dataset.arm = ''; row.click();
+      if (v.dataset.arm !== '1') { m.textContent = UNKNOWN; return; }
+      clear(); unlock(); drawModal();   // lock key first, then the second tap runs the existing sign-out
+      row.click();
+    } catch (e) { m.textContent = UNKNOWN; } finally { fgBusy = false; }
   });
 
   // ---- Settings > Lock
