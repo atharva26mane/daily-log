@@ -255,6 +255,23 @@ const SENTENCES = [
   ok(qs.plain.saved.length === 0, 'AI answers plain text (not JSON) -> not accepted', JSON.stringify(qs.plain));
   ok(qs.down.calls === 1 && qs.down.saved.length === 1 && qs.down.saved[0] === 'food', 'AI down: logging still works with keyword sorting (as today)', JSON.stringify(qs.down));
 
+  // ===== the old key path is gone =====
+  const src = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+  ok(!/get_ai_keys|set_ai_keys|app_config|loadCloudKeys|getGroqKey|getGeminiKey|setGroqKey|setAiKey/.test(src), 'old key path: no get_ai_keys / app_config / own-key code left in index.html');
+  ok(!/api\.groq\.com|generativelanguage\.googleapis/.test(src), 'the page never calls Groq or Gemini directly');
+  const gone = await pg.evaluate(() => ['groq-key-input', 'ai-key-input', 'ai-save-btn', 'ai-remove-btn', 'ai-share-btn', 'adm-groq', 'adm-gemini', 'adm-save-keys'].filter(id => document.getElementById(id)));
+  ok(gone.length === 0 && await pg.evaluate(() => !!document.getElementById('ai-diag-btn')), 'old key fields are gone; "Check my AI access" is still there', JSON.stringify(gone));
+  const pg2 = await b.newPage();
+  await pg2.addInitScript(() => { localStorage.setItem('daily_log_groq_key_v1', 'x'); localStorage.setItem('daily_log_gemini_key_v1', 'x'); localStorage.setItem('daily_log_cloud_ai_v1', '{"groq":"x"}'); localStorage.setItem('daily_log_gemini_model_v1', 'x'); });
+  await pg2.goto('file://' + path.resolve(__dirname, '../index.html')); await pg2.waitForTimeout(1200);
+  const left = await pg2.evaluate(() => ['daily_log_groq_key_v1', 'daily_log_gemini_key_v1', 'daily_log_cloud_ai_v1', 'daily_log_gemini_model_v1'].filter(k => localStorage.getItem(k) !== null));
+  ok(left.length === 0, 'old keys saved on a phone are deleted when the app opens', JSON.stringify(left));
+  const off = await pg2.evaluate(async () => { window.__aiOn = () => false; window.__calls = 0; window.__aiServer = async () => { window.__calls++; return { text: '{}' }; }; chatHistory.length = 0; document.getElementById('chat-input').value = 'had poha and an iron tablet'; await sendChat(); const m = chatHistory[chatHistory.length - 1]; return { calls: window.__calls, text: m.text }; });
+  ok(off.calls === 0 && /not switched on for your account/.test(off.text), 'AI off for the account: no server call and a plain message', JSON.stringify(off));
+  const local = await pg2.evaluate(async () => { window.__aiOn = () => false; chatHistory.length = 0; document.getElementById('chat-input').value = 'water 250'; await sendChat(); return chatHistory[chatHistory.length - 1].proposals[0].text; });
+  ok(local === 'water 250ml', 'local parsing still works with AI off', local);
+  await pg2.close();
+
   ok(errs.length === 0, 'no page errors', errs.join(' | '));
   await b.close();
   console.log(bad ? bad + ' FAILED' : 'ALL PASSED');

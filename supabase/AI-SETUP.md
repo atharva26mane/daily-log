@@ -44,7 +44,15 @@ Never drop the RPC before the live site stops using it.
 
 ## F. SQL for step 4 (run ONLY after the new site is live)
 ```sql
-drop function if exists public.get_ai_keys();
+do $$
+declare r record;
+begin
+  -- drops every version of the old key functions, whatever their arguments
+  for r in select oid::regprocedure as f from pg_proc
+           where proname in ('get_ai_keys', 'set_ai_keys') and pronamespace = 'public'::regnamespace loop
+    execute 'drop function ' || r.f;
+  end loop;
+end $$;
 update public.app_config set groq_key = null, gemini_key = null where id = 1;
 ```
 Before running it, if you want to confirm who is allowed, this shows the rule the old function uses:

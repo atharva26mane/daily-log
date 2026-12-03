@@ -1780,18 +1780,11 @@
   <div id="ai-modal" class="overlay">
     <div class="sheet" role="dialog" aria-modal="true" aria-label="AI settings">
       <h2 class="sheet-title">AI settings</h2>
-      <p class="backup-note">AI sorts what you type and powers the chat. Keys stay on this phone. You can save one or both; Groq is tried first, then Gemini. If AI fails, normal keyword sorting is used.</p>
-      <label class="field-label" for="groq-key-input">Groq API key (tried first, free)</label>
-      <input id="groq-key-input" class="text-input" type="password" autocomplete="off" placeholder="Paste Groq key here" />
-      <label class="field-label" for="ai-key-input" style="margin-top:10px;">Gemini API key (backup)</label>
-      <input id="ai-key-input" class="text-input" type="password" autocomplete="off" placeholder="Paste Gemini key here" />
+      <p class="backup-note">AI sorts what you type and powers the chat. It runs on the server, so there is nothing to paste here. If AI is busy or off, normal keyword sorting is used.</p>
       <p class="backup-note" id="ai-status" style="margin-top:10px;"></p>
       <div id="ai-diag" class="ai-diag" hidden></div>
       <button class="btn-secondary" id="ai-diag-btn" type="button" style="margin-bottom:10px;">Check my AI access</button>
-      <button class="btn-primary" id="ai-share-btn" type="button" hidden style="margin-bottom:10px;">Share these keys with my friends</button>
       <div class="backup-stack">
-        <button class="btn-primary" id="ai-save-btn">Save and test</button>
-        <button class="btn-secondary" id="ai-remove-btn">Remove keys and turn AI off</button>
         <button class="btn-cancel" id="ai-close-btn">Close</button>
       </div>
     </div>
@@ -1937,7 +1930,7 @@
         <div class="set-label">Account</div>
         <div class="set-row"><span class="set-name" id="acc-email">Signed in</span><span class="set-val" id="acc-sync"></span></div>
         <button class="set-row set-link" id="set-update-row" type="button"><span class="set-name">Update app</span><span class="set-val" id="app-build">Version 63</span></button>
-        <button class="set-row set-link" id="set-admin-row" hidden><span class="set-name">Admin</span><span class="set-val" id="adm-badge">People and AI keys</span></button>
+        <button class="set-row set-link" id="set-admin-row" hidden><span class="set-name">Admin</span><span class="set-val" id="adm-badge">People</span></button>
         <button class="set-row set-link" id="set-signout-row"><span class="set-name">Sign out</span><span class="set-val" id="so-val">This device</span></button>
       </div>
 
@@ -2075,13 +2068,6 @@
       <div class="set-group">
         <div class="set-label">Feedback</div>
         <div id="adm-fb"><p class="set-note">Loading...</p></div>
-      </div>
-      <div class="set-group">
-        <div class="set-label">AI keys you share</div>
-        <label class="set-row"><span class="set-name">Groq key</span><input id="adm-groq" class="set-input" type="password" autocomplete="off" placeholder="Not set" /></label>
-        <label class="set-row"><span class="set-name">Gemini key</span><input id="adm-gemini" class="set-input" type="password" autocomplete="off" placeholder="Not set" /></label>
-        <button class="btn-primary" id="adm-save-keys" type="button">Save keys</button>
-        <p class="set-note" id="adm-key-note">Only people you give AI access can use these.</p>
       </div>
     </div>
   </div>
@@ -2462,18 +2448,6 @@
           // keep the safety copy fresh
           mirrorSet(STORAGE_KEY, localStorage.getItem(STORAGE_KEY));
         }
-        if (!localStorage.getItem(GROQ_KEY_STORAGE)) {
-          const g = await mirrorGet(GROQ_KEY_STORAGE);
-          if (g) { localStorage.setItem(GROQ_KEY_STORAGE, g); restored = true; }
-        } else {
-          mirrorSet(GROQ_KEY_STORAGE, localStorage.getItem(GROQ_KEY_STORAGE));
-        }
-        if (!localStorage.getItem(AI_KEY_STORAGE)) {
-          const k = await mirrorGet(AI_KEY_STORAGE);
-          if (k) { localStorage.setItem(AI_KEY_STORAGE, k); restored = true; }
-        } else {
-          mirrorSet(AI_KEY_STORAGE, localStorage.getItem(AI_KEY_STORAGE));
-        }
       } catch (e) {}
       if (restored) {
         renderMain();
@@ -2588,12 +2562,8 @@
     }
 
     // =========================================================================
-    // 6b. AI (Gemini): sorting + chat. Key is kept only in this phone's browser.
+    // 6b. AI: sorting + chat. It runs on the server function "ai" (keys are Supabase secrets, never on the phone).
     // =========================================================================
-    const AI_KEY_STORAGE = 'daily_log_gemini_key_v1';
-    // Tried in this order. If Google renames models, edit this list.
-    const AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'];
-    const AI_MODEL_STORAGE = 'daily_log_gemini_model_v1';
     const AI_TIMEOUT_MS = 8000;
     const CHAT_TIMEOUT_MS = 25000;
     let aiLastError = '', aiLastWhy = '';
@@ -2608,100 +2578,19 @@
         unsure: "Didn't get that. Try again.",
         notallowed: 'AI is not switched on for your account yet. Ask the admin.',
         auth: 'Please sign in again.',
-        key: 'AI is not set up on this phone.',
-        nokey: 'AI is not set up on this phone.'
+        key: 'AI is not working right now. Ask the admin to check it.',
+        nokey: 'AI is not switched on for your account yet. Ask the admin.'
       })[why] || 'AI could not answer. Try again.';
     }
     window.__aiFriendly = function () { return aiFriendly(aiLastWhy); };
     window.__aiDebug = function () { return aiLastError; };
 
-    const GROQ_KEY_STORAGE = 'daily_log_groq_key_v1';
-    const GROQ_MODELS = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
-    // Keys the admin has shared with this person (kept apart from their own keys)
-    function cloudKey(n) {
-      try { return ((JSON.parse(localStorage.getItem('daily_log_cloud_ai_v1') || '{}') || {})[n] || '').trim(); } catch (e) { return ''; }
-    }
-    function getGeminiKey() {
-      try { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim() || cloudKey('gemini'); } catch (e) { return ''; }
-    }
-    function getGroqKey() {
-      try { return (localStorage.getItem(GROQ_KEY_STORAGE) || '').trim() || cloudKey('groq'); } catch (e) { return ''; }
-    }
-    // "Is any AI key saved?" (the rest of the app only asks this)
-    function getAiKey() { return getGroqKey() || getGeminiKey() || (window.__aiOn && window.__aiOn() ? 'server' : ''); }
-    function setAiKey(v) {
-      try {
-        if (v) localStorage.setItem(AI_KEY_STORAGE, v);
-        else localStorage.removeItem(AI_KEY_STORAGE);
-      } catch (e) {}
-      mirrorSet(AI_KEY_STORAGE, v || null);
-    }
-    function setGroqKey(v) {
-      try {
-        if (v) localStorage.setItem(GROQ_KEY_STORAGE, v);
-        else localStorage.removeItem(GROQ_KEY_STORAGE);
-      } catch (e) {}
-      mirrorSet(GROQ_KEY_STORAGE, v || null);
-    }
+    // Is AI available for this account? (the rest of the app only asks this)
+    function getAiKey() { return window.__aiOn && window.__aiOn() ? 'server' : ''; }
 
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-    // Turns the Gemini-style request into the OpenAI-style one that Groq uses.
-    function toGroqBody(body, model) {
-      const msgs = [];
-      let sys = body.systemInstruction && body.systemInstruction.parts ? body.systemInstruction.parts.map(p => p.text).join('\n') : '';
-      const gc = body.generationConfig || {};
-      if (gc.responseSchema) sys += '\nReply with ONLY a JSON object that follows this schema (no other text):\n' + JSON.stringify(gc.responseSchema);
-      if (sys) msgs.push({ role: 'system', content: sys.trim() });
-      (body.contents || []).forEach(c => {
-        msgs.push({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts || []).map(p => p.text || '').join('\n') });
-      });
-      const out = { model, messages: msgs, temperature: gc.temperature == null ? 0.2 : gc.temperature };
-      if (gc.responseMimeType === 'application/json') out.response_format = { type: 'json_object' };
-      return out;
-    }
-
-    // One call to one provider. Returns { text } or { error, retry }.
-    async function callProvider(kind, model, key, body, timeoutMs) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs || AI_TIMEOUT_MS);
-      try {
-        const isGroq = kind === 'groq';
-        const res = await fetch(
-          isGroq ? 'https://api.groq.com/openai/v1/chat/completions'
-                 : 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
-          {
-            method: 'POST',
-            signal: ctrl.signal,
-            headers: isGroq ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }
-                            : { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify(isGroq ? toGroqBody(body, model) : body)
-          }
-        );
-        if (!res.ok) {
-          let msg = '';
-          try { const j = await res.json(); msg = (j.error || {}).message || ''; } catch (e) {}
-          return { error: kind + ' ' + model + ': error ' + res.status + (msg ? ' - ' + msg.slice(0, 120) : ''),
-                   why: res.status === 429 || res.status >= 500 ? 'busy' : (res.status === 401 || res.status === 403) ? 'key' : 'other',
-                   retry: res.status === 429 || res.status >= 500, next: res.status === 404 || res.status === 400 };
-        }
-        const data = await res.json();
-        const raw = isGroq
-          ? (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-          : (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts &&
-             data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text);
-        if (!raw) return { error: kind + ' ' + model + ': empty answer', why: 'other', next: true };
-        return { text: raw };
-      } catch (e) {
-        const slow = e && e.name === 'AbortError';
-        return { error: kind + ': ' + (slow ? 'took too long' : 'no internet or blocked'), why: slow ? 'slow' : 'offline', retry: true };
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    // Tries the server function first, then (until the old path is removed) the keys on this phone.
-    // Returns the answer text or null. The reason for a failure is in aiLastWhy / aiLastError.
+    // Asks the server function. Returns the answer text or null. The reason for a failure is in aiLastWhy / aiLastError.
     let aiLastRoute = '', aiLastBytes = 0, aiServerFails = 0, aiServerPausedUntil = 0, aiServerLastWhy = 'busy';
     function aiRouteInfo() { return (aiLastRoute || 'no call') + ' | ' + aiLastBytes + ' B sent'; }
     async function aiGenerate(body, timeoutMs) {
@@ -2723,31 +2612,7 @@
           }
         }
       }
-      const plan = [];
-      const gq = getGroqKey(), gm = getGeminiKey();
-      if (gq) GROQ_MODELS.forEach(m => plan.push(['groq', m, gq]));
-      if (gm) {
-        let order = AI_MODELS.slice();
-        try {
-          const good = localStorage.getItem(AI_MODEL_STORAGE);
-          if (good && order.includes(good)) order = [good, ...order.filter(m => m !== good)];
-        } catch (e) {}
-        order.forEach(m => plan.push(['gemini', m, gm]));
-      }
-      if (!plan.length) { if (!triedServer) { aiLastError = 'No key saved'; aiLastWhy = 'nokey'; } return null; }
-      let skipKind = '';
-      for (const [kind, model, key] of plan) {
-        if (kind === skipKind) continue;
-        let r = await callProvider(kind, model, key, body, timeoutMs);
-        if (r.error && r.retry) { aiLastError = r.error; aiLastWhy = r.why || ''; await sleep(900); r = await callProvider(kind, model, key, body, timeoutMs); }
-        if (r.text) {
-          if (kind === 'gemini') { try { localStorage.setItem(AI_MODEL_STORAGE, model); } catch (e) {} }
-          aiLastRoute = 'old keys ' + kind + ' ' + model;
-          return r.text;
-        }
-        aiLastError = (aiLastError && triedServer && aiLastError.indexOf('server') === 0 ? aiLastError + ' / ' : '') + (r.error || ''); aiLastWhy = r.why || aiLastWhy;
-        if (!r.next) skipKind = kind; // busy, wrong key or offline: skip this service, go to the next one
-      }
+      if (!triedServer) { aiLastError = 'AI is off for this account (not approved, or the AI switch is off)'; aiLastWhy = 'nokey'; }
       return null;
     }
 
@@ -3696,7 +3561,7 @@
       if (!getAiKey() && window.__refreshAccess) { await Promise.race([window.__refreshAccess(false), sleep(7000)]); }
       if (!getAiKey()) {
         const why = window.__aiWhy ? window.__aiWhy() : '';
-        chatHistory.push({ role: 'model', local: true, text: why || 'AI is not set up on this phone yet. Ask the admin to switch AI on for your account, or add your own Groq or Gemini key in Settings > AI helper.' });
+        chatHistory.push({ role: 'model', local: true, text: why || 'AI is not switched on for your account yet. Ask the admin to switch it on.' });
         renderChat();
         return;
       }
@@ -4837,42 +4702,16 @@
 
     // AI Settings Modal
     const aiModal = document.getElementById('ai-modal');
-    const aiKeyInput = document.getElementById('ai-key-input');
     const aiStatus = document.getElementById('ai-status');
-    const groqKeyInput = document.getElementById('groq-key-input');
     function refreshAiStatus() {
-      const on = [getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
-      aiStatus.textContent = on.length ? 'AI is ON (' + on.join(' + ') + ').' : 'AI is OFF (no key saved).';
+      aiStatus.textContent = getAiKey() ? 'AI is ON for your account (server).' : 'AI is OFF for your account. Ask the admin to switch it on.';
     }
     document.getElementById('open-ai-btn').addEventListener('click', () => {
-      aiKeyInput.value = '';
-      groqKeyInput.value = '';
       refreshAiStatus();
       aiModal.classList.add('open');
     });
     document.getElementById('ai-close-btn').addEventListener('click', () => aiModal.classList.remove('open'));
     aiModal.addEventListener('click', e => { if (e.target === aiModal) aiModal.classList.remove('open'); });
-    document.getElementById('ai-remove-btn').addEventListener('click', () => {
-      setAiKey(''); setGroqKey('');
-      aiKeyInput.value = ''; groqKeyInput.value = '';
-      refreshAiStatus();
-      showToast('AI turned off');
-    });
-    document.getElementById('ai-save-btn').addEventListener('click', async () => {
-      const typed = aiKeyInput.value.trim();
-      if (typed) setAiKey(typed);
-      const typedG = groqKeyInput.value.trim();
-      if (typedG) setGroqKey(typedG);
-      if (!getAiKey()) {
-        aiStatus.textContent = 'Please paste your key first.';
-        return;
-      }
-      aiStatus.textContent = 'Testing…';
-      const r = await aiClassify('idli 3 sambar');
-      aiStatus.textContent = r
-        ? 'Works! Test line "idli 3 sambar" went to: ' + r + '. AI is ON.'
-        : 'Test failed. ' + aiFriendly(aiLastWhy);
-    });
 
     // Auto-refresh when crossing 4 AM
     function checkDayRollover() {
@@ -4976,8 +4815,7 @@
       nameIn.value = SETTINGS.name || '';
       wVal.textContent = WATER_TARGET_ML;
       document.getElementById('set-theme-val').textContent = document.body.classList.contains('theme-volcano') ? 'Volcano' : document.body.classList.contains('theme-himalaya') ? 'Himalaya' : 'Forest';
-      var on = [window.__aiOn && window.__aiOn() && 'Server', getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
-      document.getElementById('set-ai-val').textContent = on.length ? 'On (' + on.join(' + ') + ')' : 'Off';
+      document.getElementById('set-ai-val').textContent = window.__aiOn && window.__aiOn() ? 'On' : 'Off';
     }
     function close() { m.classList.remove('open'); }
     document.getElementById('open-settings-btn').addEventListener('click', function(){ refresh(); m.classList.add('open'); });
@@ -5219,7 +5057,10 @@
   var SB_URL = 'https://xapgfsajjmrtdboukjoc.supabase.co';
   var SB_KEY = 'sb_publishable_8baqXhNVSa2w2jZS1VtCnA_n3QLIYc3';
   var ADMIN = 'atharva26mane@gmail.com';
-  var CACHE = 'daily_log_auth_v1', UIDK = 'daily_log_uid_v1', SYNCK = 'daily_log_sync_v1', CLOUDAI = 'daily_log_cloud_ai_v1';
+  var CACHE = 'daily_log_auth_v1', UIDK = 'daily_log_uid_v1', SYNCK = 'daily_log_sync_v1';
+  // Old AI keys that earlier versions kept on the phone. They are removed from every phone that opens this version.
+  var LEGACY_AI = ['daily_log_groq_key_v1', 'daily_log_gemini_key_v1', 'daily_log_cloud_ai_v1', 'daily_log_gemini_model_v1'];
+  LEGACY_AI.forEach(function(k){ try { localStorage.removeItem(k); } catch (e) {} try { mirrorSet(k, null); } catch (e) {} });
   var gate = document.getElementById('auth-gate');
   var sb = null, me = null, dirty = false, timer = null, lastPull = 0, ready = false, queue = [], mute = false, poll = null, booting = false;
   function $(id) { return document.getElementById(id); }
@@ -5309,7 +5150,6 @@
     setGate('loading');
     setupUi();
     await Promise.race([syncOnLogin(), timeout(8000)]);
-    await Promise.race([loadCloudKeys(), timeout(4000)]);
     lsSet(UIDK, me.uid);
     openApp(); markReady();
     if (me.admin) refreshPending();
@@ -5396,9 +5236,8 @@
   });
   window.addEventListener('online', function(){ if (dirty) push(); });
 
-  var aiInfo = null, aiErr = '';
   // The "ai" Edge Function (keys stay on the server). Returns { text, provider, model } or { why, detail, status }.
-  window.__aiOn = function () { return !!(sb && me && me.status === 'approved' && me.ai); };
+  window.__aiOn = function () { return !!(sb && me && me.status === 'approved' && (me.ai || me.admin)); }; // same rule as the server: admin, or approved with the AI switch on
   window.__aiServer = async function (body, ms) {
     if (!sb) return { why: 'auth', detail: 'not signed in' };
     var t = Math.max(4000, Math.min(ms || 20000, 28000));
@@ -5413,39 +5252,13 @@
       return { why: why, detail: (j && j.detail) || e.name || e.message || 'no answer', status: st };
     } catch (x) { return { why: 'offline', detail: String(x && x.message || x).slice(0, 80) }; }
   };
-  async function loadCloudKeys() {
-    var status = 'none', keys = null;
-    try {
-      var r = await Promise.race([sb.rpc('get_ai_keys'), new Promise(function (res) { setTimeout(function () { res({ error: { message: 'timed out' } }); }, 6000); })]);
-      aiErr = r.error ? (r.error.message || r.error.code || 'error') : '';
-      if (!r.error && r.data) {
-        aiInfo = r.data; keys = { groq: r.data.groq_key || '', gemini: r.data.gemini_key || '' };
-      } else {
-        // server function not installed yet: fall back to reading the table directly
-        var t = await Promise.race([sb.from('app_config').select('groq_key,gemini_key').eq('id', 1).maybeSingle(), new Promise(function (res) { setTimeout(function () { res({ error: { message: 'timed out' } }); }, 6000); })]);
-        if (t.error) { status = 'error'; aiErr = (aiErr ? aiErr + ' / ' : '') + (t.error.message || 'table read failed'); }
-        else { aiInfo = null; if (t.data) keys = { groq: t.data.groq_key || '', gemini: t.data.gemini_key || '' }; }
-      }
-    } catch (e) { status = 'error'; }
-    if (status !== 'error') {
-      if (keys && (keys.groq || keys.gemini)) { lsSet(CLOUDAI, JSON.stringify(keys)); status = 'ok'; }
-      else lsDel(CLOUDAI);
-    }
-    var a = $('set-ai-val');
-    if (a) {
-      var on = [window.__aiOn && window.__aiOn() && 'Server', getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
-      a.textContent = on.length ? 'On (' + on.join(' + ') + ')' : (status === 'error' ? 'Could not check' : 'Off');
-    }
-    return status;
-  }
+  function drawAiVal() { var a = $('set-ai-val'); if (a) a.textContent = window.__aiOn() ? 'On' : 'Off'; }
   // The admin can switch AI on or off at any time, so each device re-checks its own access now and then.
-  var accessBusy = false, lastAiStatus = '';
+  var accessBusy = false;
   window.__aiWhy = function () {
     if (!me) return '';
-    if (lastAiStatus === 'error') return 'Could not reach the server to check your AI access. Try again in a moment.';
-    if (aiInfo && aiInfo.approved === false) return 'Your account is not approved yet.';
-    if (aiInfo ? !aiInfo.allowed : !me.ai) return 'AI is not switched on for your account yet. Ask the admin to turn on AI access for you.';
-    return 'AI access is on for you, but the admin has not saved a key yet. Ask the admin to add one.';
+    if (!me.ai) return 'AI is not switched on for your account yet. Ask the admin to turn on AI access for you.';
+    return 'AI is on for your account but could not be reached. Try again in a moment.';
   };
   async function refreshAccess(manual) {
     if (!sb || !me || me.status !== 'approved' || accessBusy) return;
@@ -5459,11 +5272,10 @@
           me.ai = !!r.data.ai_access; lsSet(CACHE, JSON.stringify(me));
         }
       } catch (e) {}
-      var st = await loadCloudKeys();
-      lastAiStatus = st;
+      drawAiVal();
       var has = !!getAiKey();
       if (has && !had) showToast('AI is now on for you');
-      else if (manual) showToast(has ? 'AI is on' : (st === 'error' ? 'Could not check. Try again.' : (me.ai ? 'AI is on, but no key is saved yet. Ask the admin.' : 'AI is off for your account')));
+      else if (manual) showToast(has ? 'AI is on' : 'AI is off for your account');
     } finally { accessBusy = false; }
   }
   window.__refreshAccess = refreshAccess;
@@ -5474,19 +5286,11 @@
     var h = '';
     if (!sb || !me) { box.innerHTML = line(false, 'Not signed in'); btn.disabled = false; return; }
     h += line(true, 'Signed in as ' + escapeHtml(me.email));
-    lastAiStatus = ''; accessBusy = false;
+    accessBusy = false;
     await refreshAccess(false);
-    var info = aiInfo;
-    if (info) {
-      h += line(info.approved, info.approved ? 'Account approved' : 'Account is not approved');
-      h += line(info.ai_access || info.allowed, info.ai_access || info.allowed ? 'AI access switch is on' : 'AI access switch is OFF for this account (admin must turn it on)');
-      h += line(info.has_row, info.has_row ? 'Key row exists on the server' : 'No key row on the server yet');
-    } else {
-      h += line(false, 'Server check function not found or failed' + (aiErr ? ': ' + escapeHtml(aiErr) : '') + '. Run the get_ai_keys SQL once in Supabase.');
-    }
+    h += line(me.status === 'approved', me.status === 'approved' ? 'Account approved' : 'Account is not approved');
+    h += line(!!me.ai || !!me.admin, me.ai || me.admin ? 'AI access switch is on' : 'AI access switch is OFF for this account (admin must turn it on)');
     h += line(window.__aiOn(), window.__aiOn() ? 'Server AI is on for this account' : 'Server AI is off (not approved, or the AI switch is off)');
-    var g = !!cloudKey('groq'), m = !!cloudKey('gemini');
-    h += line(g || m, g || m ? 'Key received on this phone (' + [g && 'Groq', m && 'Gemini'].filter(Boolean).join(' + ') + ')' : 'No key received on this phone' + (info && !info.groq_key && !info.gemini_key && (info.allowed) ? ' (the server has no key saved)' : ''));
     if (getAiKey()) {
       box.innerHTML = h + '<div class="dg">Testing a real AI call…</div>';
       var t0 = Date.now(), raw = null;
@@ -5503,12 +5307,12 @@
   function setupUi() {
     $('acc-email').textContent = me.email || 'Signed in';
     $('set-admin-row').hidden = !me.admin;
-    $('ai-share-btn').hidden = !me.admin;
+    drawAiVal();
     setSync(dirty ? 'Saving' : 'Synced');
   }
   function wipeLocal(withKeys) {
-    [STORAGE_KEY, SETTINGS_KEY, UIDK, SYNCK, CLOUDAI, CACHE].forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} });
-    if (withKeys) { [GROQ_KEY_STORAGE, AI_KEY_STORAGE].forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} }); }
+    [STORAGE_KEY, SETTINGS_KEY, UIDK, SYNCK, CACHE].forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} });
+    LEGACY_AI.forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} });
   }
   var soTimer = null;
   async function signOut() {
@@ -5584,7 +5388,7 @@
     var rank = { pending: 0, approved: 1, blocked: 2 };
     var rows = r.data.sort(function(a, b){ return (rank[a.status] - rank[b.status]) || (Date.parse(b.last_seen || 0) - Date.parse(a.last_seen || 0)); });
     var waiting = rows.filter(function(p){ return p.status === 'pending'; }).length;
-    var badge = $('adm-badge'); badge.textContent = waiting ? waiting + ' waiting' : 'People and AI keys';
+    var badge = $('adm-badge'); badge.textContent = waiting ? waiting + ' waiting' : 'People';
     list.innerHTML = rows.map(function(p) {
       var you = p.id === me.uid, acts = '';
       if (!you) {
@@ -5598,7 +5402,7 @@
   async function refreshPending() {
     try {
       var r = await sb.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-      if (!r.error) $('adm-badge').textContent = r.count ? r.count + ' waiting' : 'People and AI keys';
+      if (!r.error) $('adm-badge').textContent = r.count ? r.count + ' waiting' : 'People';
     } catch (e) {}
   }
   $('adm-list').addEventListener('click', async function(e) {
@@ -5615,53 +5419,11 @@
   $('adm-list').addEventListener('change', async function(e) {
     var i = e.target; if (i.dataset.a !== 'ai') return;
     var r = await sb.from('profiles').update({ ai_access: i.checked }).eq('id', i.dataset.id);
-    if (r.error) { showToast('Could not save'); i.checked = !i.checked; } else { showToast(i.checked ? 'AI access on' : 'AI access off'); if (i.checked) { var gq = $('adm-groq').placeholder, gm = $('adm-gemini').placeholder; if (/Not set/.test(gq) && /Not set/.test(gm)) setTimeout(function(){ showToast('No key saved yet. Add a key above first.'); }, 1800); } }
-  });
-  async function keyStatus() {
-    var g = false, m = false, got = false;
-    try {
-      var r = await sb.rpc('get_ai_keys');
-      if (!r.error && r.data) { g = !!r.data.groq_key; m = !!r.data.gemini_key; got = true; }
-    } catch (e) {}
-    if (!got) {
-      var t = await sb.from('app_config').select('groq_key,gemini_key').eq('id', 1).maybeSingle();
-      if (t.error || !t.data) return;
-      g = !!t.data.groq_key; m = !!t.data.gemini_key;
-    }
-    $('adm-groq').placeholder = g ? 'Saved (type to replace)' : 'Not set';
-    $('adm-gemini').placeholder = m ? 'Saved (type to replace)' : 'Not set';
-  }
-  async function saveSharedKeys(g, m) {
-    if (!g && !m) { showToast('Paste a key first'); return false; }
-    var err = '';
-    var r = await sb.rpc('set_ai_keys', { p_groq: g || null, p_gemini: m || null });
-    if (r.error) {
-      // server function not installed: try writing the table directly
-      var patch = { id: 1 }; if (g) patch.groq_key = g; if (m) patch.gemini_key = m;
-      var r2 = await sb.from('app_config').upsert(patch);
-      if (r2.error) err = (r2.error.message || r.error.message || 'unknown error');
-    }
-    if (err) { showToast('Could not save: ' + err.slice(0, 80)); return false; }
-    await keyStatus();
-    var ok = ($('adm-groq').placeholder + $('adm-gemini').placeholder).indexOf('Saved') >= 0;
-    showToast(ok ? 'Keys saved and checked' : 'Saved, but the server shows no key. Run the set_ai_keys SQL.');
-    loadCloudKeys();
-    return ok;
-  }
-  $('adm-save-keys').addEventListener('click', async function() {
-    var g = $('adm-groq').value.trim(), m = $('adm-gemini').value.trim();
-    if (await saveSharedKeys(g, m)) { $('adm-groq').value = ''; $('adm-gemini').value = ''; }
-  });
-  // admin only: share the keys already saved on this phone with everyone who has AI access
-  $('ai-share-btn').addEventListener('click', async function() {
-    var g = '', m = '';
-    try { g = (localStorage.getItem(GROQ_KEY_STORAGE) || '').trim(); m = (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) {}
-    if (!g && !m) { showToast('Save a key above first'); return; }
-    this.disabled = true; await saveSharedKeys(g, m); this.disabled = false;
+    if (r.error) { showToast('Could not save'); i.checked = !i.checked; } else { showToast(i.checked ? 'AI access on' : 'AI access off'); }
   });
   $('set-admin-row').addEventListener('click', function() {
     $('settings-modal').classList.remove('open');
-    adm.classList.add('open'); loadPeople(); keyStatus();
+    adm.classList.add('open'); loadPeople();
   });
   $('adm-close').addEventListener('click', function(){ adm.classList.remove('open'); });
   adm.addEventListener('click', function(e){ if (e.target === adm) adm.classList.remove('open'); });
