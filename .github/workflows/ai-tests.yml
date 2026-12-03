@@ -41,6 +41,14 @@ jobs:
       - name: Part 2 tests (AI proposes changes as cards, every action, undo)
         run: node tests/action-tests.js
 
+      - name: AI page, mascot, tone and check-in look (Phase 4)
+        run: |
+          node tests/tone-tests.js
+          node tests/ai-ui-tests.js
+
+      - name: Protected code is unchanged compared with main
+        run: node scripts/check-protected.js origin/main
+
       - name: Time and plan tests
         run: |
           node tests/time-tests.js
