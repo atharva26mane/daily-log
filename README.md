@@ -24,4 +24,7 @@ Hosted as a free static site (Render or Netlify). Publish directory: the repo ro
 `node tests/ai-tests.js` runs about 50 sentences through the local parser and a mocked AI, and checks the local parser gives the same category as `detectCategory` on a sample backup (`tests/fixtures`). `node tests/action-tests.js` checks every AI action (a correct request, a refused bad value, a skipped card, and the 5-second undo). `deno test supabase/functions/ai/test.ts` tests the Edge Function logic. They run in CI (`ai-tests.yml`) on every push. No keys are used.
 
 ## Test APK
-Pushes to branches `fix/task1`, `feat/water-plan` and `feat/ai-v2` build a separate test app (pre-release `app-test`). The website is bundled inside it and it installs next to the normal app. The normal `app-latest` build is not touched.
+Pushes to branches `fix/task1`, `feat/water-plan`, `feat/ai-v2`, `feat/ai-ui` and `feat/history-rewards` build a separate test app (pre-release `app-test`). The website is bundled inside it and it installs next to the normal app. The normal `app-latest` build is not touched.
+
+## History tests
+`node tests/history-tests.js` checks the History calendar, search, editing days up to 30 days back (counted in 4 AM days), the best and worst day scoring, the done-to-do log, the backup round trip, 390 px layout and reduced motion. `node scripts/p5-shots.js` writes the Phase 5 screenshots to `docs/ui-shots/`.
