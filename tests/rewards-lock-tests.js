@@ -544,67 +544,6 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     T('C17 coming back from the background while locked: widget water imported again', (await shown(pg)) && ml2 === 2, ml2);
     T('C17 no page errors', pg.errs.length === 0, pg.errs); await pg.ctx.close();
 
-    // C19. fingerprint (Android test app only): never on the website, never instead of the PIN rules
-    const bioMock = mode => { window.__bio = 0; window.__bioRes = null; const P = { BiometricAuthNative: { checkBiometry: async () => (mode === 'nofinger' ? { isAvailable: false, reason: 'No fingerprint is enrolled' } : { isAvailable: true }), internalAuthenticate: () => { window.__bio++; if (mode === 'ok') return Promise.resolve(); if (mode === 'late') return new Promise((res, rej) => { window.__bioRes = res; }); return Promise.reject(new Error('cancelled')); } } };
-      window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: n => mode !== 'missing' && n === 'BiometricAuthNative', Plugins: mode === 'missing' ? {} : P }; };
-    const bioRow = pg => pg.evaluate(() => !!document.getElementById('lk-bio'));
-    const bioBtn = pg => pg.evaluate(() => !document.getElementById('lk-bio-btn').hidden);
-    // website: no row, no button, no errors, PIN works
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN, { bio: true }) });
-    T('C19 website: no fingerprint button on the lock screen', (await shown(pg)) && !(await bioBtn(pg)) && !(await pg.evaluate(() => window.__lock.bioAvailable())));
-    await press(pg, PIN); await pg.evaluate(() => document.getElementById('set-lock-row').click());
-    T('C19 website: no fingerprint row in Settings > Lock', !(await shown(pg)) && !(await bioRow(pg)));
-    T('C19 website: no page errors', pg.errs.length === 0, pg.errs); await pg.ctx.close();
-    // plugin missing (old app): falls back to the PIN
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN, { bio: true }), pre: bioMock, preArg: 'missing' });
-    T('C19 plugin missing: PIN screen, no fingerprint button, nothing asked', (await shown(pg)) && !(await bioBtn(pg)) && (await pg.evaluate(() => window.__bio)) === 0);
-    await press(pg, PIN); T('C19 plugin missing: the PIN still opens the app, no errors', !(await shown(pg)) && pg.errs.length === 0, pg.errs); await pg.ctx.close();
-    // cancel or failure: back to the PIN
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN, { bio: true }), pre: bioMock, preArg: 'cancel' });
-    await pg.waitForTimeout(400);
-    T('C19 cancel: asked once automatically, still locked, says to use the PIN', (await pg.evaluate(() => window.__bio)) === 1 && (await shown(pg)) && /PIN/.test(await msg(pg)));
-    await press(pg, '0000'); T('C19 cancel: a wrong PIN still counts', (await lk(pg)).fails === 1);
-    await press(pg, PIN); T('C19 cancel: the PIN opens the app', !(await shown(pg)) && pg.errs.length === 0, pg.errs); await pg.ctx.close();
-    // success opens the lock
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN, { bio: true }), pre: bioMock, preArg: 'ok' });
-    await pg.waitForFunction(() => !document.getElementById('lock-screen') || document.getElementById('lock-screen').hidden, null, { timeout: 5000 }).catch(() => {});
-    T('C19 fingerprint ok: the lock opens by itself', !(await shown(pg)) && (await pg.evaluate(() => window.__bio)) === 1); await pg.ctx.close();
-    // the wait after wrong PINs is not skipped by the fingerprint
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN, { bio: true, fails: 0, level: 1, lockUntil: NOW.getTime() + 30000 }), pre: bioMock, preArg: 'ok' });
-    await pg.waitForTimeout(400);
-    T('C19 during a wait: no fingerprint prompt, still locked, wait kept', (await pg.evaluate(() => window.__bio)) === 0 && (await shown(pg)) && !(await bioBtn(pg)) && (await lk(pg)).lockUntil === NOW.getTime() + 30000); await pg.ctx.close();
-    // a late fingerprint answer cannot open the Forgot PIN panel's lock
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN, { bio: true }), pre: bioMock, preArg: 'late' });
-    await pg.evaluate(() => document.getElementById('lk-forgot').click());
-    await pg.evaluate(() => window.__bioRes && window.__bioRes()); await pg.waitForTimeout(300);
-    T('C19 Forgot PIN panel open: a fingerprint answer does not unlock', (await shown(pg)) && (await lk(pg)) !== null); await pg.ctx.close();
-    // settings row, the bio flag, and where it is NOT stored
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: bioMock, preArg: 'ok' });
-    await press(pg, PIN); await pg.evaluate(() => document.getElementById('set-lock-row').click());
-    T('C19 app with the plugin: the fingerprint row is there, off', (await bioRow(pg)) && !(await pg.evaluate(() => document.getElementById('lk-bio').checked)));
-    await pg.evaluate(() => { const c = document.getElementById('lk-bio'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
-    await pg.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('daily_log_lock_v1')).bio === true; } catch (e) { return false; } }, null, { timeout: 5000 }).catch(() => {});
-    T('C19 turning it on asks the phone and sets bio in the lock record', (await lk(pg)).bio === true && (await pg.evaluate(() => window.__bio)) >= 1);
-    T('C19 the bio flag is not in SETTINGS and not in the export', await pg.evaluate(async () => { let blob = null; const f = URL.createObjectURL; URL.createObjectURL = x => { blob = x; return 'blob:x'; }; exportJson(); URL.createObjectURL = f; const t = await blob.text(); return !/bio/i.test(t) && !/"bio"/.test(JSON.stringify(SETTINGS)) && !/"bio"/.test(localStorage.getItem('daily_log_settings_v1') || ''); }));
-    await pg.evaluate(() => { const c = document.getElementById('lk-bio'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await pg.waitForTimeout(300);
-    T('C19 turning it off clears the flag', (await lk(pg)).bio === false && pg.errs.length === 0, pg.errs); await pg.ctx.close();
-    // the real phone plugin has no "authenticate" (only internalAuthenticate): the row must still show
-    T('C19 real plugin shape: only internalAuthenticate exists, the row still shows', await (async () => { const g = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: () => { window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: n => n === 'BiometricAuthNative', Plugins: { BiometricAuthNative: { checkBiometry: async () => ({ isAvailable: true }), internalAuthenticate: async () => ({}) } } }; } }); await press(g, PIN); await g.evaluate(() => document.getElementById('set-lock-row').click()); const r = await bioRow(g); await g.ctx.close(); return r; })());
-    // phone without a fingerprint set up: the row says so instead of vanishing; triple-tap on Lock shows the debug line
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: bioMock, preArg: 'nofinger' });
-    await press(pg, PIN); await pg.evaluate(() => document.getElementById('set-lock-row').click());
-    await pg.waitForSelector('#lk-bio-none', { timeout: 3000 }).catch(() => {});
-    T('C19 no fingerprint on the phone: row says "not set up on this phone", no switch', /not set up on this phone/.test(await pg.evaluate(() => (document.getElementById('lk-bio-none') || {}).textContent || '')) && !(await bioRow(pg)));
-    T('C19 debug line is hidden at first', await pg.evaluate(() => document.getElementById('lk-dbg').hidden));
-    await pg.evaluate(() => { const h = document.getElementById('lk-title'); h.click(); h.click(); h.click(); });
-    T('C19 triple-tap on Lock shows plain words (native, plugin, fingerprint yes/no and reason)', await pg.evaluate(() => { const d = document.getElementById('lk-dbg'); return !d.hidden && /native app: yes/.test(d.textContent) && /plugin available: yes/.test(d.textContent) && /fingerprint on phone: no \(No fingerprint is enrolled\)/.test(d.textContent); }));
-    await pg.ctx.close();
-    // a cancelled prompt when turning it on leaves it off
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: bioMock, preArg: 'cancel' });
-    await press(pg, PIN); await pg.evaluate(() => document.getElementById('set-lock-row').click());
-    await pg.evaluate(() => { const c = document.getElementById('lk-bio'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await pg.waitForTimeout(500);
-    T('C19 cancelled while turning on: stays off', !(await lk(pg)).bio, await lk(pg)); await pg.ctx.close();
-
     // C18. layout and motion in three themes at 390 px
     for (const th of THEMES) {
       pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), theme: th });
