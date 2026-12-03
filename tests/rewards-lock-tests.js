@@ -38,6 +38,7 @@ async function open(b, when, data, settings, opts) {
     const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'daily_log_settings_v1') window.__saves++; return set.call(this, k, v); };
     document.addEventListener('DOMContentLoaded', () => { const t = document.getElementById('toast'); if (t) new MutationObserver(() => window.__toasts.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); });
   }, [data || {}, settings || BASE, opts.theme, opts.shadow || null, opts.lock || null]);
+  if (opts.block) await ctx.route(/cdn\.jsdelivr\.net/, r => r.abort());
   pg.rmlog = []; await pg.exposeFunction('__rmLog', k => { pg.rmlog.push(k); });
   if (opts.pre) await pg.addInitScript(opts.pre, opts.preArg);
   await pg.goto(FILE);
@@ -422,8 +423,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await pg.evaluate(() => { window.__m = 1; document.getElementById('lk-fg-go').click(); }); for (let i = 0; i < 40 && !(await signedOutYet(pg).catch(() => false)); i++) await pg.waitForTimeout(200); await reloaded(pg);
     let log = await rm(pg);
     T('C11 the lock key is removed, then the real sign-out wipes this phone (data keys removed once)', log.indexOf('daily_log_lock_v1|') >= 0 && log.indexOf('daily_log_lock_v1|') < log.indexOf('daily_log_data_v1|') && log.split('daily_log_data_v1|').length === 2, log);
-    await pg.waitForFunction(() => !/water 500ml/.test(localStorage.getItem('daily_log_data_v1') || ''), null, { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(500);
-    T('C11 after the reload there is no lock and the old entries are gone from this phone', (await lk(pg)) === null && !(await shown(pg)) && !/water 500ml/.test((await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) || ''));
+    await pg.waitForFunction(() => window.__m !== 1 && !/water 500ml/.test(localStorage.getItem('daily_log_data_v1') || '') && !localStorage.getItem('daily_log_lock_v1'), null, { timeout: 40000 }).catch(() => {}); await pg.waitForTimeout(500);
+    T('C11 after the reload there is no lock and the old entries are gone from this phone', (await lk(pg)) === null && !(await shown(pg)) && !/water 500ml/.test((await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) || ''), [await lk(pg), await shown(pg), pg.rmlog]);
     await pg.ctx.close();
     }
     if (!ONLYC || ONLYC === 'C12') {
@@ -461,7 +462,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const goForgot = pg => pg.evaluate(() => { document.getElementById('lk-forgot').click(); document.getElementById('lk-fg-go').click(); });
     const keptAll = async pg => (await rm(pg)) === '' && (await lk(pg)) !== null && (await shown(pg)) && (await inert(pg)) > 0 && (await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) !== null;
     // a real signed-out phone (the app finds no session and shows its sign-in screen)
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: sbPre, preArg: 'out' }); await pg.waitForTimeout(500);
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: sbPre, preArg: 'out' });
+    await pg.waitForFunction(() => document.getElementById('auth-gate').dataset.st === 'signin', null, { timeout: 15000 }).catch(() => {});
     T('C14 (setup) the app really is on its sign-in screen', (await pg.evaluate(() => document.getElementById('auth-gate').dataset.st)) === 'signin');
     await goForgot(pg); await pg.waitForTimeout(600); log = await rm(pg);
     T('C14 signed out for real: the lock is removed, nothing else is deleted, no sign-out is run', (await lk(pg)) === null && !(await shown(pg)) && log === 'daily_log_lock_v1|' && (await pg.evaluate(() => localStorage.getItem('daily_log_data_v1'))) !== null, log);
@@ -478,11 +480,12 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     T('C14 Cancel, then the right PIN still opens the app (the lock was never touched)', !(await shown(pg)) && (await lk(pg)) !== null);
     await pg.ctx.close();
     // still loading (sign-in never answers) and the error screen
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: sbPre, preArg: 'loading' }); await pg.waitForTimeout(300);
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: sbPre, preArg: 'loading' });
     T('C14 (setup) the app is still loading', (await pg.evaluate(() => document.getElementById('auth-gate').dataset.st)) === 'loading');
     await goForgot(pg); await pg.waitForTimeout(3600);
     T('C14 still loading: lock kept, same message', (await fgMsg(pg)) === UNKNOWN && (await keptAll(pg)), [await fgMsg(pg), await rm(pg)]); await pg.ctx.close();
-    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN) });   // no sign-in library reachable: the app shows its error screen
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), block: true });   // sign-in library blocked on purpose (CI has a real network): the app shows its error screen
+    await pg.waitForFunction(() => document.getElementById('auth-gate').dataset.st === 'error', null, { timeout: 15000 }).catch(() => {});
     T('C14 (setup) error screen', (await pg.evaluate(() => document.getElementById('auth-gate').dataset.st)) === 'error');
     await goForgot(pg); await pg.waitForTimeout(3600);
     T('C14 error screen (cannot reach sign-in): lock kept', (await fgMsg(pg)) === UNKNOWN && (await keptAll(pg)), [await fgMsg(pg), await rm(pg)]); await pg.ctx.close();
