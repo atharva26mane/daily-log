@@ -9984,15 +9984,29 @@
       var C = window.Capacitor;
       if (!window.__NATIVE || !C || !C.isPluginAvailable || !C.isPluginAvailable('BiometricAuthNative')) return null;
       var P = C.Plugins && C.Plugins.BiometricAuthNative;
-      return P && typeof P.authenticate === 'function' ? P : null;
+      // the phone-side plugin only has internalAuthenticate; "authenticate" exists only in the plugin's own JS wrapper, which this page does not load
+      return P && (typeof P.internalAuthenticate === 'function' || typeof P.authenticate === 'function') ? P : null;
     } catch (e) { return null; }
+  }
+  var bioInfo = null, bioInfoBusy = false;   // what the phone says about fingerprints: { ok: bool, why: text }
+  function bioRefresh() {
+    var P = bioPlugin(); if (!P || !P.checkBiometry || bioInfoBusy) return; bioInfoBusy = true;
+    P.checkBiometry().then(function (c) { bioInfo = { ok: !!(c && c.isAvailable === true), why: (c && (c.reason || c.code)) ? String(c.reason || c.code) : '' }; },
+      function (e) { bioInfo = { ok: false, why: 'check failed: ' + String(e && e.message || e).slice(0, 80) }; })
+      .then(function () { bioInfoBusy = false; if ($('lock-modal') && $('lock-modal').classList.contains('open')) drawModal(); });
+  }
+  function bioDebugText() {
+    var C = window.Capacitor, avail = 'no';
+    try { avail = C && C.isPluginAvailable && C.isPluginAvailable('BiometricAuthNative') ? 'yes' : 'no'; } catch (e) {}
+    return 'native app: ' + (window.__NATIVE ? 'yes' : 'no') + ' | plugin available: ' + avail + ' | plugin usable: ' + (bioPlugin() ? 'yes' : 'no') +
+      ' | fingerprint on phone: ' + (bioInfo ? (bioInfo.ok ? 'yes' : 'no') + (bioInfo.why ? ' (' + bioInfo.why + ')' : '') : 'not checked yet');
   }
   var bioAsking = 0;
   async function bioAsk(reason) {   // true only when the phone says the finger matched; anything else is false
     var P = bioPlugin(); if (!P) return false;
     try {
       if (P.checkBiometry) { var c = await P.checkBiometry(); if (c && c.isAvailable === false) return false; }
-      await P.authenticate({ reason: reason || 'Unlock Daily Log', cancelTitle: 'Use PIN', allowDeviceCredential: false, androidTitle: 'Daily Log', androidSubtitle: reason || 'Unlock Daily Log' });
+      await (P.internalAuthenticate || P.authenticate).call(P, { reason: reason || 'Unlock Daily Log', cancelTitle: 'Use PIN', allowDeviceCredential: false, androidTitle: 'Daily Log', androidSubtitle: reason || 'Unlock Daily Log' });
       return true;
     } catch (e) { return false; }
   }
@@ -10143,17 +10157,26 @@
   function drawModal() {
     var b = $('lock-body'), o = cfg(), can = !!subtle(), val = $('set-lock-val'); if (val) val.textContent = o ? 'On' : 'Off';
     if (!b) return;
-    b.innerHTML = '<div class="chat-head"><h2 class="sheet-title">Lock</h2><div class="chat-head-btns"><button type="button" data-lk="done">Done</button></div></div>' +
+    b.innerHTML = '<div class="chat-head"><h2 class="sheet-title" id="lk-title">Lock</h2><div class="chat-head-btns"><button type="button" data-lk="done">Done</button></div></div>' +
       '<div class="set-group"><div class="set-row"><span class="set-name">PIN lock</span><label class="switch"><input type="checkbox" id="lk-sw"' + (o ? ' checked' : '') + (can || o ? '' : ' disabled') + ' aria-label="PIN lock" /><span></span></label></div>' +
-      (o && bioPlugin() ? '<div class="set-row"><span class="set-name">Fingerprint</span><label class="switch"><input type="checkbox" id="lk-bio"' + (o.bio === true ? ' checked' : '') + ' aria-label="Fingerprint" /><span></span></label></div>' : '') +
+      (o && bioPlugin() && !(bioInfo && !bioInfo.ok) ? '<div class="set-row"><span class="set-name">Fingerprint</span><label class="switch"><input type="checkbox" id="lk-bio"' + (o.bio === true ? ' checked' : '') + ' aria-label="Fingerprint" /><span></span></label></div>' : '') +
+      (o && bioPlugin() && bioInfo && !bioInfo.ok ? '<div class="set-row" id="lk-bio-none"><span class="set-name">Fingerprint</span><span class="set-val">not set up on this phone</span></div>' : '') +
+      (o && window.__NATIVE && !bioPlugin() ? '<div class="set-row" id="lk-bio-none"><span class="set-name">Fingerprint</span><span class="set-val">not available in this app</span></div>' : '') +
       (o ? '<button class="set-row set-link" type="button" data-lk="change"><span class="set-name">Change PIN</span><span class="set-val">Needs the old one</span></button>' : '') +
       (can || o ? '' : '<p class="set-note" id="lk-nocrypto">This phone cannot keep a PIN safely (WebCrypto is missing here), so the lock cannot be turned on.</p>') +
+      '<p class="set-note" id="lk-dbg" hidden></p>' +
       '<p class="set-note">The lock only covers the screens. Widgets, reminders, snooze, widget water logging and timers keep running underneath.</p>' +
       '<p class="set-note">Forgot the PIN? Tap "Forgot PIN?" on the lock screen. It removes the lock and signs you out of this phone. Your logs come back from your account when you sign in.</p></div>';
   }
-  function openModal() { var sm = $('settings-modal'); if (sm) sm.classList.remove('open'); drawModal(); $('lock-modal').classList.add('open'); }
+  var dbgTaps = [];
+  function openModal() { bioRefresh(); var sm = $('settings-modal'); if (sm) sm.classList.remove('open'); drawModal(); $('lock-modal').classList.add('open'); }
   $('set-lock-row').addEventListener('click', openModal);
   $('lock-modal').addEventListener('click', function (e) {
+    if (e.target.id === 'lk-title') {   // triple-tap on "Lock" shows or hides the plain-words debug line
+      var now = Date.now(); dbgTaps = dbgTaps.filter(function (t) { return now - t < 900; }); dbgTaps.push(now);
+      if (dbgTaps.length >= 3) { dbgTaps = []; var d = $('lk-dbg'); if (d) { d.textContent = bioDebugText(); d.hidden = !d.hidden; } }
+      return;
+    }
     if (e.target.id === 'lock-modal' || e.target.closest('[data-lk="done"]')) { $('lock-modal').classList.remove('open'); return; }
     if (e.target.closest('[data-lk="change"]')) show('old-change', 'Enter your current PIN', '');
   });

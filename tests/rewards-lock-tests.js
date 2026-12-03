@@ -545,7 +545,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     T('C17 no page errors', pg.errs.length === 0, pg.errs); await pg.ctx.close();
 
     // C19. fingerprint (Android test app only): never on the website, never instead of the PIN rules
-    const bioMock = mode => { window.__bio = 0; window.__bioRes = null; const P = { BiometricAuthNative: { checkBiometry: async () => ({ isAvailable: true }), authenticate: () => { window.__bio++; if (mode === 'ok') return Promise.resolve(); if (mode === 'late') return new Promise((res, rej) => { window.__bioRes = res; }); return Promise.reject(new Error('cancelled')); } } };
+    const bioMock = mode => { window.__bio = 0; window.__bioRes = null; const P = { BiometricAuthNative: { checkBiometry: async () => (mode === 'nofinger' ? { isAvailable: false, reason: 'No fingerprint is enrolled' } : { isAvailable: true }), internalAuthenticate: () => { window.__bio++; if (mode === 'ok') return Promise.resolve(); if (mode === 'late') return new Promise((res, rej) => { window.__bioRes = res; }); return Promise.reject(new Error('cancelled')); } } };
       window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: n => mode !== 'missing' && n === 'BiometricAuthNative', Plugins: mode === 'missing' ? {} : P }; };
     const bioRow = pg => pg.evaluate(() => !!document.getElementById('lk-bio'));
     const bioBtn = pg => pg.evaluate(() => !document.getElementById('lk-bio-btn').hidden);
@@ -588,6 +588,17 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     T('C19 the bio flag is not in SETTINGS and not in the export', await pg.evaluate(async () => { let blob = null; const f = URL.createObjectURL; URL.createObjectURL = x => { blob = x; return 'blob:x'; }; exportJson(); URL.createObjectURL = f; const t = await blob.text(); return !/bio/i.test(t) && !/"bio"/.test(JSON.stringify(SETTINGS)) && !/"bio"/.test(localStorage.getItem('daily_log_settings_v1') || ''); }));
     await pg.evaluate(() => { const c = document.getElementById('lk-bio'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await pg.waitForTimeout(300);
     T('C19 turning it off clears the flag', (await lk(pg)).bio === false && pg.errs.length === 0, pg.errs); await pg.ctx.close();
+    // the real phone plugin has no "authenticate" (only internalAuthenticate): the row must still show
+    T('C19 real plugin shape: only internalAuthenticate exists, the row still shows', await (async () => { const g = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: () => { window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: n => n === 'BiometricAuthNative', Plugins: { BiometricAuthNative: { checkBiometry: async () => ({ isAvailable: true }), internalAuthenticate: async () => ({}) } } }; } }); await press(g, PIN); await g.evaluate(() => document.getElementById('set-lock-row').click()); const r = await bioRow(g); await g.ctx.close(); return r; })());
+    // phone without a fingerprint set up: the row says so instead of vanishing; triple-tap on Lock shows the debug line
+    pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: bioMock, preArg: 'nofinger' });
+    await press(pg, PIN); await pg.evaluate(() => document.getElementById('set-lock-row').click());
+    await pg.waitForSelector('#lk-bio-none', { timeout: 3000 }).catch(() => {});
+    T('C19 no fingerprint on the phone: row says "not set up on this phone", no switch', /not set up on this phone/.test(await pg.evaluate(() => (document.getElementById('lk-bio-none') || {}).textContent || '')) && !(await bioRow(pg)));
+    T('C19 debug line is hidden at first', await pg.evaluate(() => document.getElementById('lk-dbg').hidden));
+    await pg.evaluate(() => { const h = document.getElementById('lk-title'); h.click(); h.click(); h.click(); });
+    T('C19 triple-tap on Lock shows plain words (native, plugin, fingerprint yes/no and reason)', await pg.evaluate(() => { const d = document.getElementById('lk-dbg'); return !d.hidden && /native app: yes/.test(d.textContent) && /plugin available: yes/.test(d.textContent) && /fingerprint on phone: no \(No fingerprint is enrolled\)/.test(d.textContent); }));
+    await pg.ctx.close();
     // a cancelled prompt when turning it on leaves it off
     pg = await open(b, NOW, DATA, BASE, { lock: mkLock(PIN), pre: bioMock, preArg: 'cancel' });
     await press(pg, PIN); await pg.evaluate(() => document.getElementById('set-lock-row').click());
