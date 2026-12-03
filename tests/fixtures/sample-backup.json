@@ -1,0 +1,1725 @@
+{
+ "version": 1,
+ "exportedAt": "2026-11-26T00:00:00.000Z",
+ "data": {
+  "2026-11-10": [
+   {
+    "id": "2026-11-10-0",
+    "text": "escot",
+    "cat": "medicines",
+    "time": "18:00",
+    "createdAt": 1760000000000
+   },
+   {
+    "id": "2026-11-10-1",
+    "text": "snack: fruit",
+    "cat": "food",
+    "time": "09:30",
+    "createdAt": 1760000000001
+   },
+   {
+    "id": "2026-11-10-2",
+    "text": "felt tired today",
+    "cat": "notes",
+    "time": "22:15",
+    "createdAt": 1760000000002
+   },
+   {
+    "id": "2026-11-10-3",
+    "text": "water 250ml",
+    "cat": "water",
+    "time": "19:45",
+    "createdAt": 1760000000003
+   },
+   {
+    "id": "2026-11-10-4",
+    "text": "chapati 2 with dal",
+    "cat": "food",
+    "time": "08:45",
+    "createdAt": 1760000000004
+   },
+   {
+    "id": "2026-11-10-5",
+    "text": "water bottle 500ml",
+    "cat": "water",
+    "time": "09:15",
+    "createdAt": 1760000000005
+   },
+   {
+    "id": "2026-11-10-6",
+    "text": "forgot iron tablet",
+    "cat": "food",
+    "time": "07:45",
+    "createdAt": 1760000000006
+   },
+   {
+    "id": "2026-11-10-7",
+    "text": "1 glass water",
+    "cat": "water",
+    "time": "07:15",
+    "createdAt": 1760000000007
+   },
+   {
+    "id": "2026-11-10-8",
+    "text": "potty soft",
+    "cat": "stool",
+    "time": "10:00",
+    "createdAt": 1760000000008
+   },
+   {
+    "id": "2026-11-10-9",
+    "text": "called doctor",
+    "cat": "notes",
+    "time": "11:00",
+    "createdAt": 1760000000009
+   }
+  ],
+  "2026-11-11": [
+   {
+    "id": "2026-11-11-0",
+    "text": "went to gym",
+    "cat": "notes",
+    "time": "12:30",
+    "createdAt": 1760000000010
+   },
+   {
+    "id": "2026-11-11-1",
+    "text": "snack: fruit",
+    "cat": "food",
+    "time": "08:00",
+    "createdAt": 1760000000011
+   },
+   {
+    "id": "2026-11-11-2",
+    "text": "walked 20 minutes",
+    "cat": "notes",
+    "time": "21:45",
+    "createdAt": 1760000000012
+   },
+   {
+    "id": "2026-11-11-3",
+    "text": "cream applied",
+    "cat": "medicines",
+    "time": "20:30",
+    "createdAt": 1760000000013
+   },
+   {
+    "id": "2026-11-11-4",
+    "text": "toilet 2 times",
+    "cat": "stool",
+    "time": "11:15",
+    "createdAt": 1760000000014
+   },
+   {
+    "id": "2026-11-11-5",
+    "text": "sambar rice",
+    "cat": "food",
+    "time": "15:45",
+    "createdAt": 1760000000015
+   },
+   {
+    "id": "2026-11-11-6",
+    "text": "cream applied",
+    "cat": "medicines",
+    "time": "15:00",
+    "createdAt": 1760000000016
+   },
+   {
+    "id": "2026-11-11-7",
+    "text": "dinner: roti sabzi",
+    "cat": "food",
+    "time": "19:15",
+    "createdAt": 1760000000017
+   },
+   {
+    "id": "2026-11-11-8",
+    "text": "escot",
+    "cat": "medicines",
+    "time": "21:45",
+    "createdAt": 1760000000018
+   },
+   {
+    "id": "2026-11-11-9",
+    "text": "1.5 litre water",
+    "cat": "water",
+    "time": "08:30",
+    "createdAt": 1760000000019
+   }
+  ],
+  "2026-11-12": [
+   {
+    "id": "2026-11-12-0",
+    "text": "probiotic",
+    "cat": "medicines",
+    "time": "21:45",
+    "createdAt": 1760000000020
+   },
+   {
+    "id": "2026-11-12-1",
+    "text": "dosa with chutney",
+    "cat": "food",
+    "time": "14:45",
+    "createdAt": 1760000000021
+   },
+   {
+    "id": "2026-11-12-2",
+    "text": "2 glasses milk",
+    "cat": "food",
+    "time": "07:30",
+    "createdAt": 1760000000022
+   },
+   {
+    "id": "2026-11-12-3",
+    "text": "skipped lunch",
+    "cat": "food",
+    "time": "20:30",
+    "createdAt": 1760000000023
+   },
+   {
+    "id": "2026-11-12-4",
+    "text": "burning in chest",
+    "cat": "symptoms",
+    "time": "06:45",
+    "createdAt": 1760000000024
+   },
+   {
+    "id": "2026-11-12-5",
+    "text": "escot",
+    "cat": "medicines",
+    "time": "09:45",
+    "createdAt": 1760000000025
+   },
+   {
+    "id": "2026-11-12-6",
+    "text": "1 glass water",
+    "cat": "water",
+    "time": "15:15",
+    "createdAt": 1760000000026
+   },
+   {
+    "id": "2026-11-12-7",
+    "text": "gudlax 15ml",
+    "cat": "gudlax",
+    "time": "18:45",
+    "createdAt": 1760000000027
+   },
+   {
+    "id": "2026-11-12-8",
+    "text": "rice dal sabzi",
+    "cat": "food",
+    "time": "20:45",
+    "createdAt": 1760000000028
+   },
+   {
+    "id": "2026-11-12-9",
+    "text": "65 kg",
+    "cat": "weight",
+    "time": "10:45",
+    "createdAt": 1760000000029
+   }
+  ],
+  "2026-11-13": [
+   {
+    "id": "2026-11-13-0",
+    "text": "65 kg",
+    "cat": "weight",
+    "time": "19:30",
+    "createdAt": 1760000000030
+   },
+   {
+    "id": "2026-11-13-1",
+    "text": "water 200 and idli",
+    "cat": "food",
+    "time": "13:15",
+    "createdAt": 1760000000031
+   },
+   {
+    "id": "2026-11-13-2",
+    "text": "rice dal sabzi",
+    "cat": "food",
+    "time": "10:15",
+    "createdAt": 1760000000032
+   },
+   {
+    "id": "2026-11-13-3",
+    "text": "paratha with curd",
+    "cat": "food",
+    "time": "06:45",
+    "createdAt": 1760000000033
+   },
+   {
+    "id": "2026-11-13-4",
+    "text": "walked 20 minutes",
+    "cat": "notes",
+    "time": "14:30",
+    "createdAt": 1760000000034
+   },
+   {
+    "id": "2026-11-13-5",
+    "text": "water 500",
+    "cat": "water",
+    "time": "19:30",
+    "createdAt": 1760000000035
+   },
+   {
+    "id": "2026-11-13-6",
+    "text": "went to gym",
+    "cat": "notes",
+    "time": "16:15",
+    "createdAt": 1760000000036
+   },
+   {
+    "id": "2026-11-13-7",
+    "text": "weight 64",
+    "cat": "weight",
+    "time": "07:45",
+    "createdAt": 1760000000037
+   },
+   {
+    "id": "2026-11-13-8",
+    "text": "iron tablet not taken",
+    "cat": "food",
+    "time": "18:45",
+    "createdAt": 1760000000038
+   },
+   {
+    "id": "2026-11-13-9",
+    "text": "blood in stool",
+    "cat": "symptoms",
+    "time": "09:45",
+    "createdAt": 1760000000039
+   }
+  ],
+  "2026-11-14": [
+   {
+    "id": "2026-11-14-0",
+    "text": "water 200 and idli",
+    "cat": "food",
+    "time": "07:15",
+    "createdAt": 1760000000040
+   },
+   {
+    "id": "2026-11-14-1",
+    "text": "roti sabzi",
+    "cat": "food",
+    "time": "20:15",
+    "createdAt": 1760000000041
+   },
+   {
+    "id": "2026-11-14-2",
+    "text": "guava",
+    "cat": "food",
+    "time": "07:00",
+    "createdAt": 1760000000042
+   },
+   {
+    "id": "2026-11-14-3",
+    "text": "water bottle 500ml",
+    "cat": "water",
+    "time": "10:00",
+    "createdAt": 1760000000043
+   },
+   {
+    "id": "2026-11-14-4",
+    "text": "ace blend",
+    "cat": "medicines",
+    "time": "06:00",
+    "createdAt": 1760000000044
+   },
+   {
+    "id": "2026-11-14-5",
+    "text": "gudlax syrup 10ml",
+    "cat": "gudlax",
+    "time": "18:15",
+    "createdAt": 1760000000045
+   },
+   {
+    "id": "2026-11-14-6",
+    "text": "chai and biscuit",
+    "cat": "food",
+    "time": "17:30",
+    "createdAt": 1760000000046
+   },
+   {
+    "id": "2026-11-14-7",
+    "text": "slept at 11 pm",
+    "cat": "sleep",
+    "time": "09:45",
+    "createdAt": 1760000000047
+   },
+   {
+    "id": "2026-11-14-8",
+    "text": "wake 6 am",
+    "cat": "sleep",
+    "time": "21:30",
+    "createdAt": 1760000000048
+   },
+   {
+    "id": "2026-11-14-9",
+    "text": "upma",
+    "cat": "food",
+    "time": "09:30",
+    "createdAt": 1760000000049
+   }
+  ],
+  "2026-11-15": [
+   {
+    "id": "2026-11-15-0",
+    "text": "potty soft",
+    "cat": "stool",
+    "time": "11:00",
+    "createdAt": 1760000000050
+   },
+   {
+    "id": "2026-11-15-1",
+    "text": "gudlax syrup 10ml",
+    "cat": "gudlax",
+    "time": "17:15",
+    "createdAt": 1760000000051
+   },
+   {
+    "id": "2026-11-15-2",
+    "text": "weight 64.5 kg",
+    "cat": "weight",
+    "time": "22:30",
+    "createdAt": 1760000000052
+   },
+   {
+    "id": "2026-11-15-3",
+    "text": "2 glasses milk",
+    "cat": "food",
+    "time": "14:30",
+    "createdAt": 1760000000053
+   },
+   {
+    "id": "2026-11-15-4",
+    "text": "chia seeds",
+    "cat": "fibre",
+    "time": "13:30",
+    "createdAt": 1760000000054
+   },
+   {
+    "id": "2026-11-15-5",
+    "text": "paratha with curd",
+    "cat": "food",
+    "time": "12:15",
+    "createdAt": 1760000000055
+   },
+   {
+    "id": "2026-11-15-6",
+    "text": "itching legs",
+    "cat": "symptoms",
+    "time": "12:45",
+    "createdAt": 1760000000056
+   },
+   {
+    "id": "2026-11-15-7",
+    "text": "iron tablet",
+    "cat": "medicines",
+    "time": "06:30",
+    "createdAt": 1760000000057
+   },
+   {
+    "id": "2026-11-15-8",
+    "text": "slept 7 hours",
+    "cat": "sleep",
+    "time": "12:30",
+    "createdAt": 1760000000058
+   },
+   {
+    "id": "2026-11-15-9",
+    "text": "slept 7 hours",
+    "cat": "sleep",
+    "time": "17:00",
+    "createdAt": 1760000000059
+   }
+  ],
+  "2026-11-16": [
+   {
+    "id": "2026-11-16-0",
+    "text": "gudlax 10 ml",
+    "cat": "gudlax",
+    "time": "13:45",
+    "createdAt": 1760000000060
+   },
+   {
+    "id": "2026-11-16-1",
+    "text": "gudlax 15ml",
+    "cat": "gudlax",
+    "time": "12:45",
+    "createdAt": 1760000000061
+   },
+   {
+    "id": "2026-11-16-2",
+    "text": "went to gym",
+    "cat": "notes",
+    "time": "06:45",
+    "createdAt": 1760000000062
+   },
+   {
+    "id": "2026-11-16-3",
+    "text": "dal katori and chapati",
+    "cat": "food",
+    "time": "08:00",
+    "createdAt": 1760000000063
+   },
+   {
+    "id": "2026-11-16-4",
+    "text": "itching legs",
+    "cat": "symptoms",
+    "time": "21:15",
+    "createdAt": 1760000000064
+   },
+   {
+    "id": "2026-11-16-5",
+    "text": "burning in chest",
+    "cat": "symptoms",
+    "time": "08:45",
+    "createdAt": 1760000000065
+   },
+   {
+    "id": "2026-11-16-6",
+    "text": "wake 6 am",
+    "cat": "sleep",
+    "time": "08:15",
+    "createdAt": 1760000000066
+   },
+   {
+    "id": "2026-11-16-7",
+    "text": "isabgol 1 tsp",
+    "cat": "fibre",
+    "time": "06:15",
+    "createdAt": 1760000000067
+   },
+   {
+    "id": "2026-11-16-8",
+    "text": "good day overall",
+    "cat": "notes",
+    "time": "10:45",
+    "createdAt": 1760000000068
+   },
+   {
+    "id": "2026-11-16-9",
+    "text": "dal katori and chapati",
+    "cat": "food",
+    "time": "10:15",
+    "createdAt": 1760000000069
+   }
+  ],
+  "2026-11-17": [
+   {
+    "id": "2026-11-17-0",
+    "text": "water 200",
+    "cat": "water",
+    "time": "09:15",
+    "createdAt": 1760000000070
+   },
+   {
+    "id": "2026-11-17-1",
+    "text": "itching legs",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000071
+   },
+   {
+    "id": "2026-11-17-2",
+    "text": "toilet 2 times",
+    "cat": "stool",
+    "time": "15:15",
+    "createdAt": 1760000000072
+   },
+   {
+    "id": "2026-11-17-3",
+    "text": "called doctor",
+    "cat": "notes",
+    "time": "14:45",
+    "createdAt": 1760000000073
+   },
+   {
+    "id": "2026-11-17-4",
+    "text": "sunfiber 1 scoop",
+    "cat": "fibre",
+    "time": "17:45",
+    "createdAt": 1760000000074
+   },
+   {
+    "id": "2026-11-17-5",
+    "text": "skipped lunch",
+    "cat": "food",
+    "time": "22:45",
+    "createdAt": 1760000000075
+   },
+   {
+    "id": "2026-11-17-6",
+    "text": "weight 64.5 kg",
+    "cat": "weight",
+    "time": "10:00",
+    "createdAt": 1760000000076
+   },
+   {
+    "id": "2026-11-17-7",
+    "text": "woke up 6:30",
+    "cat": "sleep",
+    "time": "06:15",
+    "createdAt": 1760000000077
+   },
+   {
+    "id": "2026-11-17-8",
+    "text": "isabgol 1 tsp",
+    "cat": "fibre",
+    "time": "21:00",
+    "createdAt": 1760000000078
+   },
+   {
+    "id": "2026-11-17-9",
+    "text": "weight 64.5 kg",
+    "cat": "weight",
+    "time": "16:45",
+    "createdAt": 1760000000079
+   }
+  ],
+  "2026-11-18": [
+   {
+    "id": "2026-11-18-0",
+    "text": "snack: fruit",
+    "cat": "food",
+    "time": "07:15",
+    "createdAt": 1760000000080
+   },
+   {
+    "id": "2026-11-18-1",
+    "text": "gudlax 15ml",
+    "cat": "gudlax",
+    "time": "07:00",
+    "createdAt": 1760000000081
+   },
+   {
+    "id": "2026-11-18-2",
+    "text": "65 kg",
+    "cat": "weight",
+    "time": "06:00",
+    "createdAt": 1760000000082
+   },
+   {
+    "id": "2026-11-18-3",
+    "text": "slept 7 hours",
+    "cat": "sleep",
+    "time": "22:15",
+    "createdAt": 1760000000083
+   },
+   {
+    "id": "2026-11-18-4",
+    "text": "potty soft",
+    "cat": "stool",
+    "time": "22:45",
+    "createdAt": 1760000000084
+   },
+   {
+    "id": "2026-11-18-5",
+    "text": "weight 64.5 kg",
+    "cat": "weight",
+    "time": "22:30",
+    "createdAt": 1760000000085
+   },
+   {
+    "id": "2026-11-18-6",
+    "text": "weight 64.5 kg",
+    "cat": "weight",
+    "time": "20:15",
+    "createdAt": 1760000000086
+   },
+   {
+    "id": "2026-11-18-7",
+    "text": "gas and bloating",
+    "cat": "symptoms",
+    "time": "18:45",
+    "createdAt": 1760000000087
+   },
+   {
+    "id": "2026-11-18-8",
+    "text": "elwin 1 tab",
+    "cat": "medicines",
+    "time": "13:45",
+    "createdAt": 1760000000088
+   },
+   {
+    "id": "2026-11-18-9",
+    "text": "roti sabzi",
+    "cat": "food",
+    "time": "15:00",
+    "createdAt": 1760000000089
+   }
+  ],
+  "2026-11-19": [
+   {
+    "id": "2026-11-19-0",
+    "text": "trulo fibre",
+    "cat": "fibre",
+    "time": "17:15",
+    "createdAt": 1760000000090
+   },
+   {
+    "id": "2026-11-19-1",
+    "text": "toilet 2 times",
+    "cat": "stool",
+    "time": "20:15",
+    "createdAt": 1760000000091
+   },
+   {
+    "id": "2026-11-19-2",
+    "text": "milk",
+    "cat": "food",
+    "time": "21:15",
+    "createdAt": 1760000000092
+   },
+   {
+    "id": "2026-11-19-3",
+    "text": "paratha with curd",
+    "cat": "food",
+    "time": "11:45",
+    "createdAt": 1760000000093
+   },
+   {
+    "id": "2026-11-19-4",
+    "text": "65 kg",
+    "cat": "weight",
+    "time": "16:45",
+    "createdAt": 1760000000094
+   },
+   {
+    "id": "2026-11-19-5",
+    "text": "gudlax 15ml",
+    "cat": "gudlax",
+    "time": "16:00",
+    "createdAt": 1760000000095
+   },
+   {
+    "id": "2026-11-19-6",
+    "text": "iron tablet",
+    "cat": "medicines",
+    "time": "16:45",
+    "createdAt": 1760000000096
+   },
+   {
+    "id": "2026-11-19-7",
+    "text": "slept at 11 pm",
+    "cat": "sleep",
+    "time": "18:30",
+    "createdAt": 1760000000097
+   },
+   {
+    "id": "2026-11-19-8",
+    "text": "weight 64",
+    "cat": "weight",
+    "time": "15:00",
+    "createdAt": 1760000000098
+   },
+   {
+    "id": "2026-11-19-9",
+    "text": "chapati 2 with dal",
+    "cat": "food",
+    "time": "09:00",
+    "createdAt": 1760000000099
+   }
+  ],
+  "2026-11-20": [
+   {
+    "id": "2026-11-20-0",
+    "text": "motion hard",
+    "cat": "stool",
+    "time": "07:15",
+    "createdAt": 1760000000100
+   },
+   {
+    "id": "2026-11-20-1",
+    "text": "toilet 2 times",
+    "cat": "stool",
+    "time": "19:30",
+    "createdAt": 1760000000101
+   },
+   {
+    "id": "2026-11-20-2",
+    "text": "acne on chin",
+    "cat": "symptoms",
+    "time": "22:45",
+    "createdAt": 1760000000102
+   },
+   {
+    "id": "2026-11-20-3",
+    "text": "elwin 1 tab",
+    "cat": "medicines",
+    "time": "14:00",
+    "createdAt": 1760000000103
+   },
+   {
+    "id": "2026-11-20-4",
+    "text": "psyllium husk",
+    "cat": "fibre",
+    "time": "08:30",
+    "createdAt": 1760000000104
+   },
+   {
+    "id": "2026-11-20-5",
+    "text": "1.5 litre water",
+    "cat": "water",
+    "time": "08:30",
+    "createdAt": 1760000000105
+   },
+   {
+    "id": "2026-11-20-6",
+    "text": "2 chapati",
+    "cat": "food",
+    "time": "13:00",
+    "createdAt": 1760000000106
+   },
+   {
+    "id": "2026-11-20-7",
+    "text": "stool normal",
+    "cat": "stool",
+    "time": "20:00",
+    "createdAt": 1760000000107
+   },
+   {
+    "id": "2026-11-20-8",
+    "text": "ointment on rash",
+    "cat": "medicines",
+    "time": "19:30",
+    "createdAt": 1760000000108
+   },
+   {
+    "id": "2026-11-20-9",
+    "text": "walked 20 minutes",
+    "cat": "notes",
+    "time": "07:15",
+    "createdAt": 1760000000109
+   }
+  ],
+  "2026-11-21": [
+   {
+    "id": "2026-11-21-0",
+    "text": "rice dal sabzi",
+    "cat": "food",
+    "time": "14:00",
+    "createdAt": 1760000000110
+   },
+   {
+    "id": "2026-11-21-1",
+    "text": "isabgol 1 tsp",
+    "cat": "fibre",
+    "time": "15:30",
+    "createdAt": 1760000000111
+   },
+   {
+    "id": "2026-11-21-2",
+    "text": "weight 64.5 kg",
+    "cat": "weight",
+    "time": "15:45",
+    "createdAt": 1760000000112
+   },
+   {
+    "id": "2026-11-21-3",
+    "text": "weight 64",
+    "cat": "weight",
+    "time": "11:30",
+    "createdAt": 1760000000113
+   },
+   {
+    "id": "2026-11-21-4",
+    "text": "iron tablet",
+    "cat": "medicines",
+    "time": "14:00",
+    "createdAt": 1760000000114
+   },
+   {
+    "id": "2026-11-21-5",
+    "text": "water 200",
+    "cat": "water",
+    "time": "22:15",
+    "createdAt": 1760000000115
+   },
+   {
+    "id": "2026-11-21-6",
+    "text": "65 kg",
+    "cat": "weight",
+    "time": "13:45",
+    "createdAt": 1760000000116
+   },
+   {
+    "id": "2026-11-21-7",
+    "text": "ice cream",
+    "cat": "food",
+    "time": "21:45",
+    "createdAt": 1760000000117
+   },
+   {
+    "id": "2026-11-21-8",
+    "text": "65 kg",
+    "cat": "weight",
+    "time": "12:15",
+    "createdAt": 1760000000118
+   },
+   {
+    "id": "2026-11-21-9",
+    "text": "vitamin d",
+    "cat": "medicines",
+    "time": "10:45",
+    "createdAt": 1760000000119
+   }
+  ],
+  "2026-11-22": [
+   {
+    "id": "2026-11-22-0",
+    "text": "iron tablet",
+    "cat": "medicines",
+    "time": "10:00",
+    "createdAt": 1760000000120
+   },
+   {
+    "id": "2026-11-22-1",
+    "text": "apple",
+    "cat": "food",
+    "time": "19:15",
+    "createdAt": 1760000000121
+   },
+   {
+    "id": "2026-11-22-2",
+    "text": "water 250ml",
+    "cat": "water",
+    "time": "18:30",
+    "createdAt": 1760000000122
+   },
+   {
+    "id": "2026-11-22-3",
+    "text": "walked 20 minutes",
+    "cat": "notes",
+    "time": "15:00",
+    "createdAt": 1760000000123
+   },
+   {
+    "id": "2026-11-22-4",
+    "text": "woke up 6:30",
+    "cat": "sleep",
+    "time": "11:30",
+    "createdAt": 1760000000124
+   },
+   {
+    "id": "2026-11-22-5",
+    "text": "slept at 11 pm",
+    "cat": "sleep",
+    "time": "14:30",
+    "createdAt": 1760000000125
+   },
+   {
+    "id": "2026-11-22-6",
+    "text": "ointment on rash",
+    "cat": "medicines",
+    "time": "16:15",
+    "createdAt": 1760000000126
+   },
+   {
+    "id": "2026-11-22-7",
+    "text": "2 glass water",
+    "cat": "water",
+    "time": "12:30",
+    "createdAt": 1760000000127
+   },
+   {
+    "id": "2026-11-22-8",
+    "text": "sunfiber 1 scoop",
+    "cat": "fibre",
+    "time": "16:45",
+    "createdAt": 1760000000128
+   },
+   {
+    "id": "2026-11-22-9",
+    "text": "lunch: dal rice",
+    "cat": "food",
+    "time": "14:15",
+    "createdAt": 1760000000129
+   }
+  ],
+  "2026-11-23": [
+   {
+    "id": "2026-11-23-0",
+    "text": "gudlax syrup 10ml",
+    "cat": "gudlax",
+    "time": "06:00",
+    "createdAt": 1760000000130
+   },
+   {
+    "id": "2026-11-23-1",
+    "text": "stool normal",
+    "cat": "stool",
+    "time": "10:45",
+    "createdAt": 1760000000131
+   },
+   {
+    "id": "2026-11-23-2",
+    "text": "felt tired today",
+    "cat": "notes",
+    "time": "18:00",
+    "createdAt": 1760000000132
+   },
+   {
+    "id": "2026-11-23-3",
+    "text": "motion hard",
+    "cat": "stool",
+    "time": "13:00",
+    "createdAt": 1760000000133
+   },
+   {
+    "id": "2026-11-23-4",
+    "text": "went to gym",
+    "cat": "notes",
+    "time": "10:45",
+    "createdAt": 1760000000134
+   },
+   {
+    "id": "2026-11-23-5",
+    "text": "cream applied",
+    "cat": "medicines",
+    "time": "10:30",
+    "createdAt": 1760000000135
+   },
+   {
+    "id": "2026-11-23-6",
+    "text": "meeting at office",
+    "cat": "notes",
+    "time": "10:00",
+    "createdAt": 1760000000136
+   },
+   {
+    "id": "2026-11-23-7",
+    "text": "weight 64",
+    "cat": "weight",
+    "time": "19:15",
+    "createdAt": 1760000000137
+   },
+   {
+    "id": "2026-11-23-8",
+    "text": "weight 64",
+    "cat": "weight",
+    "time": "06:15",
+    "createdAt": 1760000000138
+   },
+   {
+    "id": "2026-11-23-9",
+    "text": "idli 3 sambar",
+    "cat": "food",
+    "time": "07:15",
+    "createdAt": 1760000000139
+   }
+  ],
+  "2026-11-24": [
+   {
+    "id": "2026-11-24-0",
+    "text": "dal katori and chapati",
+    "cat": "food",
+    "time": "09:45",
+    "createdAt": 1760000000140
+   },
+   {
+    "id": "2026-11-24-1",
+    "text": "slept at 11 pm",
+    "cat": "sleep",
+    "time": "06:15",
+    "createdAt": 1760000000141
+   },
+   {
+    "id": "2026-11-24-2",
+    "text": "slept 7 hours",
+    "cat": "sleep",
+    "time": "06:45",
+    "createdAt": 1760000000142
+   },
+   {
+    "id": "2026-11-24-3",
+    "text": "dinner: roti sabzi",
+    "cat": "food",
+    "time": "08:00",
+    "createdAt": 1760000000143
+   },
+   {
+    "id": "2026-11-24-4",
+    "text": "slept 7 hours",
+    "cat": "sleep",
+    "time": "08:30",
+    "createdAt": 1760000000144
+   },
+   {
+    "id": "2026-11-24-5",
+    "text": "gudlax syrup 10ml",
+    "cat": "gudlax",
+    "time": "12:15",
+    "createdAt": 1760000000145
+   },
+   {
+    "id": "2026-11-24-6",
+    "text": "tablet with milk",
+    "cat": "food",
+    "time": "21:45",
+    "createdAt": 1760000000146
+   },
+   {
+    "id": "2026-11-24-7",
+    "text": "lunch: dal rice",
+    "cat": "food",
+    "time": "15:00",
+    "createdAt": 1760000000147
+   },
+   {
+    "id": "2026-11-24-8",
+    "text": "meeting at office",
+    "cat": "notes",
+    "time": "12:00",
+    "createdAt": 1760000000148
+   },
+   {
+    "id": "2026-11-24-9",
+    "text": "walked 20 minutes",
+    "cat": "notes",
+    "time": "16:30",
+    "createdAt": 1760000000149
+   }
+  ],
+  "2026-11-25": [
+   {
+    "id": "x-0",
+    "text": "water 200",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000000
+   },
+   {
+    "id": "x-1",
+    "text": "water 250ml",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000001
+   },
+   {
+    "id": "x-2",
+    "text": "water 500",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000002
+   },
+   {
+    "id": "x-3",
+    "text": "1 glass water",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000003
+   },
+   {
+    "id": "x-4",
+    "text": "2 glass water",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000004
+   },
+   {
+    "id": "x-5",
+    "text": "water 1 litre",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000005
+   },
+   {
+    "id": "x-6",
+    "text": "0.5 l water",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000006
+   },
+   {
+    "id": "x-7",
+    "text": "sip of water",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000007
+   },
+   {
+    "id": "x-8",
+    "text": "200 ml of water",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000008
+   },
+   {
+    "id": "x-9",
+    "text": "water bottle 500ml",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000009
+   },
+   {
+    "id": "x-10",
+    "text": "1.5 litre water",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000010
+   },
+   {
+    "id": "x-11",
+    "text": "water 150",
+    "cat": "water",
+    "time": "12:00",
+    "createdAt": 1760000000011
+   },
+   {
+    "id": "x-12",
+    "text": "idli 3 sambar",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000012
+   },
+   {
+    "id": "x-13",
+    "text": "2 idli with sambar",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000013
+   },
+   {
+    "id": "x-14",
+    "text": "dosa with chutney",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000014
+   },
+   {
+    "id": "x-15",
+    "text": "poha",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000015
+   },
+   {
+    "id": "x-16",
+    "text": "upma",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000016
+   },
+   {
+    "id": "x-17",
+    "text": "rice dal sabzi",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000017
+   },
+   {
+    "id": "x-18",
+    "text": "roti sabzi",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000018
+   },
+   {
+    "id": "x-19",
+    "text": "chapati 2 with dal",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000019
+   },
+   {
+    "id": "x-20",
+    "text": "apple",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000020
+   },
+   {
+    "id": "x-21",
+    "text": "banana",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000021
+   },
+   {
+    "id": "x-22",
+    "text": "guava",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000022
+   },
+   {
+    "id": "x-23",
+    "text": "curd rice",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000023
+   },
+   {
+    "id": "x-24",
+    "text": "milk",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000024
+   },
+   {
+    "id": "x-25",
+    "text": "ice cream",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000025
+   },
+   {
+    "id": "x-26",
+    "text": "breakfast: oats",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000026
+   },
+   {
+    "id": "x-27",
+    "text": "lunch: dal rice",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000027
+   },
+   {
+    "id": "x-28",
+    "text": "dinner: roti sabzi",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000028
+   },
+   {
+    "id": "x-29",
+    "text": "snack: fruit",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000029
+   },
+   {
+    "id": "x-30",
+    "text": "sambar rice",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000030
+   },
+   {
+    "id": "x-31",
+    "text": "2 chapati",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000031
+   },
+   {
+    "id": "x-32",
+    "text": "sunfiber 1 scoop",
+    "cat": "fibre",
+    "time": "12:00",
+    "createdAt": 1760000000032
+   },
+   {
+    "id": "x-33",
+    "text": "isabgol 1 tsp",
+    "cat": "fibre",
+    "time": "12:00",
+    "createdAt": 1760000000033
+   },
+   {
+    "id": "x-34",
+    "text": "chia seeds",
+    "cat": "fibre",
+    "time": "12:00",
+    "createdAt": 1760000000034
+   },
+   {
+    "id": "x-35",
+    "text": "psyllium husk",
+    "cat": "fibre",
+    "time": "12:00",
+    "createdAt": 1760000000035
+   },
+   {
+    "id": "x-36",
+    "text": "lactifiber",
+    "cat": "fibre",
+    "time": "12:00",
+    "createdAt": 1760000000036
+   },
+   {
+    "id": "x-37",
+    "text": "trulo fibre",
+    "cat": "fibre",
+    "time": "12:00",
+    "createdAt": 1760000000037
+   },
+   {
+    "id": "x-38",
+    "text": "gudlax 10 ml",
+    "cat": "gudlax",
+    "time": "12:00",
+    "createdAt": 1760000000038
+   },
+   {
+    "id": "x-39",
+    "text": "gudlax 15ml",
+    "cat": "gudlax",
+    "time": "12:00",
+    "createdAt": 1760000000039
+   },
+   {
+    "id": "x-40",
+    "text": "gudlax syrup 10ml",
+    "cat": "gudlax",
+    "time": "12:00",
+    "createdAt": 1760000000040
+   },
+   {
+    "id": "x-41",
+    "text": "stool normal",
+    "cat": "stool",
+    "time": "12:00",
+    "createdAt": 1760000000041
+   },
+   {
+    "id": "x-42",
+    "text": "toilet 2 times",
+    "cat": "stool",
+    "time": "12:00",
+    "createdAt": 1760000000042
+   },
+   {
+    "id": "x-43",
+    "text": "motion hard",
+    "cat": "stool",
+    "time": "12:00",
+    "createdAt": 1760000000043
+   },
+   {
+    "id": "x-44",
+    "text": "potty soft",
+    "cat": "stool",
+    "time": "12:00",
+    "createdAt": 1760000000044
+   },
+   {
+    "id": "x-45",
+    "text": "stool: round, 1 time",
+    "cat": "stool",
+    "time": "12:00",
+    "createdAt": 1760000000045
+   },
+   {
+    "id": "x-46",
+    "text": "iron tablet",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000046
+   },
+   {
+    "id": "x-47",
+    "text": "elwin 1 tab",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000047
+   },
+   {
+    "id": "x-48",
+    "text": "escot",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000048
+   },
+   {
+    "id": "x-49",
+    "text": "vitamin d",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000049
+   },
+   {
+    "id": "x-50",
+    "text": "tetrafol",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000050
+   },
+   {
+    "id": "x-51",
+    "text": "probiotic",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000051
+   },
+   {
+    "id": "x-52",
+    "text": "vsl 3",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000052
+   },
+   {
+    "id": "x-53",
+    "text": "cream applied",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000053
+   },
+   {
+    "id": "x-54",
+    "text": "ointment on rash",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000054
+   },
+   {
+    "id": "x-55",
+    "text": "ace blend",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000055
+   },
+   {
+    "id": "x-56",
+    "text": "tablet taken",
+    "cat": "medicines",
+    "time": "12:00",
+    "createdAt": 1760000000056
+   },
+   {
+    "id": "x-57",
+    "text": "headache",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000057
+   },
+   {
+    "id": "x-58",
+    "text": "gas and bloating",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000058
+   },
+   {
+    "id": "x-59",
+    "text": "acne on chin",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000059
+   },
+   {
+    "id": "x-60",
+    "text": "itching legs",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000060
+   },
+   {
+    "id": "x-61",
+    "text": "mild pain stomach",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000061
+   },
+   {
+    "id": "x-62",
+    "text": "burning in chest",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000062
+   },
+   {
+    "id": "x-63",
+    "text": "blood in stool",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000063
+   },
+   {
+    "id": "x-64",
+    "text": "tongue ulcer",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000064
+   },
+   {
+    "id": "x-65",
+    "text": "dry throat",
+    "cat": "symptoms",
+    "time": "12:00",
+    "createdAt": 1760000000065
+   },
+   {
+    "id": "x-66",
+    "text": "slept at 11 pm",
+    "cat": "sleep",
+    "time": "12:00",
+    "createdAt": 1760000000066
+   },
+   {
+    "id": "x-67",
+    "text": "woke up 6:30",
+    "cat": "sleep",
+    "time": "12:00",
+    "createdAt": 1760000000067
+   },
+   {
+    "id": "x-68",
+    "text": "slept 7 hours",
+    "cat": "sleep",
+    "time": "12:00",
+    "createdAt": 1760000000068
+   },
+   {
+    "id": "x-69",
+    "text": "wake 6 am",
+    "cat": "sleep",
+    "time": "12:00",
+    "createdAt": 1760000000069
+   },
+   {
+    "id": "x-70",
+    "text": "weight 64.5 kg",
+    "cat": "weight",
+    "time": "12:00",
+    "createdAt": 1760000000070
+   },
+   {
+    "id": "x-71",
+    "text": "65 kg",
+    "cat": "weight",
+    "time": "12:00",
+    "createdAt": 1760000000071
+   },
+   {
+    "id": "x-72",
+    "text": "weight 64",
+    "cat": "weight",
+    "time": "12:00",
+    "createdAt": 1760000000072
+   },
+   {
+    "id": "x-73",
+    "text": "felt tired today",
+    "cat": "notes",
+    "time": "12:00",
+    "createdAt": 1760000000073
+   },
+   {
+    "id": "x-74",
+    "text": "walked 20 minutes",
+    "cat": "notes",
+    "time": "12:00",
+    "createdAt": 1760000000074
+   },
+   {
+    "id": "x-75",
+    "text": "called doctor",
+    "cat": "notes",
+    "time": "12:00",
+    "createdAt": 1760000000075
+   },
+   {
+    "id": "x-76",
+    "text": "good day overall",
+    "cat": "notes",
+    "time": "12:00",
+    "createdAt": 1760000000076
+   },
+   {
+    "id": "x-77",
+    "text": "went to gym",
+    "cat": "notes",
+    "time": "12:00",
+    "createdAt": 1760000000077
+   },
+   {
+    "id": "x-78",
+    "text": "meeting at office",
+    "cat": "notes",
+    "time": "12:00",
+    "createdAt": 1760000000078
+   },
+   {
+    "id": "x-79",
+    "text": "had poha and iron tablet",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000079
+   },
+   {
+    "id": "x-80",
+    "text": "2 glasses milk",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000080
+   },
+   {
+    "id": "x-81",
+    "text": "chia seeds in curd",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000081
+   },
+   {
+    "id": "x-82",
+    "text": "paratha with curd",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000082
+   },
+   {
+    "id": "x-83",
+    "text": "chai and biscuit",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000083
+   },
+   {
+    "id": "x-84",
+    "text": "dal katori and chapati",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000084
+   },
+   {
+    "id": "x-85",
+    "text": "water 200 and idli",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000085
+   },
+   {
+    "id": "x-86",
+    "text": "tablet with milk",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000086
+   },
+   {
+    "id": "x-87",
+    "text": "iron tablet not taken",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000087
+   },
+   {
+    "id": "x-88",
+    "text": "skipped lunch",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000088
+   },
+   {
+    "id": "x-89",
+    "text": "forgot iron tablet",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000089
+   },
+   {
+    "id": "x-90",
+    "text": "no gas today",
+    "cat": "food",
+    "time": "12:00",
+    "createdAt": 1760000000090
+   }
+  ]
+ }
+}

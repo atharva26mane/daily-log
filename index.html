@@ -562,9 +562,10 @@
     .entry-item[data-dir="edit"].swiping { background: rgba(143,208,242,0.28); }
     .entry-item[data-dir="edit"].swiping::after { content: "Edit"; left: 6px; color: #2c6f93; }
     .entry-item[data-dir="edit"].armed { background: rgba(143,208,242,0.5); }
-    #undo-bar { position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); display: flex; align-items: center; gap: 14px; background: #40513b; color: #fefae0; padding: 8px 8px 8px 18px; border-radius: 999px; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 9100; transition: opacity 200ms ease, transform 260ms cubic-bezier(0.32, 0.72, 0, 1); box-shadow: 0 8px 22px rgba(0,0,0,0.3); }
-    #undo-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    #undo-bar button { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: #fefae0; color: #40513b; font: inherit; font-weight: 700; cursor: pointer; }
+    #undo-bar, #ai-undo { position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%) translateY(16px); display: flex; align-items: center; gap: 14px; background: #40513b; color: #fefae0; padding: 8px 8px 8px 18px; border-radius: 999px; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 9100; transition: opacity 200ms ease, transform 260ms cubic-bezier(0.32, 0.72, 0, 1); box-shadow: 0 8px 22px rgba(0,0,0,0.3); }
+    #ai-undo { bottom: calc(120px + var(--safe-bottom)); z-index: 9100; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+    #undo-bar.show, #ai-undo.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #undo-bar button, #ai-undo button { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: #fefae0; color: #40513b; font: inherit; font-weight: 700; cursor: pointer; }
     /* swipe on Home to-dos */
     #todo-today .td-item { position: relative; overflow: hidden; touch-action: pan-y; }
     #todo-today .td-item > * { transform: translateX(var(--sx, 0px)); transition: transform 230ms cubic-bezier(0.32, 0.72, 0, 1); }
@@ -1779,18 +1780,11 @@
   <div id="ai-modal" class="overlay">
     <div class="sheet" role="dialog" aria-modal="true" aria-label="AI settings">
       <h2 class="sheet-title">AI settings</h2>
-      <p class="backup-note">AI sorts what you type and powers the chat. Keys stay on this phone. You can save one or both; Groq is tried first, then Gemini. If AI fails, normal keyword sorting is used.</p>
-      <label class="field-label" for="groq-key-input">Groq API key (tried first, free)</label>
-      <input id="groq-key-input" class="text-input" type="password" autocomplete="off" placeholder="Paste Groq key here" />
-      <label class="field-label" for="ai-key-input" style="margin-top:10px;">Gemini API key (backup)</label>
-      <input id="ai-key-input" class="text-input" type="password" autocomplete="off" placeholder="Paste Gemini key here" />
+      <p class="backup-note">AI sorts what you type and powers the chat. It runs on the server, so there is nothing to paste here. If AI is busy or off, normal keyword sorting is used.</p>
       <p class="backup-note" id="ai-status" style="margin-top:10px;"></p>
       <div id="ai-diag" class="ai-diag" hidden></div>
       <button class="btn-secondary" id="ai-diag-btn" type="button" style="margin-bottom:10px;">Check my AI access</button>
-      <button class="btn-primary" id="ai-share-btn" type="button" hidden style="margin-bottom:10px;">Share these keys with my friends</button>
       <div class="backup-stack">
-        <button class="btn-primary" id="ai-save-btn">Save and test</button>
-        <button class="btn-secondary" id="ai-remove-btn">Remove keys and turn AI off</button>
         <button class="btn-cancel" id="ai-close-btn">Close</button>
       </div>
     </div>
@@ -1936,7 +1930,7 @@
         <div class="set-label">Account</div>
         <div class="set-row"><span class="set-name" id="acc-email">Signed in</span><span class="set-val" id="acc-sync"></span></div>
         <button class="set-row set-link" id="set-update-row" type="button"><span class="set-name">Update app</span><span class="set-val" id="app-build">Version 63</span></button>
-        <button class="set-row set-link" id="set-admin-row" hidden><span class="set-name">Admin</span><span class="set-val" id="adm-badge">People and AI keys</span></button>
+        <button class="set-row set-link" id="set-admin-row" hidden><span class="set-name">Admin</span><span class="set-val" id="adm-badge">People</span></button>
         <button class="set-row set-link" id="set-signout-row"><span class="set-name">Sign out</span><span class="set-val" id="so-val">This device</span></button>
       </div>
 
@@ -1949,6 +1943,8 @@
         <p class="set-note">Goal in ml. Changes by 250 each tap.</p>
         <button class="set-row set-link" id="set-bottle-row" type="button"><span class="set-name">My water bottle</span><span class="set-val" id="set-bottle-val">Not set</span></button>
         <p class="set-note">Tell the app your bottle size. Drink the whole bottle, tap Finished, and the water is spread across the time you took.</p>
+        <button class="set-row set-link" id="set-wsz-row" type="button"><span class="set-name">Water sizes</span><span class="set-val" id="set-wsz-val">Glass 200 · Cup 250 · Katori 100</span></button>
+        <p class="set-note">Used when you type or tell the AI "1 glass", "2 cups" or "1 katori". The entry is saved in ml, so old totals never change. "Bottle" uses My water bottle.</p>
       </div>
 
       <div class="set-group">
@@ -2073,13 +2069,6 @@
         <div class="set-label">Feedback</div>
         <div id="adm-fb"><p class="set-note">Loading...</p></div>
       </div>
-      <div class="set-group">
-        <div class="set-label">AI keys you share</div>
-        <label class="set-row"><span class="set-name">Groq key</span><input id="adm-groq" class="set-input" type="password" autocomplete="off" placeholder="Not set" /></label>
-        <label class="set-row"><span class="set-name">Gemini key</span><input id="adm-gemini" class="set-input" type="password" autocomplete="off" placeholder="Not set" /></label>
-        <button class="btn-primary" id="adm-save-keys" type="button">Save keys</button>
-        <p class="set-note" id="adm-key-note">Only people you give AI access can use these.</p>
-      </div>
     </div>
   </div>
 
@@ -2094,6 +2083,9 @@
   </div>
 
   <!-- REMINDERS MODAL -->
+  <div id="ws-modal" class="overlay">
+    <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Water sizes"><div id="ws-body"></div></div>
+  </div>
   <div id="qk-modal" class="overlay">
     <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Change quick button"><div id="qk-body"></div></div>
   </div>
@@ -2456,18 +2448,6 @@
           // keep the safety copy fresh
           mirrorSet(STORAGE_KEY, localStorage.getItem(STORAGE_KEY));
         }
-        if (!localStorage.getItem(GROQ_KEY_STORAGE)) {
-          const g = await mirrorGet(GROQ_KEY_STORAGE);
-          if (g) { localStorage.setItem(GROQ_KEY_STORAGE, g); restored = true; }
-        } else {
-          mirrorSet(GROQ_KEY_STORAGE, localStorage.getItem(GROQ_KEY_STORAGE));
-        }
-        if (!localStorage.getItem(AI_KEY_STORAGE)) {
-          const k = await mirrorGet(AI_KEY_STORAGE);
-          if (k) { localStorage.setItem(AI_KEY_STORAGE, k); restored = true; }
-        } else {
-          mirrorSet(AI_KEY_STORAGE, localStorage.getItem(AI_KEY_STORAGE));
-        }
       } catch (e) {}
       if (restored) {
         renderMain();
@@ -2582,12 +2562,8 @@
     }
 
     // =========================================================================
-    // 6b. AI (Gemini): sorting + chat. Key is kept only in this phone's browser.
+    // 6b. AI: sorting + chat. It runs on the server function "ai" (keys are Supabase secrets, never on the phone).
     // =========================================================================
-    const AI_KEY_STORAGE = 'daily_log_gemini_key_v1';
-    // Tried in this order. If Google renames models, edit this list.
-    const AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'];
-    const AI_MODEL_STORAGE = 'daily_log_gemini_model_v1';
     const AI_TIMEOUT_MS = 8000;
     const CHAT_TIMEOUT_MS = 25000;
     let aiLastError = '', aiLastWhy = '';
@@ -2598,163 +2574,771 @@
         busy: 'AI is busy, try again in a minute.',
         offline: 'No internet, or AI cannot be reached. Try again.',
         slow: 'AI took too long. Try again.',
-        key: 'AI is not set up on this phone.',
-        nokey: 'AI is not set up on this phone.'
+        shape: "Didn't get that. Try again.",
+        unsure: "Didn't get that. Try again.",
+        notallowed: 'AI is not switched on for your account yet. Ask the admin.',
+        auth: 'Please sign in again.',
+        key: 'AI is not working right now. Ask the admin to check it.',
+        nokey: 'AI is not switched on for your account yet. Ask the admin.'
       })[why] || 'AI could not answer. Try again.';
     }
     window.__aiFriendly = function () { return aiFriendly(aiLastWhy); };
     window.__aiDebug = function () { return aiLastError; };
 
-    const GROQ_KEY_STORAGE = 'daily_log_groq_key_v1';
-    const GROQ_MODELS = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
-    // Keys the admin has shared with this person (kept apart from their own keys)
-    function cloudKey(n) {
-      try { return ((JSON.parse(localStorage.getItem('daily_log_cloud_ai_v1') || '{}') || {})[n] || '').trim(); } catch (e) { return ''; }
-    }
-    function getGeminiKey() {
-      try { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim() || cloudKey('gemini'); } catch (e) { return ''; }
-    }
-    function getGroqKey() {
-      try { return (localStorage.getItem(GROQ_KEY_STORAGE) || '').trim() || cloudKey('groq'); } catch (e) { return ''; }
-    }
-    // "Is any AI key saved?" (the rest of the app only asks this)
-    function getAiKey() { return getGroqKey() || getGeminiKey(); }
-    function setAiKey(v) {
-      try {
-        if (v) localStorage.setItem(AI_KEY_STORAGE, v);
-        else localStorage.removeItem(AI_KEY_STORAGE);
-      } catch (e) {}
-      mirrorSet(AI_KEY_STORAGE, v || null);
-    }
-    function setGroqKey(v) {
-      try {
-        if (v) localStorage.setItem(GROQ_KEY_STORAGE, v);
-        else localStorage.removeItem(GROQ_KEY_STORAGE);
-      } catch (e) {}
-      mirrorSet(GROQ_KEY_STORAGE, v || null);
-    }
+    // Is AI available for this account? (the rest of the app only asks this)
+    function getAiKey() { return window.__aiOn && window.__aiOn() ? 'server' : ''; }
 
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-    // Turns the Gemini-style request into the OpenAI-style one that Groq uses.
-    function toGroqBody(body, model) {
-      const msgs = [];
-      let sys = body.systemInstruction && body.systemInstruction.parts ? body.systemInstruction.parts.map(p => p.text).join('\n') : '';
-      const gc = body.generationConfig || {};
-      if (gc.responseSchema) sys += '\nReply with ONLY a JSON object that follows this schema (no other text):\n' + JSON.stringify(gc.responseSchema);
-      if (sys) msgs.push({ role: 'system', content: sys.trim() });
-      (body.contents || []).forEach(c => {
-        msgs.push({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts || []).map(p => p.text || '').join('\n') });
-      });
-      const out = { model, messages: msgs, temperature: gc.temperature == null ? 0.2 : gc.temperature };
-      if (gc.responseMimeType === 'application/json') out.response_format = { type: 'json_object' };
-      return out;
-    }
-
-    // One call to one provider. Returns { text } or { error, retry }.
-    async function callProvider(kind, model, key, body, timeoutMs) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs || AI_TIMEOUT_MS);
-      try {
-        const isGroq = kind === 'groq';
-        const res = await fetch(
-          isGroq ? 'https://api.groq.com/openai/v1/chat/completions'
-                 : 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
-          {
-            method: 'POST',
-            signal: ctrl.signal,
-            headers: isGroq ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }
-                            : { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify(isGroq ? toGroqBody(body, model) : body)
-          }
-        );
-        if (!res.ok) {
-          let msg = '';
-          try { const j = await res.json(); msg = (j.error || {}).message || ''; } catch (e) {}
-          return { error: kind + ' ' + model + ': error ' + res.status + (msg ? ' - ' + msg.slice(0, 120) : ''),
-                   why: res.status === 429 || res.status >= 500 ? 'busy' : (res.status === 401 || res.status === 403) ? 'key' : 'other',
-                   retry: res.status === 429 || res.status >= 500, next: res.status === 404 || res.status === 400 };
-        }
-        const data = await res.json();
-        const raw = isGroq
-          ? (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-          : (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts &&
-             data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text);
-        if (!raw) return { error: kind + ' ' + model + ': empty answer', why: 'other', next: true };
-        return { text: raw };
-      } catch (e) {
-        const slow = e && e.name === 'AbortError';
-        return { error: kind + ': ' + (slow ? 'took too long' : 'no internet or blocked'), why: slow ? 'slow' : 'offline', retry: true };
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    // Tries Groq first, then Gemini. Retries once when a service is busy. Returns the answer text or null.
+    // Asks the server function. Returns the answer text or null. The reason for a failure is in aiLastWhy / aiLastError.
+    let aiLastRoute = '', aiLastBytes = 0, aiServerFails = 0, aiServerPausedUntil = 0, aiServerLastWhy = 'busy';
+    function aiRouteInfo() { return (aiLastRoute || 'no call') + ' | ' + aiLastBytes + ' B sent'; }
     async function aiGenerate(body, timeoutMs) {
-      aiLastError = ''; aiLastWhy = '';
-      const plan = [];
-      const gq = getGroqKey(), gm = getGeminiKey();
-      if (gq) GROQ_MODELS.forEach(m => plan.push(['groq', m, gq]));
-      if (gm) {
-        let order = AI_MODELS.slice();
-        try {
-          const good = localStorage.getItem(AI_MODEL_STORAGE);
-          if (good && order.includes(good)) order = [good, ...order.filter(m => m !== good)];
-        } catch (e) {}
-        order.forEach(m => plan.push(['gemini', m, gm]));
-      }
-      if (!plan.length) { aiLastError = 'No key saved'; aiLastWhy = 'nokey'; return null; }
-      let skipKind = '';
-      for (const [kind, model, key] of plan) {
-        if (kind === skipKind) continue;
-        let r = await callProvider(kind, model, key, body, timeoutMs);
-        if (r.error && r.retry) { aiLastError = r.error; aiLastWhy = r.why || ''; await sleep(900); r = await callProvider(kind, model, key, body, timeoutMs); }
-        if (r.text) {
-          if (kind === 'gemini') { try { localStorage.setItem(AI_MODEL_STORAGE, model); } catch (e) {} }
-          return r.text;
+      aiLastError = ''; aiLastWhy = ''; aiLastRoute = '';
+      try { aiLastBytes = JSON.stringify(body).length; } catch (e) { aiLastBytes = 0; }
+      let triedServer = false;
+      if (window.__aiOn && window.__aiOn() && window.__aiServer) {
+        triedServer = true;
+        if (Date.now() < aiServerPausedUntil) {
+          aiLastError = 'server paused for 2 minutes after 3 failures'; aiLastWhy = aiServerLastWhy; aiLastRoute = 'server paused';
+        } else {
+          let r = await window.__aiServer(body, timeoutMs);
+          if (!r.text && r.why === 'offline') { await sleep(900); r = await window.__aiServer(body, timeoutMs); }
+          if (r.text) { aiServerFails = 0; aiLastRoute = 'server ' + (r.provider || '') + ' ' + (r.model || ''); return r.text; }
+          aiLastError = 'server: ' + (r.detail || r.why || 'error') + (r.status ? ' (HTTP ' + r.status + ')' : ''); aiLastWhy = r.why || 'other'; aiLastRoute = 'server failed';
+          if (r.why !== 'notallowed' && r.why !== 'auth') {
+            aiServerLastWhy = aiLastWhy;
+            if (++aiServerFails >= 3) { aiServerPausedUntil = Date.now() + 120000; aiServerFails = 0; }
+          }
         }
-        aiLastError = r.error || aiLastError; aiLastWhy = r.why || aiLastWhy;
-        if (!r.next) skipKind = kind; // busy, wrong key or offline: skip this service, go to the next one
       }
+      if (!triedServer) { aiLastError = 'AI is off for this account (not approved, or the AI switch is off)'; aiLastWhy = 'nokey'; }
       return null;
     }
 
-    // Quick sorting of one line. Returns a category id, or null.
+    // =========================================================================
+    // 6c. AI v2: the local parser answers common lines first (no AI call).
+    // It is built on KEYWORDS, so it gives the same category as detectCategory.
+    // =========================================================================
+    const WATER_MIN_ML = 20, WATER_MAX_ML = 3000;
+    // Your own named sizes (Settings > Water sizes). Bottle is My water bottle (0 = not set).
+    const WSZ_DEFAULT = { glass: 200, cup: 250, katori: 100 };
+    function waterUnits() {
+      const w = SETTINGS.waterSizes || {}, out = {};
+      Object.keys(WSZ_DEFAULT).forEach(k => { const v = Number(w[k]); out[k] = v >= 10 && v <= 2000 ? Math.round(v) : WSZ_DEFAULT[k]; });
+      const b = Number(SETTINGS.bottle && SETTINGS.bottle.size);
+      out.bottle = b >= 100 && b <= 5000 ? Math.round(b) : 0;
+      return out;
+    }
+    function waterUnitsText() { const u = waterUnits(); return '1 katori = ' + u.katori + 'ml, 1 glass = ' + u.glass + 'ml, 1 cup = ' + u.cup + 'ml' + (u.bottle ? ', 1 bottle = ' + u.bottle + 'ml' : ' (bottle size is not set: ask the user for the ml)'); }
+    function waterAsk(why, ml) {
+      if (why === 'range') return 'That looks like ' + ml + ' ml, which is too much or too little for one drink. How much was it? For example "250 ml".';
+      if (why === 'bottle') return 'I do not know your bottle size yet. Say the ml (for example "500 ml"), or set it in Settings > My water bottle.';
+      return 'How much water was it? For example "250 ml" or "1 glass".';
+    }
+    // Settings > Water sizes
+    (function () {
+      const row = document.getElementById('set-wsz-row'), modal = document.getElementById('ws-modal'), body = document.getElementById('ws-body');
+      function label() { const u = waterUnits(); document.getElementById('set-wsz-val').textContent = 'Glass ' + u.glass + ' · Cup ' + u.cup + ' · Katori ' + u.katori; }
+      function draw() {
+        const u = waterUnits();
+        body.innerHTML = '<div class="chat-head"><h2 class="sheet-title">Water sizes</h2><div class="chat-head-btns"><button type="button" data-ws="close">Cancel</button></div></div>' +
+          '<p class="set-note">One glass, cup or katori, in ml. Used for new entries only. The bottle is set in My water bottle.</p>' +
+          ['glass', 'cup', 'katori'].map(k => '<label class="set-row"><span class="set-name">' + k[0].toUpperCase() + k.slice(1) + '</span><input class="set-input" type="number" inputmode="numeric" min="10" max="2000" step="10" data-k="' + k + '" value="' + u[k] + '" /></label>').join('') +
+          '<button type="button" class="lb-btn" data-ws="save">Save</button>';
+      }
+      row.addEventListener('click', () => { document.getElementById('settings-modal').classList.remove('open'); setTimeout(() => { draw(); modal.classList.add('open'); }, 140); });
+      modal.addEventListener('click', e => {
+        if (e.target === modal) { modal.classList.remove('open'); return; }
+        const b = e.target.closest('[data-ws]'); if (!b) return;
+        if (b.dataset.ws === 'close') { modal.classList.remove('open'); return; }
+        const next = {}; let badv = false;
+        body.querySelectorAll('input[data-k]').forEach(i => { const v = Math.round(Number(i.value)); if (!(v >= 10 && v <= 2000)) badv = true; next[i.dataset.k] = v; });
+        if (badv) { showToast('Each size must be between 10 and 2000 ml'); return; }
+        SETTINGS.waterSizes = next; saveSettings(); label(); modal.classList.remove('open'); showToast('Water sizes saved');
+      });
+      label();
+    })();
+    const NUMW = { a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, five: 5, paanch: 5, panch: 5, half: 0.5, aadha: 0.5, adha: 0.5 };
+    // How much water does this line say? { ml, ok, why }  why: 'none' (no amount), 'unit' (a small number with no unit), 'range'
+    function parseWaterAmount(text) {
+      const t = ' ' + String(text || '').toLowerCase()
+        .replace(/\b\d{1,2}:\d{2}\s*(?:am|pm|a\.m\.|p\.m\.)?/g, ' ')
+        .replace(/\b\d{1,2}\.\d{2}\s*(?:am|pm|a\.m\.|p\.m\.)/g, ' ')
+        .replace(/\b(?:at|by|@)\s*\d{1,2}\b(?:\s*(?:am|pm))?/g, ' ')
+        .replace(/\b\d{1,2}\s*(?:am|pm)\b/g, ' ') + ' ';
+      const U = waterUnits();
+      const re = /(?<![a-z])(\d+(?:\.\d+)?|a|an|one|two|three|four|five|half|ek|do|teen|char|paanch|panch|aadha|adha)?\s*(ml|millilit(?:er|re)s?|lit(?:er|re)s?|ltr|l|glass(?:es)?|cups?|katoris?|bottles?)\b/g;
+      let total = 0, found = false, m;
+      while ((m = re.exec(t))) {
+        const u = /^m/.test(m[2]) ? 'ml' : /^(l|lit|ltr)/.test(m[2]) ? 'l' : /^g/.test(m[2]) ? 'glass' : /^c/.test(m[2]) ? 'cup' : /^k/.test(m[2]) ? 'katori' : 'bottle';
+        const n = m[1] == null ? null : (NUMW[m[1]] != null ? NUMW[m[1]] : parseFloat(m[1]));
+        if (u === 'ml' || u === 'l') { if (n == null || NUMW[m[1]] != null && m[1] !== 'half') continue; total += u === 'ml' ? n : n * 1000; found = true; }
+        else { if (u === 'bottle' && !U.bottle) return { ml: 0, ok: false, why: 'bottle' }; total += (n == null ? 1 : n) * U[u]; found = true; }
+      }
+      if (!found) {
+        const bare = /(?:^|[^\d.])(\d{1,4})(?![\d.]*\d)/.exec(t.replace(/\b\d+(?:\.\d+)?\s*(?:kg|g)\b/g, ' '));
+        if (!bare) return { ml: 0, ok: false, why: 'none' };
+        const n = +bare[1];
+        if (n < WATER_MIN_ML) return { ml: n, ok: false, why: 'unit' };
+        total = n;
+      }
+      total = Math.round(total);
+      return { ml: total, ok: total >= WATER_MIN_ML && total <= WATER_MAX_ML, why: total >= WATER_MIN_ML && total <= WATER_MAX_ML ? '' : 'range' };
+    }
+
+    // Every category whose KEYWORDS match this line, in priority order (detectCategory returns the first one).
+    function matchedCats(text) {
+      const clean = (text || '').trim().toLowerCase(), out = [];
+      for (const catId of KEYWORD_PRIORITY) {
+        const target = catId === 'medicines' ? clean.replace(/\bice\s+cream\b/g, ' ') : clean;
+        if ((KEYWORDS[catId] || []).some(kw => keywordMatches(target, kw))) out.push(catId);
+      }
+      return out;
+    }
+    // Category for quick sort: only when exactly one visible category matches. Otherwise null (the AI decides).
+    function localCat(text) {
+      const t = String(text || '').trim();
+      if (!t || t.length > 160 || REL_RE.test(t)) return null;
+      const cats = matchedCats(t);
+      if (cats.length !== 1) return null;
+      const d = CATEGORIES.find(c => c.id === cats[0]);
+      return d && !d.hidden ? cats[0] : null;
+    }
+
+    const NEG_RE = /\b(not|never|skip|skipped|skipping|forgot|forget|missed|miss|without|didn'?t|did not|don'?t|nahi|nahin|nhi|bhool|bhul|bhoola)\b|\bno\b/i;
+    const DAYW_RE = /\b(yesterday|last night|day before|kal|parso)\b/i;
+    const QUEST_RE = /\?|^\s*(how|what|when|why|which|where|should|can|could|is|are|kya|kab|kaise|kitna)\b/i;
+    // Sentences about feelings or cause and effect are for the AI, not for keyword matching.
+    const REL_RE = /\b(felt|feel|feeling|after|before|because|while|since|during|due to|made me|makes me)\b/i;
+    const CMD_RE = /\b(?:change|edit|set|turn|switch|move|update|delete|remove|erase|rename|cancel|hide|enable|disable|undo|correct|fix)\b|\b(?:wake|sleep|bed|breakfast|lunch|dinner)\s*(?:time|goal)\b|\bwater\s+(?:goal|plan)\b|\b(?:goal|settings?|theme|signals?|categor(?:y|ies)|text size|copy button|vibration)\b/i;
+    const COMPOUND_RE = /\b(and|then|also|aur)\b|[,;&+]/i;
+    const REM_LEAD = /^(?:remind me to|remind me|reminder to)\s+/i;
+    const TODO_LEAD = /^(?:to-?do:?\s*|to do:?\s*|need to\s+|have to\s+|remember to\s+|don'?t forget to\s+)|^(?=(?:buy|call)\b)/i;
+    function stripWhenBits(s) {
+      return String(s || '')
+        .replace(/\b(?:at|by|@)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?/gi, ' ')
+        .replace(/\b\d{1,2}[:.]\d{2}\s*(?:am|pm|a\.m\.|p\.m\.)?/gi, ' ')
+        .replace(/\b\d{1,2}\s*(?:am|pm)\b/gi, ' ')
+        .replace(/\b(today|tomorrow|tmrw|tonight|daily|every ?day)\b/gi, ' ')
+        .replace(/\s+/g, ' ').replace(/^[\s,.\-]+|[\s,.\-]+$/g, '');
+    }
+    // One line -> cards, or "not sure". { sure:true, items:[...], reply } | { sure:false, why, ask? }
+    function localParse(raw) {
+      const text = String(raw || '').trim().replace(/\s+/g, ' ');
+      const no = (why, ask) => ({ sure: false, why, ask: ask || '' });
+      if (!text) return no('empty');
+      if (text.length > 120 || text.split(' ').length > 10) return no('long line');
+      if (QUEST_RE.test(text)) return no('question');
+      if (REL_RE.test(text)) return no('feeling or cause in the sentence');
+      if (CMD_RE.test(text)) return no('a request to change something');
+      if (DAYW_RE.test(text)) return no('other day');
+      const times = window.__nlpTimes ? window.__nlpTimes(text) : [];
+      const distinct = Array.from(new Set(times.map(f => f.time)));
+      if (distinct.length > 1 || times.some(f => f.ambiguous)) return no('time not clear');
+
+      let m = REM_LEAD.exec(text);
+      if (m) {
+        if (COMPOUND_RE.test(text)) return no('more than one thing');
+        if (!distinct.length) return no('reminder without a time');
+        const label = stripWhenBits(text.slice(m[0].length)).replace(/^to\s+/i, '');
+        if (!label) return no('reminder without a name');
+        const p = { cat: 'reminder', text: label.slice(0, 40), time: distinct[0], repeat: /\b(daily|every ?day)\b/i.test(text) ? 'daily' : 'today', replaces: '', remove: false, day: 'today', status: 'pending' };
+        if (window.__nlpFix) window.__nlpFix(p, text, 1);
+        return { sure: true, items: [p], reply: 'I will remind you to ' + p.text + ' at ' + p.time + '. Okay?' };
+      }
+      m = TODO_LEAD.exec(text);
+      if (m) {
+        if (COMPOUND_RE.test(text) || NEG_RE.test(text)) return no('more than one thing');
+        const label = stripWhenBits(text.slice(m[0].length));
+        if (label.length < 3) return no('to-do without a name');
+        const p = { cat: 'todo', text: label.slice(0, 80), when: 'today', time: distinct[0] || '', day: 'today', status: 'pending' };
+        if (window.__nlpFix) window.__nlpFix(p, text, 1);
+        return { sure: true, items: [p], reply: 'I will add "' + p.text + '" to your to-dos. Okay?' };
+      }
+
+      if (NEG_RE.test(text)) return no('negation');
+      const cats = matchedCats(text);
+      if (cats.length !== 1) return no(cats.length ? 'more than one category' : 'no keyword matched');
+      const cat = cats[0], def = CATEGORIES.find(c => c.id === cat);
+      if (!def || def.hidden) return no('hidden category');
+      let body = text;
+      if (cat === 'water') {
+        const w = parseWaterAmount(text);
+        if (!w.ok) return no('water amount', waterAsk(w.why, w.ml));
+        body = 'water ' + w.ml + 'ml';
+      } else if (cat === 'weight') {
+        const mw = /(\d{2,3}(?:\.\d+)?)\s*kg/i.exec(text);
+        if (!mw || +mw[1] < 20 || +mw[1] > 300) return no('weight not clear');
+      } else if (cat !== 'sleep') {
+        body = stripWhenBits(text) || text;
+      }
+      const time = distinct[0] || getCurrentHHMM();
+      return { sure: true, items: [{ cat, text: body, time, day: 'today', status: 'pending' }], reply: 'I will add "' + body + '" to ' + def.name + (distinct.length ? ' at ' + time : '') + '. Okay?' };
+    }
+
+    // ---- what the AI needs for this message (so the request stays small) ----
+    function chatNeeds() {
+      const us = chatHistory.filter(m => m.role === 'user').slice(-3).map(m => m.text).join(' ').toLowerCase();
+      return {
+        water: /water|paani|pani|glass|katori|bottle|\bml\b|litre|thirst|hydrat|drink|urine|sip|stool|constipat|fibre|fiber/.test(us),
+        todo: /to-?do|remind|remember|forget|need to|have to|should|must|want to|will |going to|plan|task|tomorrow|next week|this week|buy|call|appointment|every ?day|daily/.test(us),
+        plan: !!window.__planMode || /\bplan\b|goal|habit|gain |lose |in a year|in \d+ (weeks?|months?)/.test(us),
+        app: /\b(how|where|which|open|show|find|setting|button|screen|feature|leaderboard|snippet|backup|theme|what is)\b/.test(us),
+        history: /yesterday|last (night|week)|week|days|average|trend|so far|compare|usually/.test(us),
+        gudlax: /gudlax|syrup|laxative/.test(us),
+        act: /\b(change|edit|set|turn|switch|move|update|delete|remove|rename|correct|cancel|hide|enable|disable|undo|fix)\b|\b(wake|sleep|bed|breakfast|lunch|dinner)\s*(time|goal)|goal|signal|thirst|dark urine|settings?|theme|copy button|text size|vibration|sound|dynamic|water plan|my name|bottle|katori|glass size|categor/.test(us)
+      };
+    }
+
+    // ---- check every AI answer before cards are shown ----
+    function nearNow(hhmm) {
+      const a = timeToSortMinutes(hhmm), b = timeToSortMinutes(getCurrentHHMM());
+      return Math.abs(a - b) <= 15;
+    }
+    function cardTimesOk(out, userText, cards) {
+      if (!window.__timesMatch) return true;
+      const ut = window.__timesIn ? window.__timesIn(userText) : [];
+      const userOk = !ut.length || cards.every(c => !c.time || ut.indexOf(c.time) >= 0 || nearNow(c.time));
+      return userOk && window.__timesMatch(out.reply, cards);
+    }
+    // Returns { bad, debug } (wrong shape), { ask, debug } (ask the user, show no cards) or { ok, entries }.
+    function checkChatOut(out, userText) {
+      const bad = d => ({ bad: true, debug: 'wrong shape: ' + d });
+      if (!out || typeof out !== 'object' || Array.isArray(out)) return bad('not an object');
+      if (typeof out.reply !== 'string' || !out.reply.trim() || out.reply.length > 1500) return bad('reply');
+      for (const k of ['entries', 'todos', 'reminders']) {
+        if (out[k] != null && (!Array.isArray(out[k]) || out[k].length > 10)) return bad(k);
+      }
+      if (out.action != null && !['propose', 'add_pending', 'none'].includes(out.action)) return bad('action');
+      for (const e of (out.entries || [])) {
+        if (!e || typeof e !== 'object' || typeof e.text !== 'string' || typeof e.category !== 'string' || e.text.length > 300) return bad('entry');
+        if (e.time != null && typeof e.time !== 'string') return bad('entry time');
+      }
+      if (out.actions != null && (!Array.isArray(out.actions) || out.actions.length > 8 || out.actions.some(a => !a || typeof a !== 'object' || typeof a.name !== 'string' || (a.args != null && (typeof a.args !== 'object' || Array.isArray(a.args)))))) return bad('actions');
+      for (const e of (out.todos || [])) if (!e || typeof e.text !== 'string') return bad('to-do');
+      for (const e of (out.reminders || [])) if (!e || typeof e.label !== 'string') return bad('reminder');
+      if (out.action === 'add_pending') return { ok: true, entries: [] };
+
+      const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
+      const entries = (out.entries || []).filter(e => e.text.trim()).map(e => Object.assign({}, e, { text: e.text.trim() }));
+      const askTime = { ask: 'I am not sure about the time. What time should I use? For example "3:45 pm".' };
+      for (const e of entries) {
+        if (!ids.includes(e.category)) return { ask: 'I am not sure which category "' + e.text.slice(0, 40) + '" belongs to. Tell me the category, for example "food" or "medicines".', debug: 'unknown category "' + String(e.category).slice(0, 30) + '"' };
+        if (e.time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(e.time)) return Object.assign({ debug: 'bad time "' + e.time + '"' }, askTime);
+      }
+      const waters = entries.filter(e => e.category === 'water');
+      for (const e of waters) {
+        const w = parseWaterAmount(e.text);
+        if (!w.ok) return { ask: waterAsk(w.why, w.ml), debug: 'water "' + e.text.slice(0, 40) + '" -> ' + (w.why || 'bad') };
+        if (extractWaterMl(e.text) !== w.ml) e.text = 'water ' + w.ml + 'ml';
+      }
+      if (waters.length === 1) {
+        const uw = parseWaterAmount(userText);
+        if (uw.why === 'none' || (uw.ok && uw.ml !== extractWaterMl(waters[0].text))) return { ask: 'How much water was it? For example "250 ml" or "1 glass".', debug: 'water amount does not match what you wrote (' + (uw.ml || 'none') + ' vs ' + extractWaterMl(waters[0].text) + ')' };
+      }
+      return { ok: true, entries };
+    }
+
+    // =========================================================================
+    // 6d. AI v2 part 2: the AI knows the site and proposes changes as confirm cards.
+    // The AI can only name actions from AI_ACTIONS. Every action checks its inputs twice
+    // (when the card is made, and again when you tap Apply). Nothing changes without your tap.
+    // =========================================================================
+    // "6:45 am", "6.45pm", "06:45", "18:30", or a bare "6:45" (field decides: sleep and dinner are evening, lunch 1-4 is afternoon). Returns HH:MM or null.
+    const BARE_PM = { bed: h => (h >= 1 && h <= 11 ? h + 12 : h === 12 ? 0 : h), dinner: h => (h >= 1 && h <= 11 ? h + 12 : h), lunch: h => (h >= 1 && h <= 4 ? h + 12 : h) };
+    function clock(v, field) {
+      const m = /^(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?\s*(?:([ap])\.?\s*m\.?)?$/i.exec(String(v == null ? '' : v).trim());
+      if (!m) return null;
+      let h = +m[1]; const mi = m[2] == null ? 0 : +m[2], ap = m[3] ? m[3].toLowerCase() : '';
+      if (mi > 59) return null;
+      if (ap) { if (h < 1 || h > 12) return null; h = (h % 12) + (ap === 'p' ? 12 : 0); }
+      else { if (h > 23) return null; if (!(/^0\d/.test(m[1]) || h >= 13 || h === 0) && BARE_PM[field]) h = BARE_PM[field](h); }
+      return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+    }
+    // A bare "8:15" for an existing entry: take the reading closest to the time it has now.
+    function timeNear(raw, old) {
+      const s = String(raw).trim();
+      if (/[ap]\.?\s*m/i.test(s) || /^0\d/.test(s)) return clock(s);
+      const c = clock(s); if (!c) return null;
+      const h = +c.slice(0, 2); if (h === 0 || h >= 13) return c;
+      const a = String(h % 12).padStart(2, '0') + c.slice(2), b = String(h % 12 + 12).padStart(2, '0') + c.slice(2);
+      return isHHMM(old) ? (Math.abs(hmMin(a) - hmMin(old)) <= Math.abs(hmMin(b) - hmMin(old)) ? a : b) : c;
+    }
+    const isHHMM = v => typeof v === 'string' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(v.trim());
+    const padT = v => String(v).trim().padStart(5, '0');
+    const hmMin = v => { const p = String(v).split(':'); return (+p[0]) * 60 + (+p[1]); };
+    const lsv = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const SIG_LABELS = { urine: ['Whitish', 'Light', 'Yellow', 'Dark'], thirst: ['None', 'A little', 'Very'], lips: ['Fine', 'Dry'], headache: ['No', 'Yes'], tired: ['No', 'Yes'], sweat: ['Little', 'Some', 'Heavy'] };
+    const SIG_NAMES = { urine: 'Urine colour', thirst: 'Thirst', lips: 'Lips', headache: 'Headache', tired: 'Tired', sweat: 'Sweat / activity' };
+    const WHEN_OK = ['today', 'tomorrow', 'week', '2weeks', 'month'];
+    const REPEAT_DAYS = { daily: [], weekdays: [1, 2, 3, 4, 5], weekends: [0, 6] };
+    const REPEAT_NAME = { daily: 'every day', weekdays: 'weekdays', weekends: 'weekends' };
+    const dayName = k => (k === getTodayKey() ? 'today' : 'yesterday');
+
+    // Display settings that live on this phone. They are changed through the same controls you tap in Settings.
+    const UI_SET = {
+      theme: { name: 'Theme', vals: ['forest', 'volcano', 'himalaya'], get: () => document.body.classList.contains('theme-volcano') ? 'volcano' : document.body.classList.contains('theme-himalaya') ? 'himalaya' : 'forest',
+        set: v => { const b = document.querySelector('.theme-opt[data-theme="' + v + '"]'); if (b) b.click(); } },
+      text_size: { name: 'Text size', vals: ['normal', 'large', 'xlarge'], get: () => ({ '': 'normal', l: 'large', xl: 'xlarge' })[lsv('daily_log_ts_v1') || ''] || 'normal',
+        set: v => { for (let i = 0; i < 4 && UI_SET.text_size.get() !== v; i++) document.getElementById('set-ts-row').click(); } },
+      vibration: { name: 'Vibration', vals: ['on', 'off'], get: () => lsv('daily_log_haptics_v1') === 'off' ? 'off' : 'on',
+        set: v => { if (UI_SET.vibration.get() !== v) document.getElementById('set-hap-row').click(); } },
+      copy_button: { name: 'Show Copy button', vals: ['on', 'off'], get: () => document.body.classList.contains('no-copy') ? 'off' : 'on',
+        set: v => { const sw = document.getElementById('set-copy-sw'); sw.checked = v === 'on'; sw.dispatchEvent(new Event('change')); } },
+      water_sound: { name: 'Water sound', vals: ['on', 'off'], get: () => lsv('daily_log_sound_v1') === 'on' ? 'on' : 'off',
+        set: v => { if (UI_SET.water_sound.get() !== v) document.getElementById('set-snd-row').click(); } }
+    };
+    const ONOFF = { on: 'on', true: 'on', yes: 'on', show: 'on', enable: 'on', enabled: 'on', off: 'off', false: 'off', no: 'off', hide: 'off', disable: 'off', disabled: 'off' };
+    function uiValue(k, v) {
+      let s = String(v == null ? '' : v).toLowerCase().replace(/[\s_-]+/g, '');
+      if (k === 'text_size') s = s === 'extralarge' ? 'xlarge' : s === 'big' ? 'large' : s === 'default' ? 'normal' : s;
+      else if (k !== 'theme') s = ONOFF[s] || s;
+      return UI_SET[k].vals.includes(s) ? s : null;
+    }
+    function setStorage(key, val) { if (val === undefined) delete SETTINGS[key]; else SETTINGS[key] = val; }
+    // Remember some SETTINGS keys exactly as they are now; the returned function puts them back.
+    function keep(keys) {
+      const s = keys.map(k => [k, SETTINGS[k] === undefined ? undefined : JSON.stringify(SETTINGS[k])]);
+      return () => s.forEach(([k, v]) => setStorage(k, v === undefined ? undefined : JSON.parse(v)));
+    }
+    function refreshAll() { saveData(); saveSettings(); renderMain(); }
+    function findLog(ref) { const list = allData[ref.key]; if (!Array.isArray(list)) return null; const i = list.findIndex(e => e.id === ref.id); return i < 0 ? null : { list, i, e: list[i] }; }
+    function findTodo(ref) { const list = Array.isArray(SETTINGS.todos) ? SETTINGS.todos : []; const i = list.findIndex(t => t.id === ref.id); return i < 0 ? null : { list, i, t: list[i] }; }
+    function findRem(ref) { const list = (SETTINGS.reminders && SETTINGS.reminders.custom) || []; const i = list.findIndex(r => r.id === ref.id); return i < 0 ? null : { list, i, r: list[i] }; }
+    function todoRefresh() { saveSettings(); if (window.__todoRender) window.__todoRender(); if (window.__schedSoon) window.__schedSoon(); renderMain(); }
+    function remRefresh() { saveSettings(); if (window.__remRedraw) window.__remRedraw(); if (window.__schedSoon) window.__schedSoon(); }
+    function catRefresh() { saveSettings(); applyCategorySettings(); populateCategorySelect(); renderMain(); }
+    const NF = 'I could not find that. Ask me again.';
+
+    // name -> { needsId, plan(args) -> { err } | { title, detail, times?, run() -> undo() } }
+    const AI_ACTIONS = {
+      log_edit: { needsId: 'log', plan(a) {
+        const f = findLog(a.ref); if (!f) return { err: NF };
+        const hasText = a.text != null && String(a.text).trim() !== '', hasCat = a.category != null && a.category !== '', hasTime = a.time != null && a.time !== '';
+        if (!hasText && !hasCat && !hasTime) return { err: 'Nothing to change in that entry.' };
+        const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
+        if (hasCat && !ids.includes(a.category)) return { err: 'I am not sure which category you mean. Tell me the category name.' };
+        if (hasTime && !clock(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
+        let text = hasText ? String(a.text).trim() : f.e.text; const cat = hasCat ? a.category : f.e.cat, time = hasTime ? clock(a.time) : f.e.time;
+        if (text.length > 200) return { err: 'That text is too long (200 letters at most).' };
+        if (cat === 'water') {
+          const w = parseWaterAmount(text);
+          if (!w.ok) return { err: waterAsk(w.why, w.ml) };
+          if (extractWaterMl(text) !== w.ml) text = 'water ' + w.ml + 'ml';
+        }
+        const d = []; if (text !== f.e.text) d.push('"' + f.e.text + '" → "' + text + '"'); if (cat !== f.e.cat) d.push('category ' + f.e.cat + ' → ' + cat); if (time !== f.e.time) d.push('time ' + f.e.time + ' → ' + time);
+        if (!d.length) return { err: 'That entry already looks like that.' };
+        return { title: 'Change entry (' + dayName(a.ref.key) + ')', detail: d.join('; '), times: hasTime ? [time] : [], run() {
+          const g = findLog(a.ref); if (!g) throw new Error('gone'); const old = Object.assign({}, g.e);
+          g.list[g.i] = Object.assign({}, g.e, { text, cat, time }); refreshAll();
+          return () => { const h = findLog(a.ref); if (h) h.list[h.i] = old; };
+        } };
+      } },
+      log_delete: { needsId: 'log', plan(a) {
+        const f = findLog(a.ref); if (!f) return { err: NF };
+        return { title: 'Delete entry (' + dayName(a.ref.key) + ')', detail: '[' + f.e.cat + '] ' + f.e.time + ' ' + f.e.text, run() {
+          const g = findLog(a.ref); if (!g) throw new Error('gone'); const e = g.e, i = g.i, key = a.ref.key;
+          g.list.splice(i, 1); if (!g.list.length) delete allData[key]; refreshAll();
+          return () => { if (!Array.isArray(allData[key])) allData[key] = []; allData[key].splice(Math.min(i, allData[key].length), 0, e); };
+        } };
+      } },
+      todo_edit: { needsId: 'todo', plan(a) {
+        const f = findTodo(a.ref); if (!f) return { err: NF };
+        const hasText = a.text != null && String(a.text).trim() !== '', hasWhen = a.when != null && a.when !== '', hasTime = a.time != null && a.time !== '';
+        if (!hasText && !hasWhen && !hasTime) return { err: 'Nothing to change in that to-do.' };
+        if (hasWhen && !WHEN_OK.includes(a.when)) return { err: 'I am not sure when you mean. Say today, tomorrow, this week or this month.' };
+        const clear = hasTime && /^(none|no|clear|remove)$/i.test(String(a.time).trim());
+        if (hasTime && !clear && !clock(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
+        const text = hasText ? String(a.text).trim().slice(0, 140) : f.t.text, when = hasWhen ? a.when : f.t.when, time = hasTime ? (clear ? '' : clock(a.time)) : (f.t.time || '');
+        const d = []; if (text !== f.t.text) d.push('"' + f.t.text + '" → "' + text + '"'); if (when !== f.t.when) d.push('when ' + f.t.when + ' → ' + when); if (time !== (f.t.time || '')) d.push('time ' + (f.t.time || 'none') + ' → ' + (time || 'none'));
+        if (!d.length) return { err: 'That to-do already looks like that.' };
+        return { title: 'Change to-do', detail: d.join('; '), times: time && hasTime ? [time] : [], run() {
+          const g = findTodo(a.ref); if (!g) throw new Error('gone'); const old = Object.assign({}, g.t);
+          g.t.text = text; g.t.time = time; if (when !== old.when) { g.t.when = when; g.t.due = window.__todoDueFor ? window.__todoDueFor(when) : g.t.due; } todoRefresh();
+          return () => { const h = findTodo(a.ref); if (h) { h.list[h.i] = old; todoRefresh(); } };
+        } };
+      } },
+      todo_delete: { needsId: 'todo', plan(a) {
+        const f = findTodo(a.ref); if (!f) return { err: NF };
+        return { title: 'Delete to-do', detail: '"' + f.t.text + '"', run() {
+          const g = findTodo(a.ref); if (!g) throw new Error('gone'); const t = g.t, i = g.i; g.list.splice(i, 1); todoRefresh();
+          return () => { if (!Array.isArray(SETTINGS.todos)) SETTINGS.todos = []; SETTINGS.todos.splice(Math.min(i, SETTINGS.todos.length), 0, t); todoRefresh(); };
+        } };
+      } },
+      reminder_edit: { needsId: 'rem', plan(a) {
+        const f = findRem(a.ref); if (!f) return { err: NF };
+        const hasLabel = a.label != null && String(a.label).trim() !== '', hasTime = a.time != null && a.time !== '', hasRep = a.repeat != null && a.repeat !== '', hasOn = typeof a.on === 'boolean';
+        if (!hasLabel && !hasTime && !hasRep && !hasOn) return { err: 'Nothing to change in that reminder.' };
+        if (hasTime && !clock(a.time)) return { err: 'I am not sure about the time. What time should it be?' };
+        if (hasRep && !REPEAT_DAYS[a.repeat]) return { err: 'I can repeat a reminder every day, on weekdays or on weekends.' };
+        const label = hasLabel ? String(a.label).trim().slice(0, 40) : f.r.label, time = hasTime ? clock(a.time) : f.r.time, days = hasRep ? REPEAT_DAYS[a.repeat] : (f.r.days || []), on = hasOn ? a.on : f.r.on !== false;
+        const d = []; if (label !== f.r.label) d.push('"' + f.r.label + '" → "' + label + '"'); if (time !== f.r.time) d.push('time ' + f.r.time + ' → ' + time);
+        if (hasRep && JSON.stringify(days) !== JSON.stringify(f.r.days || [])) d.push('repeat → ' + REPEAT_NAME[a.repeat]); if (on !== (f.r.on !== false)) d.push(on ? 'turn on' : 'turn off');
+        if (!d.length) return { err: 'That reminder already looks like that.' };
+        return { title: 'Change reminder', detail: '"' + f.r.label + '": ' + d.join('; '), times: hasTime ? [time] : [], run() {
+          const g = findRem(a.ref); if (!g) throw new Error('gone'); const old = Object.assign({}, g.r);
+          g.list[g.i] = Object.assign({}, g.r, { label, time, days, on }); remRefresh();
+          return () => { const h = findRem(a.ref); if (h) { h.list[h.i] = old; remRefresh(); } };
+        } };
+      } },
+      reminder_delete: { needsId: 'rem', plan(a) {
+        const f = findRem(a.ref); if (!f) return { err: NF };
+        return { title: 'Delete reminder', detail: '"' + f.r.label + '" at ' + f.r.time, run() {
+          const g = findRem(a.ref); if (!g) throw new Error('gone'); const r = g.r, i = g.i; g.list.splice(i, 1); remRefresh();
+          return () => { const l = ((SETTINGS.reminders = SETTINGS.reminders || {}).custom = SETTINGS.reminders.custom || []); l.splice(Math.min(i, l.length), 0, r); remRefresh(); };
+        } };
+      } },
+      set_times: { plan(a) {
+        const keys = ['wake', 'bed', 'breakfast', 'lunch', 'dinner'], given = keys.filter(k => a[k] != null && a[k] !== '');
+        if (!given.length) return { err: 'Tell me which time to change (wake, sleep, breakfast, lunch or dinner).' };
+        const norm = {};
+        for (const k of given) { norm[k] = clock(a[k], k); if (!norm[k]) return { err: 'I am not sure about the ' + (k === 'bed' ? 'sleep' : k) + ' time. What time should it be? For example "6:45 am".' }; }
+        const p = SETTINGS.profile || {}, mt = SETTINGS.mealTimes || {}, def = { breakfast: '08:30', lunch: '13:00', dinner: '20:30' };
+        const cur = { wake: p.wake || '', bed: p.bed || '', breakfast: mt.breakfast || def.breakfast, lunch: mt.lunch || def.lunch, dinner: mt.dinner || def.dinner };
+        const nx = Object.assign({}, cur); given.forEach(k => { nx[k] = norm[k]; });
+        if (!isHHMM(nx.wake) || !isHHMM(nx.bed)) return { err: 'I need both a wake-up time and a sleep time. Tell me the other one too.' };
+        if (nx.wake === nx.bed) return { err: 'Wake up and sleep cannot be the same time.' };
+        const wk = hmMin(nx.wake), ms = ['breakfast', 'lunch', 'dinner'].map(k => { const t = hmMin(nx[k]); return t < wk ? t + 1440 : t; });
+        if (!(ms[0] < ms[1] && ms[1] < ms[2])) return { err: 'Meals should be in order: breakfast, then lunch, then dinner (after you wake up).' };
+        const d = given.filter(k => nx[k] !== cur[k]).map(k => (k === 'bed' ? 'sleep' : k) + ' ' + (cur[k] || 'not set') + ' → ' + nx[k]);
+        if (!d.length) return { err: 'Those times are already set.' };
+        return { title: 'Change times', detail: d.join('; '), times: given.map(k => nx[k]), run() {
+          const back = keep(['profile', 'mealTimes']);
+          SETTINGS.profile = Object.assign({}, SETTINGS.profile, { wake: nx.wake, bed: nx.bed }); SETTINGS.mealTimes = { breakfast: nx.breakfast, lunch: nx.lunch, dinner: nx.dinner };
+          saveSettings(); renderMain(); if (window.__schedSoon) window.__schedSoon();
+          return () => { back(); saveSettings(); renderMain(); if (window.__schedSoon) window.__schedSoon(); };
+        } };
+      } },
+      set_water_goal: { plan(a) {
+        const v = Number(a.ml);
+        if (!Number.isFinite(v) || Math.round(v) !== v) return { err: 'I need the goal as a number of ml, from 500 to 6000.' };
+        if (v > 6000) return { err: v + ' ml is too high. The goal can be 500 to 6000 ml.' };
+        if (v < 500) return { err: v + ' ml is too low. The goal can be 500 to 6000 ml.' };
+        if (v === WATER_TARGET_ML) return { err: 'The goal is already ' + v + ' ml.' };
+        return { title: 'Change water goal', detail: WATER_TARGET_ML + ' ml → ' + v + ' ml', run() {
+          const old = WATER_TARGET_ML, set = x => { WATER_TARGET_ML = x; SETTINGS.waterTarget = x; const el = document.getElementById('set-water-val'); if (el) el.textContent = x; saveSettings(); renderMain(); };
+          set(v); return () => set(old);
+        } };
+      } },
+      water_plan: { plan(a) {
+        const on = a.on === true || a.on === 'true' ? true : a.on === false || a.on === 'false' ? false : null;
+        if (on === null) return { err: 'Do you want the dynamic water plan on or off?' };
+        const sw = !SETTINGS.wp2 || SETTINGS.wp2.on !== false;
+        if (on === sw) return { err: 'The dynamic water plan is already ' + (on ? 'on' : 'off') + '.' };
+        const p = SETTINGS.profile || {};
+        if (on && !(isHHMM(p.wake) && isHHMM(p.bed) && p.wake !== p.bed)) return { err: 'Set your wake-up and sleep times first, then I can turn the plan on.' };
+        return { title: 'Dynamic water plan', detail: (sw ? 'on' : 'off') + ' → ' + (on ? 'on' : 'off'), run() {
+          const back = keep(['wp2']);
+          SETTINGS.wp2 = SETTINGS.wp2 && typeof SETTINGS.wp2 === 'object' ? SETTINGS.wp2 : {}; SETTINGS.wp2.on = on; saveSettings(); renderMain();
+          return () => { back(); saveSettings(); renderMain(); };
+        } };
+      } },
+      signal_save: { plan(a) {
+        const labels = SIG_LABELS[a.kind]; if (!labels) return { err: 'I can save these body signals: thirst, urine colour, lips, headache, tired and sweat.' };
+        const lv = Number(a.level);
+        if (!Number.isInteger(lv) || lv < 0 || lv >= labels.length) return { err: 'I am not sure how strong that is. For ' + SIG_NAMES[a.kind].toLowerCase() + ' I can use: ' + labels.join(', ') + '.' };
+        if (!window.__wp2ui || !window.__wp2ui.setSignal) return { err: 'Body signals are not available right now.' };
+        return { title: 'Save body signal', detail: SIG_NAMES[a.kind] + ': ' + labels[lv], run() {
+          const back = keep(['wp2']);
+          window.__wp2ui.setSignal(a.kind, lv);
+          return () => { back(); saveSettings(); renderMain(); };
+        } };
+      } },
+      setting_set: { plan(a) {
+        const k = String(a.key || '').trim();
+        if (UI_SET[k]) {
+          const v = uiValue(k, a.value); if (v === null) return { err: UI_SET[k].name + ' can be: ' + UI_SET[k].vals.join(', ') + '.' };
+          const cur = UI_SET[k].get(); if (cur === v) return { err: UI_SET[k].name + ' is already ' + v + '.' };
+          return { title: UI_SET[k].name, detail: cur + ' → ' + v, run() { UI_SET[k].set(v); return () => UI_SET[k].set(cur); } };
+        }
+        if (k === 'your_name') {
+          const v = String(a.value == null ? '' : a.value).trim();
+          if (!v || v.length > 24) return { err: 'Your name must be 1 to 24 letters.' };
+          if (v === SETTINGS.name) return { err: 'That is already your name.' };
+          return { title: 'Your name', detail: (SETTINGS.name || 'not set') + ' → ' + v, run() {
+            const old = SETTINGS.name, set = x => { SETTINGS.name = x; const el = document.getElementById('set-name'); if (el) el.value = x || ''; saveSettings(); tickClock(); };
+            set(v); return () => set(old);
+          } };
+        }
+        if (k === 'bottle_size') {
+          const v = Number(a.value);
+          if (!Number.isInteger(v) || v < 100 || v > 5000) return { err: 'The bottle size must be a whole number between 100 and 5000 ml.' };
+          if (SETTINGS.bottleOpen) return { err: 'A bottle is open right now. Tap Finished or drop it first.' };
+          const cur = waterUnits().bottle; if (cur === v) return { err: 'Your bottle is already ' + v + ' ml.' };
+          return { title: 'My water bottle', detail: (cur ? cur + ' ml' : 'not set') + ' → ' + v + ' ml', run() {
+            const back = keep(['bottle']);
+            SETTINGS.bottle = { size: v }; saveSettings(); renderMain();
+            return () => { back(); saveSettings(); renderMain(); };
+          } };
+        }
+        const wm = /^water_size_(glass|cup|katori)$/.exec(k);
+        if (wm) {
+          const v = Number(a.value), n = wm[1];
+          if (!Number.isInteger(v) || v < 10 || v > 2000) return { err: 'A ' + n + ' must be a whole number between 10 and 2000 ml.' };
+          const cur = waterUnits()[n]; if (cur === v) return { err: 'Your ' + n + ' is already ' + v + ' ml.' };
+          return { title: 'Water size: ' + n, detail: cur + ' ml → ' + v + ' ml', run() {
+            const back = keep(['waterSizes']), u = waterUnits();
+            const lab = () => { const e = document.getElementById('set-wsz-val'), w = waterUnits(); if (e) e.textContent = 'Glass ' + w.glass + ' · Cup ' + w.cup + ' · Katori ' + w.katori; };
+            SETTINGS.waterSizes = { glass: u.glass, cup: u.cup, katori: u.katori }; SETTINGS.waterSizes[n] = v; saveSettings(); lab();
+            return () => { back(); saveSettings(); lab(); };
+          } };
+        }
+        return { err: 'I cannot change that from chat. Use Settings for it.' };
+      } },
+      category_rename: { plan(a) {
+        const c = CATEGORIES.find(x => x.id === a.id); if (!c) return { err: 'I am not sure which category you mean.' };
+        const name = String(a.name == null ? '' : a.name).trim();
+        if (!name || name.length > 24) return { err: 'A category name must be 1 to 24 letters.' };
+        if (CATEGORIES.some(x => x.id !== c.id && x.name.toLowerCase() === name.toLowerCase())) return { err: 'A category called "' + name + '" already exists.' };
+        if (name === c.name) return { err: 'It is already called that.' };
+        return { title: 'Rename category', detail: c.name + ' → ' + name, run() {
+          const back = keep(['catNames']);
+          SETTINGS.catNames = Object.assign({}, SETTINGS.catNames); SETTINGS.catNames[c.id] = name; catRefresh();
+          return () => { back(); catRefresh(); };
+        } };
+      } },
+      category_hide: { plan(a) {
+        const c = CATEGORIES.find(x => x.id === a.id); if (!c) return { err: 'I am not sure which category you mean.' };
+        if (c.id === 'water') return { err: 'Water is always on and cannot be hidden.' };
+        if (typeof a.hide !== 'boolean') return { err: 'Do you want to hide it or show it?' };
+        if (!!c.hidden === a.hide) return { err: c.name + ' is already ' + (a.hide ? 'hidden' : 'shown') + '.' };
+        return { title: a.hide ? 'Hide category' : 'Show category', detail: c.name, run() {
+          const back = keep(['catHidden']), h = (SETTINGS.catHidden || []).filter(x => x !== c.id); if (a.hide) h.push(c.id);
+          SETTINGS.catHidden = h; catRefresh();
+          return () => { back(); catRefresh(); };
+        } };
+      } },
+      category_add: { plan(a) {
+        const name = String(a.name == null ? '' : a.name).trim();
+        if (!name || name.length > 24) return { err: 'A category name must be 1 to 24 letters.' };
+        if (CATEGORIES.some(x => x.name.toLowerCase() === name.toLowerCase())) return { err: 'A category called "' + name + '" already exists.' };
+        if ((SETTINGS.catCustom || []).length >= 12) return { err: 'You already have 12 of your own categories.' };
+        let kws = Array.isArray(a.keywords) ? a.keywords.map(x => String(x).trim().toLowerCase()).filter(x => x.length >= 2 && x.length <= 20).slice(0, 8) : [];
+        if (!kws.length) kws = [name.toLowerCase()];
+        return { title: 'New category', detail: name + ' (words: ' + kws.join(', ') + ')', run() {
+          const id = 'c_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 10) + Math.floor(Math.random() * 900 + 100), back = keep(['catCustom']), old = (SETTINGS.catCustom || []).slice();
+          SETTINGS.catCustom = old.concat([{ id, name, color: CUSTOM_COLORS[old.length % CUSTOM_COLORS.length], keywords: kws }]); catRefresh();
+          return () => { back(); catRefresh(); };
+        } };
+      } }
+    };
+    const AI_ACTION_NAMES = Object.keys(AI_ACTIONS);
+    const ACTIONS_SCHEMA = { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING', enum: AI_ACTION_NAMES }, args: { type: 'OBJECT', properties: {
+      id: { type: 'STRING' }, text: { type: 'STRING' }, category: { type: 'STRING' }, time: { type: 'STRING' }, when: { type: 'STRING' }, label: { type: 'STRING' }, repeat: { type: 'STRING' }, on: { type: 'BOOLEAN' },
+      wake: { type: 'STRING' }, bed: { type: 'STRING' }, breakfast: { type: 'STRING' }, lunch: { type: 'STRING' }, dinner: { type: 'STRING' }, ml: { type: 'NUMBER' }, kind: { type: 'STRING' }, level: { type: 'NUMBER' },
+      key: { type: 'STRING' }, value: { type: 'STRING' }, name: { type: 'STRING' }, hide: { type: 'BOOLEAN' }, keywords: { type: 'ARRAY', items: { type: 'STRING' } } } } }, required: ['name', 'args'] } };
+
+    // ---- a short, current description of the site for the AI ----
+    let aiIdMap = {};
+    function buildSiteState() {
+      aiIdMap = {};
+      const p = SETTINGS.profile || {}, mt = SETTINGS.mealTimes || {}, u = waterUnits(), L = [];
+      const today = getTodayKey(), yest = shiftDateKey(today, -1);
+      L.push('SITE STATE (what is set right now; use these ids exactly):');
+      L.push('- name: ' + (SETTINGS.name || 'not set') + '; water goal ' + WATER_TARGET_ML + ' ml; bottle ' + (u.bottle ? u.bottle + ' ml' : 'not set') + '; glass ' + u.glass + ', cup ' + u.cup + ', katori ' + u.katori + ' ml');
+      L.push('- display: theme ' + UI_SET.theme.get() + ', text size ' + UI_SET.text_size.get() + ', vibration ' + UI_SET.vibration.get() + ', Copy button ' + UI_SET.copy_button.get() + ', water sound ' + UI_SET.water_sound.get());
+      L.push('- times: wake ' + (p.wake || 'not set') + ', sleep ' + (p.bed || 'not set') + ', breakfast ' + (mt.breakfast || '08:30') + ', lunch ' + (mt.lunch || '13:00') + ', dinner ' + (mt.dinner || '20:30'));
+      let plan = '';
+      try { const P = window.__wp2ui && window.__wp2ui.plan && window.__wp2ui.plan(); if (P) plan = '; today ' + (P.drunk || 0) + ' of ' + (P.goal || WATER_TARGET_ML) + ' ml' + (P.status ? ', ' + P.status : ''); } catch (e) {}
+      L.push('- dynamic water plan: ' + ((!SETTINGS.wp2 || SETTINGS.wp2.on !== false) ? 'on' : 'off') + plan);
+      const sig = ((SETTINGS.wp2 && SETTINGS.wp2.sig) || []).filter(s => s && Date.now() - s.at < 36 * 3600000 && SIG_LABELS[s.kind]).map(s => SIG_NAMES[s.kind] + ' ' + (SIG_LABELS[s.kind][s.v] || s.v));
+      L.push('- body signals: ' + (sig.length ? sig.join(', ') : 'none saved'));
+      const rems = ((SETTINGS.reminders && SETTINGS.reminders.custom) || []).slice(0, 12);
+      L.push('- reminders: ' + (rems.length ? '' : 'none'));
+      rems.forEach((r, i) => { const id = 'R' + (i + 1); aiIdMap[id] = { t: 'rem', id: r.id }; L.push('  ' + id + ' "' + r.label + '" at ' + r.time + ' ' + (r.days && r.days.length ? (r.days.join() === '1,2,3,4,5' ? 'weekdays' : r.days.join() === '0,6' ? 'weekends' : 'some days') : 'every day') + (r.on === false ? ' (off)' : '')); });
+      const tds = (Array.isArray(SETTINGS.todos) ? SETTINGS.todos : []).filter(t => !t.done).slice(0, 15);
+      L.push('- open to-dos: ' + (tds.length ? '' : 'none'));
+      tds.forEach((t, i) => { const id = 'T' + (i + 1); aiIdMap[id] = { t: 'todo', id: t.id }; L.push('  ' + id + ' "' + t.text + '" ' + t.when + (t.time ? ' at ' + t.time : '')); });
+      let n = 0; const logs = [];
+      [today, yest].forEach(k => sortEntries(getDayEntries(k)).forEach(e => { if (n >= 30) return; n++; const id = 'L' + n; aiIdMap[id] = { t: 'log', key: k, id: e.id }; logs.push('  ' + id + ' ' + (k === today ? 'today' : 'yesterday') + ' ' + e.time + ' [' + e.cat + '] ' + String(e.text).slice(0, 60)); }));
+      L.push('- logs (today and yesterday): ' + (logs.length ? '' : 'none')); logs.forEach(x => L.push(x));
+      return L.join('\n');
+    }
+    const ACTION_RULE = '26. CHANGES. You can propose changes as cards. The user taps Apply or Skip, so never say it is already done. Put them in "actions" as {name, args}. ' +
+      'Adding a log, to-do or reminder works as before (entries, todos, reminders). Allowed action names and their args: ' +
+      'log_edit {id,text,category,time}, log_delete {id}, todo_edit {id,text,when,time}, todo_delete {id}, reminder_edit {id,label,time,repeat,on}, reminder_delete {id}, ' +
+      'set_times {wake,bed,breakfast,lunch,dinner} (HH:MM), set_water_goal {ml}, water_plan {on}, signal_save {kind,level}, setting_set {key,value}, category_rename {id,name}, category_hide {id,hide}, category_add {name,keywords}. ' +
+      'Use ids exactly as in SITE STATE (L1, T1, R1). Only today and yesterday logs can be edited or deleted. Never invent an id. If you are not sure which item the user means, ask. ' +
+      'Signals: urine level 0 whitish, 1 light, 2 yellow, 3 dark; thirst 0 none, 1 a little, 2 very; lips 0 fine, 1 dry; headache 0 no, 1 yes; tired 0 no, 1 yes; sweat 0 little, 1 some, 2 heavy. ' +
+      'setting_set keys: your_name, bottle_size, water_size_glass, water_size_cup, water_size_katori (ml), copy_button, vibration, water_sound (on or off), text_size (normal, large, xlarge), theme (forest, volcano, himalaya). ' +
+      'EXAMPLES: "delete my last idli entry" -> actions [{"name":"log_delete","args":{"id":"L4"}}] with the id of that entry from SITE STATE. "change my wake time to 6:45 am" -> actions [{"name":"set_times","args":{"wake":"06:45"}}]. "edit the time of my breakfast to 8:15" -> find the breakfast entry in the logs and use log_edit {id,time:"08:15"}. If no entry matches, reply "I could not find that entry today or yesterday." ' +
+      'Use ONLY the action names above and ONLY the setting keys above. Times are HH:MM, 24-hour. ' +
+      'You cannot sign out, delete data or the account, import or export backups, change AI keys or sync, join groups or change alerts permission. If asked, say so in one short line and point to Settings. In your reply say what you will change and ask "Okay?".';
+
+    const ACTION_ALIAS = {
+      set_wake_time: ['set_times', 'wake'], change_wake_time: ['set_times', 'wake'], update_wake_time: ['set_times', 'wake'], set_wake: ['set_times', 'wake'], wake_time: ['set_times', 'wake'], set_wake_up_time: ['set_times', 'wake'],
+      set_sleep_time: ['set_times', 'bed'], change_sleep_time: ['set_times', 'bed'], update_sleep_time: ['set_times', 'bed'], set_bed_time: ['set_times', 'bed'], set_bedtime: ['set_times', 'bed'], change_bedtime: ['set_times', 'bed'],
+      set_breakfast_time: ['set_times', 'breakfast'], set_lunch_time: ['set_times', 'lunch'], set_dinner_time: ['set_times', 'dinner'],
+      set_meal_times: ['set_times', ''], set_meal_time: ['set_times', ''], change_times: ['set_times', ''], update_times: ['set_times', ''], set_time: ['set_times', ''], change_time: ['set_times', ''],
+      set_water_target: ['set_water_goal', 'ml'], change_water_goal: ['set_water_goal', 'ml'], update_water_goal: ['set_water_goal', 'ml'], set_goal: ['set_water_goal', 'ml'],
+      toggle_water_plan: ['water_plan', 'on'], set_water_plan: ['water_plan', 'on'], set_dynamic_water_plan: ['water_plan', 'on'],
+      edit_log: ['log_edit', ''], update_log: ['log_edit', ''], edit_entry: ['log_edit', ''], delete_log: ['log_delete', ''], remove_log: ['log_delete', ''], delete_entry: ['log_delete', ''], remove_entry: ['log_delete', ''],
+      edit_todo: ['todo_edit', ''], update_todo: ['todo_edit', ''], delete_todo: ['todo_delete', ''], remove_todo: ['todo_delete', ''],
+      edit_reminder: ['reminder_edit', ''], update_reminder: ['reminder_edit', ''], delete_reminder: ['reminder_delete', ''], remove_reminder: ['reminder_delete', ''],
+      update_setting: ['setting_set', ''], change_setting: ['setting_set', ''], set_setting: ['setting_set', '']
+    };
+    const TIME_FIELDS = { wake: 'wake', wake_time: 'wake', waketime: 'wake', wake_up: 'wake', wakeup: 'wake', wake_up_time: 'wake', sleep: 'bed', sleep_time: 'bed', sleeptime: 'bed', bed: 'bed', bedtime: 'bed', bed_time: 'bed', go_to_sleep: 'bed', breakfast: 'breakfast', breakfast_time: 'breakfast', lunch: 'lunch', lunch_time: 'lunch', dinner: 'dinner', dinner_time: 'dinner' };
+    const first = (...v) => v.find(x => x !== undefined && x !== null && x !== '');
+    // Tidy the AI's names and arguments (never widens what is allowed).
+    function normalizeAction(a) {
+      let name = String(a && a.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      let args = Object.assign({}, a && a.args && typeof a.args === 'object' ? a.args : {});
+      const al = ACTION_ALIAS[name];
+      if (al) { name = al[0]; if (al[1] && args[al[1]] === undefined) args[al[1]] = first(args.value, args.time, args.to, args.new_value, args.state); }
+      if (name === 'setting_set') {
+        const key = String(args.key == null ? first(args.name, args.setting) || '' : args.key).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'), val = first(args.value, args.val, args.to, args.time);
+        if (TIME_FIELDS[key]) { name = 'set_times'; args = { [TIME_FIELDS[key]]: val }; }
+        else if (key === 'water_goal' || key === 'daily_water_goal') { name = 'set_water_goal'; args = { ml: val }; }
+        else if (key === 'water_plan' || key === 'dynamic_water_plan') { name = 'water_plan'; args = { on: val }; }
+        else { args.key = key; args.value = val; }
+      }
+      if (name === 'set_times') Object.keys(args).forEach(k => { const f = TIME_FIELDS[k]; if (f && f !== k && args[f] === undefined) args[f] = args[k]; });
+      if (name === 'set_water_goal' && args.ml === undefined) args.ml = first(args.goal, args.value, args.amount, args.target);
+      if (name === 'water_plan') { const v = first(args.on, args.enabled, args.value, args.state); args.on = v === true || /^(on|true|yes|enable|enabled)$/i.test(String(v)) ? true : v === false || /^(off|false|no|disable|disabled)$/i.test(String(v)) ? false : v; }
+      if (name === 'signal_save') { if (args.kind === undefined) args.kind = first(args.signal, args.name); if (args.level === undefined) args.level = first(args.value, args.state); }
+      return { name, args };
+    }
+    // =========================================================================
+    // Common change requests are understood here with no AI call. Anything unclear goes to the AI.
+    // =========================================================================
+    const STOPW = new Set(['my', 'the', 'that', 'this', 'last', 'latest', 'recent', 'recently', 'entry', 'entries', 'log', 'logs', 'logged', 'line', 'item', 'just', 'one', 'time', 'from', 'for', 'today', 'yesterday', 'please', 'and', 'with', 'was', 'added', 'add', 'wrong', 'previous', 'newest', 'first', 'of', 'to', 'in', 'at', 'on', 'did', 'had', 'have', 'which', 'what']);
+    function resolveEntries(phrase) {
+      const p = String(phrase).toLowerCase();
+      const wantLast = /\b(last|latest|recent|recently|just|previous|newest)\b/.test(p);
+      const today = getTodayKey(), yest = shiftDateKey(today, -1);
+      const keys = /\byesterday\b/.test(p) ? [yest] : /\btoday\b/.test(p) ? [today] : [today, yest];
+      const toks = (p.match(/[a-z0-9]+/g) || []).filter(w => w.length >= 3 && !STOPW.has(w));
+      const list = []; keys.forEach(k => getDayEntries(k).forEach(e => list.push({ k, e })));
+      const cands = list.filter(x => toks.length ? toks.some(t => new RegExp('\\b' + t).test(String(x.e.text).toLowerCase()) || x.e.cat === t || (CATEGORIES.find(c => c.id === x.e.cat) || { name: '' }).name.toLowerCase().indexOf(t) === 0) : wantLast)
+        .sort((x, y) => (x.k === y.k ? 0 : x.k === today ? 1 : -1) || timeToSortMinutes(x.e.time) - timeToSortMinutes(y.e.time) || (x.e.createdAt || 0) - (y.e.createdAt || 0));
+      return { cands, wantLast, latest: cands[cands.length - 1] };
+    }
+    function cardFrom(name, args) {
+      const r = AI_ACTIONS[name].plan(args);
+      if (r.err) return { msg: 'I did not change anything. ' + r.err };
+      return { card: { cat: 'action', action: name, args, title: r.title, text: r.detail, time: '', day: 'today', status: 'pending' }, detail: r.detail };
+    }
+    const TIMEPAIR = /\b(wake(?:\s*up)?|sleep|bed(?:\s*time)?|bedtime|breakfast|lunch|dinner)(?:\s*time)?\s*(?:to|at|=|is)?\s*(\d{1,2}(?:\s*[:.]\s*\d{2})?\s*(?:[ap]\.?\s*m\.?)?)/gi;
+    // -> null (not a command I handle), { msg } (answer, nothing to apply) or { cards, reply }
+    function localCommand(raw) {
+      const t = String(raw || '').trim().replace(/\s+/g, ' ').replace(/^(?:(?:hey|hi|ok|okay|please|kindly|can you|could you|would you)[ ,]+)+/i, '');
+      if (!/^(?:please\s+)?(?:change|set|move|update|edit|make|turn|switch|delete|remove|erase|correct)\b/i.test(t)) return null;
+      const one = (name, args, verb) => { const c = cardFrom(name, args); return c.msg ? { msg: c.msg } : { cards: [c.card], reply: 'I will ' + (verb || 'change') + ': ' + c.detail + '. Okay?' }; };
+      // wake, sleep and meal times
+      const pairs = {}; let m; TIMEPAIR.lastIndex = 0;
+      while ((m = TIMEPAIR.exec(t))) { const f = TIME_FIELDS[m[1].toLowerCase().replace(/\s+/g, '_')] || (/^bed/i.test(m[1]) ? 'bed' : /^wake/i.test(m[1]) ? 'wake' : ''); if (f) pairs[f] = m[2].replace(/\s+/g, ''); }
+      if (Object.keys(pairs).length && !/^(?:please\s+)?(?:delete|remove|erase)\b/i.test(t) && !/\btime\s+(?:of|for)\b/i.test(t)) return one('set_times', pairs, 'change your times');
+      // water goal
+      m = /\b(?:water\s+)?goal\b.*?\b(?:to|at|=)\s*(\d[\d,.]*)\s*(ml|l|litres?|liters?)?/i.exec(t);
+      if (m) { let v = parseFloat(m[1].replace(/,/g, '')); if (m[2] && /^l/i.test(m[2])) v *= 1000; return one('set_water_goal', { ml: Math.round(v) }, 'change the water goal'); }
+      // dynamic water plan
+      m = /\b(?:turn|switch)\s+(on|off)\s+(?:the\s+|my\s+)?(?:dynamic\s+)?water\s+plan|\b(?:dynamic\s+)?water\s+plan\b.*\b(on|off)\b/i.exec(t);
+      if (m) return one('water_plan', { on: (m[1] || m[2]).toLowerCase() === 'on' }, 'change the water plan');
+      // display settings
+      const onoff = /\b(on|show|enable|enabled)\b/i.test(t) ? 'on' : /\b(off|hide|disable|disabled)\b/i.test(t) ? 'off' : '';
+      const ui = [[/copy\s*button/i, 'copy_button'], [/vibration|haptic/i, 'vibration'], [/water\s*sound|sound/i, 'water_sound']].find(x => x[0].test(t));
+      if (ui) return onoff ? one('setting_set', { key: ui[1], value: onoff }, 'change a setting') : { msg: 'Do you want ' + UI_SET[ui[1]].name + ' on or off?' };
+      m = /\btheme\b.*?\b(forest|volcano|himalaya)\b|\b(forest|volcano|himalaya)\b.*\btheme\b/i.exec(t);
+      if (m) return one('setting_set', { key: 'theme', value: (m[1] || m[2]).toLowerCase() }, 'change the theme');
+      m = /\b(?:text|font)\s*size\b.*?\b(normal|default|large|big|extra\s*large|xl)\b/i.exec(t);
+      if (m) return one('setting_set', { key: 'text_size', value: m[1] }, 'change the text size');
+      // a log entry: delete it, or change its time
+      const pick = (phrase, after) => {
+        const r = resolveEntries(phrase);
+        if (!r.cands.length) return null;
+        if (r.cands.length > 1 && !r.wantLast) return { msg: 'Which entry do you mean? ' + r.cands.slice(-3).reverse().map(x => '"' + x.e.text + '" (' + x.e.time + ', ' + (x.k === getTodayKey() ? 'today' : 'yesterday') + ')').join('; ') + '. Say "last" for the newest one.' };
+        const x = r.cands.length === 1 ? r.cands[0] : r.latest;
+        return after(x);
+      };
+      m = /^(?:please\s+)?(?:delete|remove|erase)\s+(.+)$/i.exec(t);
+      if (m && !/\b(reminders?|to-?dos?|tasks?|categor\w*|plan|goal|alerts?|theme|setting)\b/i.test(m[1])) {
+        return pick(m[1], x => one('log_delete', { ref: { t: 'log', key: x.k, id: x.e.id } }, 'delete'));
+      }
+      m = /^(?:please\s+)?(?:edit|change|move|update|set|correct)\s+(?:the\s+)?(?:time|timing)\s+(?:of|for)\s+(?:my\s+|the\s+)?(.+?)\s+to\s+(.+)$/i.exec(t) || /^(?:please\s+)?(?:edit|change|move|update|set|correct)\s+(?:my\s+|the\s+)?(.+?)\s+time\s+to\s+(.+)$/i.exec(t);
+      if (m) {
+        if (/\b(reminders?|to-?dos?|tasks?)\b/i.test(m[1])) return null;
+        return pick(m[1], x => { const nt = timeNear(m[2], x.e.time); return nt ? one('log_edit', { ref: { t: 'log', key: x.k, id: x.e.id }, time: nt }, 'change') : { msg: 'I am not sure about the time. What time should it be? For example "8:15 am".' }; });
+      }
+      return null;
+    }
+    const LOGCHG_RE = /^(?:please\s+)?(?:delete|remove|erase)\b|\b(?:edit|change|move|update|correct)\b[^.]*\b(?:entry|entries|log|logged)\b|\btime of my\b/i;
+
+    // ---- turn the AI's "actions" into cards (refusing anything not allowed) ----
+    function checkActions(list) {
+      const res = { cards: [], timeCards: [], refused: [] };
+      (Array.isArray(list) ? list : []).forEach(a => {
+        const n = normalizeAction(a), name = n.name, args = n.args, def = Object.prototype.hasOwnProperty.call(AI_ACTIONS, name) ? AI_ACTIONS[name] : null;
+        if (!def) { res.refused.push('I cannot do that from chat.'); res.debug = (res.debug || '') + ' unknown action "' + String(a && a.name).slice(0, 40) + '"'; return; }
+        if (def.needsId) {
+          const ref = aiIdMap[String(args.id || '')];
+          if (!ref || ref.t !== def.needsId) { res.refused.push(NF); return; }
+          args.ref = ref;
+        }
+        const r = def.plan(args);
+        if (r.err) { res.refused.push(r.err); return; }
+        res.cards.push({ cat: 'action', action: name, args, title: r.title, text: r.detail, time: '', day: 'today', status: 'pending' });
+        (r.times || []).forEach(t => res.timeCards.push({ time: t }));
+      });
+      return res;
+    }
+    // Apply: check again, then run. Returns nothing; sets the card status.
+    function aiRunAction(p) {
+      const def = Object.prototype.hasOwnProperty.call(AI_ACTIONS, p.action) ? AI_ACTIONS[p.action] : null;
+      const r = def ? def.plan(p.args) : { err: 'I cannot do that from chat.' };
+      if (r.err) { p.status = 'refused'; showToast(r.err); return; }
+      let undo = null;
+      try { undo = r.run(); } catch (e) { p.status = 'refused'; showToast('That changed in the meantime. Ask me again.'); return; }
+      p.status = 'added'; aiUndoPush(p, undo);
+    }
+
+    // ---- every applied change can be undone for 5 seconds ----
+    let aiUndoBatch = [], aiUndoTimer = null;
+    function aiUndoBar() {
+      let b = document.getElementById('ai-undo');
+      if (!b) { b = document.createElement('div'); b.id = 'ai-undo'; b.innerHTML = '<span></span><button type="button">Undo</button>'; document.body.appendChild(b); b.querySelector('button').addEventListener('click', () => aiUndoNow()); }
+      return b;
+    }
+    function aiUndoClose() { aiUndoBatch = []; clearTimeout(aiUndoTimer); const b = document.getElementById('ai-undo'); if (b) b.classList.remove('show'); }
+    function aiUndoPush(p, undo) {
+      if (typeof undo !== 'function') return;
+      aiUndoBatch.push({ p, undo });
+      const b = aiUndoBar(); b.querySelector('span').textContent = aiUndoBatch.length > 1 ? aiUndoBatch.length + ' changes made' : 'Done: ' + p.title;
+      b.classList.add('show'); clearTimeout(aiUndoTimer); aiUndoTimer = setTimeout(aiUndoClose, 5000);
+    }
+    function aiUndoNow() {
+      const items = aiUndoBatch.slice().reverse(); aiUndoClose();
+      items.forEach(x => { try { x.undo(); x.p.status = 'undone'; } catch (e) {} });
+      if (items.length) { saveData(); saveSettings(); renderMain(); renderChat(); showToast('Undone'); }
+    }
+    window.__aiUndoNow = aiUndoNow;
+
+    // Quick sorting of one line. Returns a category id, or null (reason in aiLastWhy: 'unsure', 'shape', or a network reason).
     async function aiClassify(text) {
       if (!getAiKey()) return null;
-      const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
+      const vis = CATEGORIES.filter(c => !c.hidden);
+      const ids = vis.map(c => c.id);
+      const lines = vis.map(c => '- ' + c.id + ': ' + c.name + (c.hint ? ' (' + c.hint + ')' : '') + ((KEYWORDS[c.id] || []).length ? '; words: ' + KEYWORDS[c.id].slice(0, 12).join(', ') : '')).join('\n');
       const prompt =
-        'You sort short personal health-diary lines into ONE category.\n' +
-        'Categories:\n' +
-        '- water: drinking water (e.g. "water 200", "1 glass")\n' +
-        '- food: meals, snacks, fruit, milk, curd, any eating\n' +
-        '- fibre: fibre supplements (Sunfiber, isabgol, psyllium, chia, Trulo, Lactifiber)\n' +
-        '- gudlax: Gudlax syrup / laxative syrup\n' +
-        '- stool: toilet / motion / stool details\n' +
-        '- medicines: medicines, tablets, iron, vitamins, probiotics, ointments, supplements (not fibre)\n' +
-        '- symptoms: pain, ulcer, acne, gas, bloating, itching, burning, blood, headache, anything feeling wrong\n' +
-        '- sleep: sleep or wake times\n' +
-        '- weight: body weight\n' +
-        '- notes: anything else\n' +
+        'You sort one short personal diary line into ONE of the user\'s own categories. The line may mix English with Hindi or Marathi words (katori, paani, sambar, chapati).\n' +
+        'Categories (answer with the id):\n' + lines + '\n' +
+        'If the line fits none of them, or is too unclear, answer "unsure". Do not guess.\n' +
         'Line: "' + text.replace(/"/g, "'") + '"';
       const raw = await aiGenerate({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 0,
           responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: { category: { type: 'STRING', enum: ids } },
-            required: ['category']
-          }
+          responseSchema: { type: 'OBJECT', properties: { category: { type: 'STRING', enum: ids.concat('unsure') } }, required: ['category'] }
         }
       }, AI_TIMEOUT_MS);
       if (!raw) return null;
       let cat = '';
-      try { cat = JSON.parse(raw).category; } catch (e) { cat = String(raw).trim().toLowerCase(); }
+      try { const j = JSON.parse(raw); cat = j && typeof j.category === 'string' ? j.category.trim() : ''; }
+      catch (e) { aiLastError = 'not valid JSON: ' + String(raw).slice(0, 60); aiLastWhy = 'shape'; return null; }
       if (ids.includes(cat)) return cat;
-      aiLastError = 'unexpected answer'; aiLastWhy = 'other';
+      if (cat === 'unsure') { aiLastError = 'AI was unsure'; aiLastWhy = 'unsure'; return null; }
+      aiLastError = 'unknown category "' + cat.slice(0, 30) + '"'; aiLastWhy = 'shape';
       return null;
     }
 
@@ -2777,7 +3361,8 @@
       '- Settings: your name, daily water goal, My water bottle, My plan (redo the setup questions), Categories (add, rename, hide), Theme, Weather sky, Text size, Vibration, Reminders, AI helper, Share as a picture, Invite a friend, Update app (shows the version), Send feedback, Backup and restore, Sign out.\n' +
       '- Alerts and invite links open the right screen in the app.';
 
-    function buildChatSystem() {
+    function buildChatSystem(need) {
+      need = need || chatNeeds();
       const dayKey = activeDateKey;
       const entries = sortEntries(getDayEntries(dayKey));
       const logged = entries.map(e => '- [' + e.cat + '] ' + e.time + ' ' + e.text).join('\n') || '(nothing logged yet)';
@@ -2791,20 +3376,20 @@
         'CATEGORIES (use the id):',
         cats,
         '',
-        'Keyword hints the app also uses for sorting: ' + JSON.stringify(KEYWORDS),
         'Water target is ' + WATER_TARGET_ML + ' ml per day. The day starts at 4 AM, so times from 00:00 to 03:59 belong to the previous day.',
         '',
         'RIGHT NOW (real clock): ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', time ' + getCurrentHHMM() + ' (24-hour), time zone ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'local') + '. Today in the app = ' + formatDisplayDate(getTodayKey()) + '.',
         'Date being logged in the app right now = ' + formatDisplayDate(dayKey) + (viewingPastDay ? ' (a PAST day the user opened)' : ' (today)') + '. Work out "yesterday", "last night", "this morning" and weekday names from these dates.',
         (SETTINGS.name ? 'The user\'s name is ' + SETTINGS.name + '.' : ''),
-        'Recent days (for context only): ' + [1, 2, 3].map(i => { const k = shiftDateKey(dayKey, -i); return formatDisplayDate(k) + ': water ' + getWaterTotal(getDayEntries(k)) + ' ml, ' + getDayEntries(k).length + ' entries'; }).join('; ') + '.',
+        need.history && 'Recent days (for context only): ' + [1, 2, 3].map(i => { const k = shiftDateKey(dayKey, -i); return formatDisplayDate(k) + ': water ' + getWaterTotal(getDayEntries(k)) + ' ml, ' + getDayEntries(k).length + ' entries'; }).join('; ') + '.',
         'Water drunk so far on this day: ' + getWaterTotal(entries) + ' ml.',
-        (window.__wp && !viewingPastDay ? window.__wp.summary() : ''),
+        (need.water && window.__wp && !viewingPastDay ? window.__wp.summary() : ''),
         'ALREADY LOGGED on this day:',
         logged,
-        'Gudlax taken last night (previous day): ' + yGud,
-        'OPEN TO-DOS (not done yet):\n' + (window.__todoSummary ? window.__todoSummary() : '(none)'),
-        (window.__aiCtx ? window.__aiCtx() : ''),
+        need.gudlax && 'Gudlax taken last night (previous day): ' + yGud,
+        need.act && buildSiteState(),
+        (need.todo && !need.act) && 'OPEN TO-DOS (not done yet):\n' + (window.__todoSummary ? window.__todoSummary() : '(none)'),
+        ((need.water || need.todo || need.plan || need.history) ? (window.__aiCtx ? window.__aiCtx() : '') : (window.__memCtx ? window.__memCtx() : '')),
         (window.__planMode ? '\nPLAN MODE IS ON. The user is here to plan a big goal, not to log. Act like a calm coach. Use rule 20: ask at most two short questions if you need the goal, the date or the starting point, otherwise build the plan now.' : ''),
         '',
         'RULES:',
@@ -2813,20 +3398,20 @@
         '3. If the user says yes/ok/add it/confirm about your last proposal, set action="add_pending" with empty entries. The app will save the pending ones.',
         '4. If you only need to ask something (for example the amount or time is missing) or just chat, set action="none" with empty entries.',
         '5. One entry per thing. Keep the user\'s own words and numbers. Never invent numbers, times or details. If the amount of water is missing, ask.',
-        '6. Water entries must look like "water 250ml". Convert: 1 glass = 200ml, 1 litre = 1000ml.',
+        '6. Water entries must look like "water 250ml". Convert with the user\'s own sizes: ' + waterUnitsText() + ', 1 litre = 1000ml. If the amount or the unit is unclear, ask. Never guess.',
         '7. Things the user did NOT do or skipped must also be saved, in the right category, with clear words, e.g. "iron tablet NOT taken" in medicines, "skipped lunch" in food. Never write ml in these.',
         '8. "time" is HH:MM in 24-hour format. Use the time the user says. If they give none, use the time now. If they say last night or yesterday, set day="yesterday", otherwise day="today".',
         '9. Do not add anything already in the ALREADY LOGGED list unless the user clearly wants it again.',
         '10. Use "notes" only if nothing else fits.',
-        '11. STAY IN SCOPE (typos and plain questions about the user\'s own words are never out of scope). You only help with this Daily Log: logging entries, the user\'s water, food, fibre, medicines, symptoms, stool, sleep and weight, their goals and streaks, and simple routine tips based on their own log. For anything else (news, coding, homework, general chat, other apps) reply with one short friendly line like "I can only help with your Daily Log." and set action="none".',
-        '12. Timing advice (for example "when should I drink water?"): look at the time now, the last water entry, and the meals logged today. Suggest small amounts (about 150 to 250 ml) spaced through the day, small sips close to a meal, and a proper glass about 30 to 45 minutes after a meal. Always say the reason in one short sentence. Never go over the daily target by a lot.',
+        '11. STAY IN SCOPE (typos and plain questions about the user\'s own words are never out of scope). You only help with this Daily Log: logging entries, the user\'s water, food, fibre, medicines, symptoms, stool, sleep and weight, their goals and streaks, and simple routine tips based on their own log. Changing, editing or deleting the user\'s own logs, to-dos, reminders, categories, times and app settings is IN SCOPE (see rule 26). For anything else (news, coding, homework, general chat, other apps) reply with one short friendly line like "I can only help with your Daily Log." and set action="none".',
+        need.water && '12. Timing advice (for example "when should I drink water?"): look at the time now, the last water entry, and the meals logged today. Suggest small amounts (about 150 to 250 ml) spaced through the day, small sips close to a meal, and a proper glass about 30 to 45 minutes after a meal. Always say the reason in one short sentence. Never go over the daily target by a lot.',
         '13. You are not a doctor. Do not diagnose. If the user reports blood, strong pain or something worrying, tell them in one short line to talk to a doctor, and still log it.',
         '14. If you are unsure what the user means or a time or amount is missing, ask ONE short question instead of guessing.\n' +
-        '15. Water needs differ by person. Dark yellow or orange urine means drink more now. Pale or clear urine means they are well hydrated, so no extra water is needed. Constipation or hard stool needs steady water through the day (plus fibre), not one big drink. Heavy activity or heat means more. Use only what the person has logged or said, and never diagnose. For anything serious, suggest seeing a doctor.',
-        '16. TO-DO LIST. Things the user WANTS or NEEDS to do later are plans, not logs: chores, buying things, learning, appointments, "I should", "need to", "remember to", "tomorrow I will", "this week I want to". Put each one in "todos" (never in "entries"), one item per task, short plain words. "when" is one of: today, tomorrow, week (this week), 2weeks, month (this month). If they give a clock time, put it in "time" as HH:MM (24-hour), otherwise "" . Say in your reply where you will put it, like: "I will add buy bananas to your to-do for tomorrow. Okay?" Things already done go in "entries". Do not repeat tasks already in OPEN TO-DOS. If the user asks what is on their list, answer from OPEN TO-DOS in one or two short lines and set action="none" with empty entries and todos.',
-        '17. REMINDERS. If the user asks to be reminded, says they keep forgetting something, or describes a routine they want to keep (medicine, vitamin, stretching, a water habit), put it in "reminders" with a short "label", "time" (HH:MM, 24-hour) and "repeat" (daily, weekdays, weekends, today or tomorrow; today and tomorrow mean a one-time reminder). If they give no time, pick a sensible one (morning 08:30, evening 18:30, night 21:30) and say the time in your reply so they can change it. To change an existing reminder, set "replaces" to its exact label from REMINDERS SET, otherwise "". To stop or delete one ("stop my vitamin reminder", "remove the 9pm alert"), set "replaces" to its exact label and "remove" to true. Normally "remove" is false. Never create reminders the user did not ask for or hint at.',
-        '18. FIRST decide, for each thing the user says: DONE (past or just now: entries), PLAN (future, want, need, should, will, going to: todos), REMINDER (remind me, I forget, every day at: reminders), or QUESTION (answer in the reply). One message can hold several. Never put a plan in entries or a done thing in todos.',
-        '19. EXAMPLES (user says -> you return):\n' +
+        need.water && '15. Water needs differ by person. Dark yellow or orange urine means drink more now. Pale or clear urine means they are well hydrated, so no extra water is needed. Constipation or hard stool needs steady water through the day (plus fibre), not one big drink. Heavy activity or heat means more. Use only what the person has logged or said, and never diagnose. For anything serious, suggest seeing a doctor.',
+        need.todo && '16. TO-DO LIST. Things the user WANTS or NEEDS to do later are plans, not logs: chores, buying things, learning, appointments, "I should", "need to", "remember to", "tomorrow I will", "this week I want to". Put each one in "todos" (never in "entries"), one item per task, short plain words. "when" is one of: today, tomorrow, week (this week), 2weeks, month (this month). If they give a clock time, put it in "time" as HH:MM (24-hour), otherwise "" . Say in your reply where you will put it, like: "I will add buy bananas to your to-do for tomorrow. Okay?" Things already done go in "entries". Do not repeat tasks already in OPEN TO-DOS. If the user asks what is on their list, answer from OPEN TO-DOS in one or two short lines and set action="none" with empty entries and todos.',
+        need.todo && '17. REMINDERS. If the user asks to be reminded, says they keep forgetting something, or describes a routine they want to keep (medicine, vitamin, stretching, a water habit), put it in "reminders" with a short "label", "time" (HH:MM, 24-hour) and "repeat" (daily, weekdays, weekends, today or tomorrow; today and tomorrow mean a one-time reminder). If they give no time, pick a sensible one (morning 08:30, evening 18:30, night 21:30) and say the time in your reply so they can change it. To change an existing reminder, set "replaces" to its exact label from REMINDERS SET, otherwise "". To stop or delete one ("stop my vitamin reminder", "remove the 9pm alert"), set "replaces" to its exact label and "remove" to true. Normally "remove" is false. Never create reminders the user did not ask for or hint at.',
+        need.todo && '18. FIRST decide, for each thing the user says: DONE (past or just now: entries), PLAN (future, want, need, should, will, going to: todos), REMINDER (remind me, I forget, every day at: reminders), or QUESTION (answer in the reply). One message can hold several. Never put a plan in entries or a done thing in todos.',
+        need.todo && '19. EXAMPLES (user says -> you return):\n' +
         'a) "had 2 idli and sambar at 8" -> entries [food "2 idli with sambar" 08:00], todos [], reminders [].\n' +
         'b) "need to buy bananas tomorrow" -> todos [buy bananas, tomorrow], entries [], reminders [].\n' +
         'c) "I keep forgetting vitamin C" -> reminders [label "Vitamin C", 08:30, daily], reply: "I will remind you about Vitamin C every day at 8:30. Okay?"\n' +
@@ -2836,18 +3421,19 @@
         'g) "what do I have today?" -> action none, answer from OPEN TO-DOS in one or two short lines.\n' +
         'h) "move my vitamin reminder to 9" -> reminders [label "Vitamin C", 09:00, same repeat, replaces "Vitamin C"].\n' +
         'i) "stop the vitamin reminder" -> reminders [label "Vitamin C", replaces "Vitamin C", remove true].',
-        '20. PLANS (big goals over weeks or months, like gaining weight, finishing a course, building a habit). When the user clearly asks for a plan for a goal, or PLAN MODE is on, fill "plan" with: "title" (2 to 5 words), "why" (one line), "how" (2 to 3 short sentences: the way to reach it), "due" (the goal date as YYYY-MM-DD, or ""), "replaces" (exact title of an existing plan in PLANS to change, else ""), and 4 to 9 "steps", each a small action with its own "due" date (YYYY-MM-DD) from today up to the goal date, the first step due today or tomorrow. Fit the steps to the user\'s real routine from their log. Never put plan steps in todos or entries. In "reply" say in one or two short lines what the plan is and ask "Add this plan?". If the goal, the date or the starting point is unclear, ask at most TWO short questions first and leave "plan" empty.',
-        '21. THE APP. You know this app well (see APP GUIDE). When the user asks how to do something or where something is, answer in one or two short steps using the exact names of buttons and screens, and set "open" to the screen that helps (todo, plans, reminders, leaderboard, settings, water, waterplan, bottle, snippets) so the app shows an Open button. Use waterplan when they ask when to drink, how much to drink next, or to plan or change their water timings. Otherwise set "open" to "none". Never say you cannot see the app.',
+        need.plan && '20. PLANS (big goals over weeks or months, like gaining weight, finishing a course, building a habit). When the user clearly asks for a plan for a goal, or PLAN MODE is on, fill "plan" with: "title" (2 to 5 words), "why" (one line), "how" (2 to 3 short sentences: the way to reach it), "due" (the goal date as YYYY-MM-DD, or ""), "replaces" (exact title of an existing plan in PLANS to change, else ""), and 4 to 9 "steps", each a small action with its own "due" date (YYYY-MM-DD) from today up to the goal date, the first step due today or tomorrow. Fit the steps to the user\'s real routine from their log. Never put plan steps in todos or entries. In "reply" say in one or two short lines what the plan is and ask "Add this plan?". If the goal, the date or the starting point is unclear, ask at most TWO short questions first and leave "plan" empty.',
+        need.app && '21. THE APP. You know this app well (see APP GUIDE). When the user asks how to do something or where something is, answer in one or two short steps using the exact names of buttons and screens, and set "open" to the screen that helps (todo, plans, reminders, leaderboard, settings, water, waterplan, bottle, snippets) so the app shows an Open button. Use waterplan when they ask when to drink, how much to drink next, or to plan or change their water timings. Otherwise set "open" to "none". Never say you cannot see the app.',
         '22. REMEMBER. When the user tells you something lasting about their own routine or preferences that helps you help them later (wake or sleep time, bottle size, a diet like vegetarian, a usual gym day, what they call a medicine), put it in "remember" as a very short fact in their words. Never remember health conditions, diagnoses, money, passwords, ID numbers or other people. Do not remember one-time things. Usually "remember" is empty.',
         '23. UNDERSTANDING. The user may mix English with Hindi or Marathi words (paani = water, khana = food, subah = morning, raat = night, neend = sleep, dawai or goli = medicine, pee liya = drank, kha liya = ate, nahi = no). Understand them and reply in simple English. "yes", "ok", "haan", "kar do", "add it" after your proposal all mean confirm. If a message could be DONE or PLAN, use the tense: "I will" or "need to" is a plan, "I did" or "had" is done. When you are not sure, ask one short question.',
         '24. TYPOS. The user types fast on a phone and often misspells words. Always work out the most likely word from the context and go on, for example gyn or gim = gym, wter = water, slp = sleep, tablt = tablet, brekfast = breakfast. NEVER ask what a word means when it is probably a typo, and never say a message is out of scope because of a typo. If the user asks "what is X" about a word from their own message, explain it in one short line and carry on with their goal.',
-        '25. PLAN MODE DETAILS. When the goal and a time frame are given (for example "gain 5 kg in a year"), build the plan right away. Start today. Do not ask when to start. Ask a question only if the goal itself is missing, and at most one. If the user gives two goals in one message, make ONE plan for the main goal and put the other as steps (gym is a good step for gaining weight), then mention it in the reply. Make the steps concrete and small: what to eat or do, how often, and when to check progress.',
-        APP_GUIDE
+        need.plan && '25. PLAN MODE DETAILS. When the goal and a time frame are given (for example "gain 5 kg in a year"), build the plan right away. Start today. Do not ask when to start. Ask a question only if the goal itself is missing, and at most one. If the user gives two goals in one message, make ONE plan for the main goal and put the other as steps (gym is a good step for gaining weight), then mention it in the reply. Make the steps concrete and small: what to eat or do, how often, and when to check progress.',
+        need.act && ACTION_RULE,
+        need.app && APP_GUIDE
       ].filter(Boolean).join('\n');
     }
 
     function chatContents() {
-      const msgs = chatHistory.filter(m => !m.local).slice(-16);
+      const msgs = chatHistory.filter(m => !m.local).slice(-12);
       while (msgs.length && msgs[0].role !== 'user') msgs.shift();
       return msgs.map(m => {
         let t = m.text;
@@ -2864,6 +3450,7 @@
     function fixTypos(t) { return String(t).replace(/[A-Za-z]+/g, w => { const k = TYPOS[w.toLowerCase()]; return k ? (w[0] === w[0].toUpperCase() && w.length > 1 && w[1] === w[1].toLowerCase() ? k[0].toUpperCase() + k.slice(1) : k) : w; }); }
 
     function addProposal(p) {
+      if (p.cat === 'action') { aiRunAction(p); return; }
       if (p.cat === 'todo') { if (window.__todoAdd) window.__todoAdd(p.text, p.when, p.time, p.due); p.status = 'added'; return; }
       if (p.cat === 'reminder') { if (window.__remAdd) window.__remAdd(p); p.status = 'added'; return; }
       if (p.cat === 'plan') { if (window.__planAdd) window.__planAdd(Object.assign({}, p.plan, { title: p.text })); p.status = 'added'; return; }
@@ -2902,18 +3489,18 @@
             const dayTag = p.day === 'yesterday' ? ' · yesterday' : '';
             let right;
             if (p.status === 'pending') {
-              right = '<button class="prop-btn add" data-m="' + mi + '" data-p="' + pi + '" data-act="add">Add</button>' +
+              right = '<button class="prop-btn add" data-m="' + mi + '" data-p="' + pi + '" data-act="add">' + (p.cat === 'action' ? 'Apply' : 'Add') + '</button>' +
                       '<button class="prop-btn skip" data-m="' + mi + '" data-p="' + pi + '" data-act="skip">Skip</button>';
             } else {
-              const label = p.status === 'added' ? '✓ Added' : (p.status === 'skipped' ? 'Skipped' : 'Replaced');
+              const label = p.status === 'added' ? (p.cat === 'action' ? '✓ Done' : '✓ Added') : p.status === 'skipped' ? 'Skipped' : p.status === 'undone' ? 'Undone' : p.status === 'refused' ? 'Not done' : 'Replaced';
               right = '<span class="prop-state">' + label + '</span>';
             }
-            return '<div class="prop' + (p.cat === 'plan' ? ' is-plan' : '') + (p.status === 'pending' ? ' editable' : '') + '"><div class="prop-main"><div class="prop-cat">' +
-              ((p.cat === 'todo' || p.cat === 'reminder' || p.cat === 'plan') && window.__propLabel ? escapeHtml(window.__propLabel(p)) : escapeHtml(c ? c.name : p.cat) + ' · ' + escapeHtml(p.time) + dayTag) +
+            return '<div class="prop' + (p.cat === 'plan' ? ' is-plan' : '') + (p.status === 'pending' && p.cat !== 'action' ? ' editable' : '') + '"><div class="prop-main"><div class="prop-cat">' +
+              (p.cat === 'action' ? escapeHtml(p.title) : (p.cat === 'todo' || p.cat === 'reminder' || p.cat === 'plan') && window.__propLabel ? escapeHtml(window.__propLabel(p)) : escapeHtml(c ? c.name : p.cat) + ' · ' + escapeHtml(p.time) + dayTag) +
               '</div><div class="prop-text">' + escapeHtml(p.text) + '</div>' +
               (p.cat === 'plan' && p.plan ? '<ol class="prop-steps">' + p.plan.steps.slice(0, 9).map(st => '<li>' + escapeHtml(st.text) + '</li>').join('') + '</ol>' : '') + '</div><div class="prop-actions">' + right + '</div></div>';
           }).join('') +
- (pending ? '<div class="prop-hint">Tap a line to fix it before adding.</div>' : '') +
+ (m.proposals.some(p => p.status === 'pending' && p.cat !== 'action') ? '<div class="prop-hint">Tap a line to fix it before adding.</div>' : (pending ? '<div class="prop-hint">Nothing changes until you tap Apply.</div>' : '')) +
           (pending > 1 ? '<button class="prop-all" data-m="' + mi + '" data-act="all">Add all (' + pending + ')</button>' : '') +
           '</div>';
         }
@@ -2943,10 +3530,38 @@
 
       if (window.__bottleChat) { const br = window.__bottleChat(text); if (br) { chatHistory.push({ role: 'model', local: true, text: br }); renderChat(); return; } }
 
+      // "yes / ok" about cards that are waiting: add them here, no AI call
+      if (/^(yes|yeah|yep|ok|okay|add it|add|confirm|haan|ha)[.! ]*$/i.test(text)) {
+        let n = 0;
+        chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') { addProposal(p); n++; } }));
+        if (n > 0) {
+          saveData(); renderMain(); showToast('Added ' + n + (n === 1 ? ' item' : ' items'));
+          chatHistory.push({ role: 'model', text: 'Done. Added ' + n + '.', debug: 'local, no AI call' });
+          renderChat(); return;
+        }
+      }
+      // common change requests are handled here with no AI call
+      const lcmd = localCommand(text);
+      if (lcmd) {
+        if (lcmd.cards) {
+          chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') p.status = 'replaced'; }));
+          chatHistory.push({ role: 'model', text: lcmd.reply, proposals: lcmd.cards, debug: 'local command, no AI call' });
+        } else chatHistory.push({ role: 'model', local: true, text: lcmd.msg, debug: 'local command, nothing changed' });
+        renderChat(); return;
+      }
+      // common lines are handled here with no AI call
+      const lp = localParse(fixTypos(text));
+      if (lp.sure) {
+        chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') p.status = 'replaced'; }));
+        chatHistory.push({ role: 'model', text: lp.reply, proposals: lp.items, debug: 'local parser, no AI call' });
+        renderChat(); return;
+      }
+      if (lp.ask) { chatHistory.push({ role: 'model', local: true, text: lp.ask, debug: 'local: ' + lp.why }); renderChat(); return; }
+
       if (!getAiKey() && window.__refreshAccess) { await Promise.race([window.__refreshAccess(false), sleep(7000)]); }
       if (!getAiKey()) {
         const why = window.__aiWhy ? window.__aiWhy() : '';
-        chatHistory.push({ role: 'model', local: true, text: why || 'AI is not set up on this phone yet. Ask the admin to switch AI on for your account, or add your own Groq or Gemini key in Settings > AI helper.' });
+        chatHistory.push({ role: 'model', local: true, text: why || 'AI is not switched on for your account yet. Ask the admin to switch it on.' });
         renderChat();
         return;
       }
@@ -2956,8 +3571,9 @@
       renderChat();
 
       const ids = CATEGORIES.filter(c => !c.hidden).map(c => c.id);
+      const needs = chatNeeds();
       const raw = await aiGenerate({
-        systemInstruction: { parts: [{ text: buildChatSystem() }] },
+        systemInstruction: { parts: [{ text: buildChatSystem(needs) }] },
         contents: chatContents(),
         generationConfig: {
           temperature: 0.1,
@@ -3006,6 +3622,7 @@
                   required: ['text', 'when', 'time']
                 }
               },
+              ...(needs.act ? { actions: ACTIONS_SCHEMA } : {}),
               entries: {
                 type: 'ARRAY',
                 items: {
@@ -3028,16 +3645,25 @@
       chatBusy = false;
       document.getElementById('chat-send-btn').disabled = false;
 
-      let out = null;
-      if (raw) { try { out = JSON.parse(raw); } catch (e) { out = null; } }
-      if (!out || typeof out.reply !== 'string') {
-        chatHistory.push({ role: 'model', local: true, text: aiFriendly(aiLastWhy), debug: aiLastError || 'no answer' });
-        try { console.debug('[ai debug]', aiLastError); localStorage.setItem('daily_log_ai_debug', aiLastError || ''); } catch (e) {}
+      let out = null, parseErr = '';
+      if (raw) { try { out = JSON.parse(raw); } catch (e) { out = null; parseErr = 'not valid JSON: ' + String(raw).slice(0, 80); } }
+      const chk = raw ? checkChatOut(out, text) : null;
+      if (!raw || chk.bad) {
+        // no answer at all -> the reason (busy, offline...). An answer with the wrong shape -> "Didn't get that".
+        const dbg = (raw ? (parseErr || chk.debug || 'wrong shape') : (aiLastError || 'no answer'));
+        chatHistory.push({ role: 'model', local: true, text: aiFriendly(raw ? 'shape' : aiLastWhy), debug: aiRouteInfo() + ' | ' + dbg });
+        try { console.debug('[ai debug]', dbg); localStorage.setItem('daily_log_ai_debug', dbg); } catch (e) {}
+        renderChat();
+        return;
+      }
+      if (chk.ask) {
+        chatHistory.push({ role: 'model', local: true, text: chk.ask, debug: aiRouteInfo() + ' | check: ' + (chk.debug || 'asked') });
         renderChat();
         return;
       }
 
-      const entries = Array.isArray(out.entries) ? out.entries.filter(e => e && typeof e.text === 'string' && e.text.trim()) : [];
+      const entries = chk.entries;
+      const act = out.action === 'add_pending' ? { cards: [], timeCards: [], refused: [] } : checkActions(out.actions);
       const remProps = (Array.isArray(out.reminders) ? out.reminders : []).filter(e => e && typeof e.label === 'string' && e.label.trim()).map(e => ({
         cat: 'reminder', text: e.label.trim().slice(0, 40), time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : '',
         repeat: ['daily', 'weekdays', 'weekends', 'today', 'tomorrow'].includes(e.repeat) ? e.repeat : 'daily', replaces: (e.replaces || '').trim(), remove: e.remove === true, day: 'today', status: 'pending'
@@ -3051,8 +3677,8 @@
       // time in the AI's own sentence, ask the user instead of guessing.
       if (out.action !== 'add_pending') {
         const noTime = remProps.some(p => !p.time && !p.remove);
-        const cards = todoProps.concat(remProps);
-        if (noTime || !window.__timesMatch || !window.__timesMatch(out.reply, cards)) {
+        const cards = entries.map(e => ({ time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : '' })).concat(todoProps, remProps, act.timeCards);
+        if (noTime || !window.__timesMatch || !cardTimesOk(out, text, cards)) {
           chatHistory.push({ role: 'model', local: true, text: 'I am not sure about the time. What time should I use? For example "3:45 pm".',
             debug: 'time check failed. reply="' + String(out.reply).slice(0, 120) + '" cards=' + cards.map(p => p.cat + '@' + (p.time || 'none')).join(',') });
           renderChat();
@@ -3061,9 +3687,15 @@
       }
       const planProps = [];
       if (out.plan && window.__planClean) { const pl = window.__planClean(out.plan); if (pl) planProps.push({ cat: 'plan', text: pl.title, plan: pl, day: 'today', time: '', status: 'pending' }); }
-      const openT = ['todo', 'plans', 'reminders', 'leaderboard', 'settings', 'water', 'waterplan', 'bottle', 'snippets'].includes(out.open) ? out.open : '';
+      // Nothing to show as a card: say only the plain reason (no "I will ... Okay?", no Open button).
+      let replyText = out.reply;
+      const nothing = !act.cards.length && !entries.length && !todoProps.length && !remProps.length && !planProps.length;
+      if (nothing && act.refused.length) replyText = 'I did not change anything. ' + Array.from(new Set(act.refused)).join(' ');
+      else if (nothing && LOGCHG_RE.test(text)) replyText = 'I could not find that entry today or yesterday.';
+      else if (act.refused.length) replyText = out.reply + ' (Not possible: ' + Array.from(new Set(act.refused)).join(' ') + ')';
+      const openT = !(nothing && (act.refused.length || LOGCHG_RE.test(text))) && ['todo', 'plans', 'reminders', 'leaderboard', 'settings', 'water', 'waterplan', 'bottle', 'snippets'].includes(out.open) ? out.open : '';
       const noted = window.__memAdd ? window.__memAdd(out.remember) : [];
-      const extra = { open: openT, noted: noted };
+      const extra = { open: openT, noted: noted, debug: aiRouteInfo() + (act.debug ? ' |' + act.debug : '') };
 
       if (out.action === 'add_pending') {
         let n = 0;
@@ -3072,22 +3704,22 @@
         }));
         if (n > 0) { saveData(); renderMain(); showToast('Added ' + n + (n === 1 ? ' item' : ' items')); }
         chatHistory.push(Object.assign({ role: 'model', text: out.reply }, extra));
-      } else if (entries.length > 0 || todoProps.length > 0 || remProps.length > 0 || planProps.length > 0) {
+      } else if (entries.length > 0 || todoProps.length > 0 || remProps.length > 0 || planProps.length > 0 || act.cards.length > 0) {
         chatHistory.forEach(m => (m.proposals || []).forEach(p => { if (p.status === 'pending') p.status = 'replaced'; }));
         chatHistory.push({
           role: 'model',
-          text: out.reply,
+          text: replyText,
           proposals: entries.map(e => ({
             text: e.text.trim(),
             cat: e.category,
             time: /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : getCurrentHHMM(),
             day: e.day === 'yesterday' ? 'yesterday' : 'today',
             status: 'pending'
-          })).concat(todoProps, remProps, planProps),
-          open: openT, noted: noted
+          })).concat(todoProps, remProps, planProps, act.cards),
+          open: openT, noted: noted, debug: aiRouteInfo()
         });
       } else {
-        chatHistory.push(Object.assign({ role: 'model', text: out.reply }, extra));
+        chatHistory.push(Object.assign({ role: 'model', text: replyText }, extra));
       }
       renderChat();
     }
@@ -3729,20 +4361,27 @@
       // AI sorting: only for new entries where the category was not picked by hand
       let aiUsed = false;
       if (!editId && !manualCategoryLocked && getAiKey()) {
-        savingNow = true;
-        const saveBtn = document.getElementById('save-entry-btn');
-        saveBtn.textContent = 'Sorting…';
-        saveBtn.disabled = true;
-        const aiCat = await aiClassify(text);
-        saveBtn.textContent = 'Save';
-        saveBtn.disabled = false;
-        savingNow = false;
-        if (aiCat) {
-          catSelect.value = aiCat;
-          aiUsed = true;
-        } else {
-          showToast('AI not available, used keyword sorting');
+        let pick = localCat(text); // common lines: sorted here, no AI call
+        if (!pick) {
+          savingNow = true;
+          const saveBtn = document.getElementById('save-entry-btn');
+          saveBtn.textContent = 'Sorting…';
+          saveBtn.disabled = true;
+          pick = await aiClassify(text);
+          saveBtn.textContent = 'Save';
+          saveBtn.disabled = false;
+          savingNow = false;
+          if (pick) aiUsed = true;
+          else if (aiLastWhy === 'unsure' || aiLastWhy === 'shape') {
+            // The AI answered but not usefully. Ask, do not guess.
+            manualCategoryLocked = true; autoTag.textContent = '';
+            showToast("Didn't get that. Pick a category, then Save.");
+            return;
+          } else {
+            showToast('AI not available, used keyword sorting');
+          }
         }
+        if (pick) catSelect.value = pick;
       }
       const cat = catSelect.value;
 
@@ -4050,12 +4689,12 @@
       const act = btn.dataset.act;
       if (act === 'all') {
         let n = 0;
-        m.proposals.forEach(p => { if (p.status === 'pending') { addProposal(p); n++; } });
-        if (n) { saveData(); renderMain(); showToast('Added ' + n + ' entries'); }
+        m.proposals.forEach(p => { if (p.status === 'pending') { addProposal(p); if (p.cat !== 'action') n++; } });
+        saveData(); renderMain(); if (n) showToast('Added ' + n + ' entries');
       } else {
         const pr = m.proposals[Number(btn.dataset.p)];
         if (!pr || pr.status !== 'pending') return;
-        if (act === 'add') { addProposal(pr); saveData(); renderMain(); showToast('Added'); }
+        if (act === 'add') { addProposal(pr); saveData(); renderMain(); if (pr.cat !== 'action') showToast('Added'); }
         else if (act === 'skip') { pr.status = 'skipped'; if (pr.cat === 'reminder' && window.__remSkip) window.__remSkip(pr); }
       }
       renderChat();
@@ -4063,42 +4702,16 @@
 
     // AI Settings Modal
     const aiModal = document.getElementById('ai-modal');
-    const aiKeyInput = document.getElementById('ai-key-input');
     const aiStatus = document.getElementById('ai-status');
-    const groqKeyInput = document.getElementById('groq-key-input');
     function refreshAiStatus() {
-      const on = [getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
-      aiStatus.textContent = on.length ? 'AI is ON (' + on.join(' + ') + ').' : 'AI is OFF (no key saved).';
+      aiStatus.textContent = getAiKey() ? 'AI is ON for your account (server).' : 'AI is OFF for your account. Ask the admin to switch it on.';
     }
     document.getElementById('open-ai-btn').addEventListener('click', () => {
-      aiKeyInput.value = '';
-      groqKeyInput.value = '';
       refreshAiStatus();
       aiModal.classList.add('open');
     });
     document.getElementById('ai-close-btn').addEventListener('click', () => aiModal.classList.remove('open'));
     aiModal.addEventListener('click', e => { if (e.target === aiModal) aiModal.classList.remove('open'); });
-    document.getElementById('ai-remove-btn').addEventListener('click', () => {
-      setAiKey(''); setGroqKey('');
-      aiKeyInput.value = ''; groqKeyInput.value = '';
-      refreshAiStatus();
-      showToast('AI turned off');
-    });
-    document.getElementById('ai-save-btn').addEventListener('click', async () => {
-      const typed = aiKeyInput.value.trim();
-      if (typed) setAiKey(typed);
-      const typedG = groqKeyInput.value.trim();
-      if (typedG) setGroqKey(typedG);
-      if (!getAiKey()) {
-        aiStatus.textContent = 'Please paste your key first.';
-        return;
-      }
-      aiStatus.textContent = 'Testing…';
-      const r = await aiClassify('idli 3 sambar');
-      aiStatus.textContent = r
-        ? 'Works! Test line "idli 3 sambar" went to: ' + r + '. AI is ON.'
-        : 'Test failed. ' + aiFriendly(aiLastWhy);
-    });
 
     // Auto-refresh when crossing 4 AM
     function checkDayRollover() {
@@ -4202,8 +4815,7 @@
       nameIn.value = SETTINGS.name || '';
       wVal.textContent = WATER_TARGET_ML;
       document.getElementById('set-theme-val').textContent = document.body.classList.contains('theme-volcano') ? 'Volcano' : document.body.classList.contains('theme-himalaya') ? 'Himalaya' : 'Forest';
-      var on = [getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
-      document.getElementById('set-ai-val').textContent = on.length ? 'On (' + on.join(' + ') + ')' : 'Off';
+      document.getElementById('set-ai-val').textContent = window.__aiOn && window.__aiOn() ? 'On' : 'Off';
     }
     function close() { m.classList.remove('open'); }
     document.getElementById('open-settings-btn').addEventListener('click', function(){ refresh(); m.classList.add('open'); });
@@ -4445,7 +5057,10 @@
   var SB_URL = 'https://xapgfsajjmrtdboukjoc.supabase.co';
   var SB_KEY = 'sb_publishable_8baqXhNVSa2w2jZS1VtCnA_n3QLIYc3';
   var ADMIN = 'atharva26mane@gmail.com';
-  var CACHE = 'daily_log_auth_v1', UIDK = 'daily_log_uid_v1', SYNCK = 'daily_log_sync_v1', CLOUDAI = 'daily_log_cloud_ai_v1';
+  var CACHE = 'daily_log_auth_v1', UIDK = 'daily_log_uid_v1', SYNCK = 'daily_log_sync_v1';
+  // Old AI keys that earlier versions kept on the phone. They are removed from every phone that opens this version.
+  var LEGACY_AI = ['daily_log_groq_key_v1', 'daily_log_gemini_key_v1', 'daily_log_cloud_ai_v1', 'daily_log_gemini_model_v1'];
+  LEGACY_AI.forEach(function(k){ try { localStorage.removeItem(k); } catch (e) {} try { mirrorSet(k, null); } catch (e) {} });
   var gate = document.getElementById('auth-gate');
   var sb = null, me = null, dirty = false, timer = null, lastPull = 0, ready = false, queue = [], mute = false, poll = null, booting = false;
   function $(id) { return document.getElementById(id); }
@@ -4535,7 +5150,6 @@
     setGate('loading');
     setupUi();
     await Promise.race([syncOnLogin(), timeout(8000)]);
-    await Promise.race([loadCloudKeys(), timeout(4000)]);
     lsSet(UIDK, me.uid);
     openApp(); markReady();
     if (me.admin) refreshPending();
@@ -4622,40 +5236,29 @@
   });
   window.addEventListener('online', function(){ if (dirty) push(); });
 
-  var aiInfo = null, aiErr = '';
-  async function loadCloudKeys() {
-    var status = 'none', keys = null;
+  // The "ai" Edge Function (keys stay on the server). Returns { text, provider, model } or { why, detail, status }.
+  window.__aiOn = function () { return !!(sb && me && me.status === 'approved' && (me.ai || me.admin)); }; // same rule as the server: admin, or approved with the AI switch on
+  window.__aiServer = async function (body, ms) {
+    if (!sb) return { why: 'auth', detail: 'not signed in' };
+    var t = Math.max(4000, Math.min(ms || 20000, 28000));
     try {
-      var r = await Promise.race([sb.rpc('get_ai_keys'), new Promise(function (res) { setTimeout(function () { res({ error: { message: 'timed out' } }); }, 6000); })]);
-      aiErr = r.error ? (r.error.message || r.error.code || 'error') : '';
-      if (!r.error && r.data) {
-        aiInfo = r.data; keys = { groq: r.data.groq_key || '', gemini: r.data.gemini_key || '' };
-      } else {
-        // server function not installed yet: fall back to reading the table directly
-        var t = await Promise.race([sb.from('app_config').select('groq_key,gemini_key').eq('id', 1).maybeSingle(), new Promise(function (res) { setTimeout(function () { res({ error: { message: 'timed out' } }); }, 6000); })]);
-        if (t.error) { status = 'error'; aiErr = (aiErr ? aiErr + ' / ' : '') + (t.error.message || 'table read failed'); }
-        else { aiInfo = null; if (t.data) keys = { groq: t.data.groq_key || '', gemini: t.data.gemini_key || '' }; }
-      }
-    } catch (e) { status = 'error'; }
-    if (status !== 'error') {
-      if (keys && (keys.groq || keys.gemini)) { lsSet(CLOUDAI, JSON.stringify(keys)); status = 'ok'; }
-      else lsDel(CLOUDAI);
-    }
-    var a = $('set-ai-val');
-    if (a) {
-      var on = [getGroqKey() && 'Groq', getGeminiKey() && 'Gemini'].filter(Boolean);
-      a.textContent = on.length ? 'On (' + on.join(' + ') + ')' : (status === 'error' ? 'Could not check' : 'Off');
-    }
-    return status;
-  }
+      var r = await Promise.race([sb.functions.invoke('ai', { body: { body: body, timeoutMs: t } }), new Promise(function (res) { setTimeout(function () { res({ error: { name: 'Timeout' } }); }, t + 4000); })]);
+      if (!r.error && r.data && typeof r.data.text === 'string') return { text: r.data.text, provider: r.data.provider, model: r.data.model };
+      var e = r.error || {}, ctx = e.context, st = ctx && ctx.status, j = null;
+      if (r.data && r.data.why) j = r.data;
+      else if (ctx && ctx.json) { try { j = await ctx.json(); } catch (x) { j = null; } }
+      var why = j && j.why ? j.why : e.name === 'Timeout' ? 'slow' : (st === 429 || st >= 500) ? 'busy' : st ? 'other' : 'offline';
+      if ((st === 429 || st >= 500) && why !== 'busy' && why !== 'notallowed') why = why === 'slow' || why === 'offline' ? why : 'busy';
+      return { why: why, detail: (j && j.detail) || e.name || e.message || 'no answer', status: st };
+    } catch (x) { return { why: 'offline', detail: String(x && x.message || x).slice(0, 80) }; }
+  };
+  function drawAiVal() { var a = $('set-ai-val'); if (a) a.textContent = window.__aiOn() ? 'On' : 'Off'; }
   // The admin can switch AI on or off at any time, so each device re-checks its own access now and then.
-  var accessBusy = false, lastAiStatus = '';
+  var accessBusy = false;
   window.__aiWhy = function () {
     if (!me) return '';
-    if (lastAiStatus === 'error') return 'Could not reach the server to check your AI access. Try again in a moment.';
-    if (aiInfo && aiInfo.approved === false) return 'Your account is not approved yet.';
-    if (aiInfo ? !aiInfo.allowed : !me.ai) return 'AI is not switched on for your account yet. Ask the admin to turn on AI access for you.';
-    return 'AI access is on for you, but the admin has not saved a key yet. Ask the admin to add one.';
+    if (!me.ai) return 'AI is not switched on for your account yet. Ask the admin to turn on AI access for you.';
+    return 'AI is on for your account but could not be reached. Try again in a moment.';
   };
   async function refreshAccess(manual) {
     if (!sb || !me || me.status !== 'approved' || accessBusy) return;
@@ -4669,11 +5272,10 @@
           me.ai = !!r.data.ai_access; lsSet(CACHE, JSON.stringify(me));
         }
       } catch (e) {}
-      var st = await loadCloudKeys();
-      lastAiStatus = st;
+      drawAiVal();
       var has = !!getAiKey();
       if (has && !had) showToast('AI is now on for you');
-      else if (manual) showToast(has ? 'AI is on' : (st === 'error' ? 'Could not check. Try again.' : (me.ai ? 'AI is on, but no key is saved yet. Ask the admin.' : 'AI is off for your account')));
+      else if (manual) showToast(has ? 'AI is on' : 'AI is off for your account');
     } finally { accessBusy = false; }
   }
   window.__refreshAccess = refreshAccess;
@@ -4684,23 +5286,16 @@
     var h = '';
     if (!sb || !me) { box.innerHTML = line(false, 'Not signed in'); btn.disabled = false; return; }
     h += line(true, 'Signed in as ' + escapeHtml(me.email));
-    lastAiStatus = ''; accessBusy = false;
+    accessBusy = false;
     await refreshAccess(false);
-    var info = aiInfo;
-    if (info) {
-      h += line(info.approved, info.approved ? 'Account approved' : 'Account is not approved');
-      h += line(info.ai_access || info.allowed, info.ai_access || info.allowed ? 'AI access switch is on' : 'AI access switch is OFF for this account (admin must turn it on)');
-      h += line(info.has_row, info.has_row ? 'Key row exists on the server' : 'No key row on the server yet');
-    } else {
-      h += line(false, 'Server check function not found or failed' + (aiErr ? ': ' + escapeHtml(aiErr) : '') + '. Run the get_ai_keys SQL once in Supabase.');
-    }
-    var g = !!cloudKey('groq'), m = !!cloudKey('gemini');
-    h += line(g || m, g || m ? 'Key received on this phone (' + [g && 'Groq', m && 'Gemini'].filter(Boolean).join(' + ') + ')' : 'No key received on this phone' + (info && !info.groq_key && !info.gemini_key && (info.allowed) ? ' (the server has no key saved)' : ''));
+    h += line(me.status === 'approved', me.status === 'approved' ? 'Account approved' : 'Account is not approved');
+    h += line(!!me.ai || !!me.admin, me.ai || me.admin ? 'AI access switch is on' : 'AI access switch is OFF for this account (admin must turn it on)');
+    h += line(window.__aiOn(), window.__aiOn() ? 'Server AI is on for this account' : 'Server AI is off (not approved, or the AI switch is off)');
     if (getAiKey()) {
       box.innerHTML = h + '<div class="dg">Testing a real AI call…</div>';
       var t0 = Date.now(), raw = null;
       try { raw = await aiGenerate({ contents: [{ parts: [{ text: 'Reply with the single word ok.' }] }] }, 12000); } catch (e) { raw = null; }
-      h += raw ? line(true, 'AI call worked (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)') : line(false, 'AI call failed: ' + escapeHtml(aiLastError || 'no answer'));
+      h += raw ? line(true, 'AI call worked via ' + escapeHtml(aiRouteInfo()) + ' ('  + ((Date.now() - t0) / 1000).toFixed(1) + ' s)') : line(false, 'AI call failed: ' + escapeHtml(aiLastError || 'no answer'));
     }
     box.innerHTML = h; btn.disabled = false;
   };
@@ -4712,12 +5307,12 @@
   function setupUi() {
     $('acc-email').textContent = me.email || 'Signed in';
     $('set-admin-row').hidden = !me.admin;
-    $('ai-share-btn').hidden = !me.admin;
+    drawAiVal();
     setSync(dirty ? 'Saving' : 'Synced');
   }
   function wipeLocal(withKeys) {
-    [STORAGE_KEY, SETTINGS_KEY, UIDK, SYNCK, CLOUDAI, CACHE].forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} });
-    if (withKeys) { [GROQ_KEY_STORAGE, AI_KEY_STORAGE].forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} }); }
+    [STORAGE_KEY, SETTINGS_KEY, UIDK, SYNCK, CACHE].forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} });
+    LEGACY_AI.forEach(function(k){ lsDel(k); try { mirrorSet(k, null); } catch (e) {} });
   }
   var soTimer = null;
   async function signOut() {
@@ -4793,7 +5388,7 @@
     var rank = { pending: 0, approved: 1, blocked: 2 };
     var rows = r.data.sort(function(a, b){ return (rank[a.status] - rank[b.status]) || (Date.parse(b.last_seen || 0) - Date.parse(a.last_seen || 0)); });
     var waiting = rows.filter(function(p){ return p.status === 'pending'; }).length;
-    var badge = $('adm-badge'); badge.textContent = waiting ? waiting + ' waiting' : 'People and AI keys';
+    var badge = $('adm-badge'); badge.textContent = waiting ? waiting + ' waiting' : 'People';
     list.innerHTML = rows.map(function(p) {
       var you = p.id === me.uid, acts = '';
       if (!you) {
@@ -4807,7 +5402,7 @@
   async function refreshPending() {
     try {
       var r = await sb.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-      if (!r.error) $('adm-badge').textContent = r.count ? r.count + ' waiting' : 'People and AI keys';
+      if (!r.error) $('adm-badge').textContent = r.count ? r.count + ' waiting' : 'People';
     } catch (e) {}
   }
   $('adm-list').addEventListener('click', async function(e) {
@@ -4824,53 +5419,11 @@
   $('adm-list').addEventListener('change', async function(e) {
     var i = e.target; if (i.dataset.a !== 'ai') return;
     var r = await sb.from('profiles').update({ ai_access: i.checked }).eq('id', i.dataset.id);
-    if (r.error) { showToast('Could not save'); i.checked = !i.checked; } else { showToast(i.checked ? 'AI access on' : 'AI access off'); if (i.checked) { var gq = $('adm-groq').placeholder, gm = $('adm-gemini').placeholder; if (/Not set/.test(gq) && /Not set/.test(gm)) setTimeout(function(){ showToast('No key saved yet. Add a key above first.'); }, 1800); } }
-  });
-  async function keyStatus() {
-    var g = false, m = false, got = false;
-    try {
-      var r = await sb.rpc('get_ai_keys');
-      if (!r.error && r.data) { g = !!r.data.groq_key; m = !!r.data.gemini_key; got = true; }
-    } catch (e) {}
-    if (!got) {
-      var t = await sb.from('app_config').select('groq_key,gemini_key').eq('id', 1).maybeSingle();
-      if (t.error || !t.data) return;
-      g = !!t.data.groq_key; m = !!t.data.gemini_key;
-    }
-    $('adm-groq').placeholder = g ? 'Saved (type to replace)' : 'Not set';
-    $('adm-gemini').placeholder = m ? 'Saved (type to replace)' : 'Not set';
-  }
-  async function saveSharedKeys(g, m) {
-    if (!g && !m) { showToast('Paste a key first'); return false; }
-    var err = '';
-    var r = await sb.rpc('set_ai_keys', { p_groq: g || null, p_gemini: m || null });
-    if (r.error) {
-      // server function not installed: try writing the table directly
-      var patch = { id: 1 }; if (g) patch.groq_key = g; if (m) patch.gemini_key = m;
-      var r2 = await sb.from('app_config').upsert(patch);
-      if (r2.error) err = (r2.error.message || r.error.message || 'unknown error');
-    }
-    if (err) { showToast('Could not save: ' + err.slice(0, 80)); return false; }
-    await keyStatus();
-    var ok = ($('adm-groq').placeholder + $('adm-gemini').placeholder).indexOf('Saved') >= 0;
-    showToast(ok ? 'Keys saved and checked' : 'Saved, but the server shows no key. Run the set_ai_keys SQL.');
-    loadCloudKeys();
-    return ok;
-  }
-  $('adm-save-keys').addEventListener('click', async function() {
-    var g = $('adm-groq').value.trim(), m = $('adm-gemini').value.trim();
-    if (await saveSharedKeys(g, m)) { $('adm-groq').value = ''; $('adm-gemini').value = ''; }
-  });
-  // admin only: share the keys already saved on this phone with everyone who has AI access
-  $('ai-share-btn').addEventListener('click', async function() {
-    var g = '', m = '';
-    try { g = (localStorage.getItem(GROQ_KEY_STORAGE) || '').trim(); m = (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) {}
-    if (!g && !m) { showToast('Save a key above first'); return; }
-    this.disabled = true; await saveSharedKeys(g, m); this.disabled = false;
+    if (r.error) { showToast('Could not save'); i.checked = !i.checked; } else { showToast(i.checked ? 'AI access on' : 'AI access off'); }
   });
   $('set-admin-row').addEventListener('click', function() {
     $('settings-modal').classList.remove('open');
-    adm.classList.add('open'); loadPeople(); keyStatus();
+    adm.classList.add('open'); loadPeople();
   });
   $('adm-close').addEventListener('click', function(){ adm.classList.remove('open'); });
   adm.addEventListener('click', function(e){ if (e.target === adm) adm.classList.remove('open'); });
@@ -6869,6 +7422,7 @@
     return out;
   }
   // Do all cards agree with the time the AI wrote in its sentence?
+  window.__timesIn = replyTimes;
   window.__timesMatch = function (reply, cards) {
     var rt = replyTimes(reply);
     return cards.every(function (c) { return !c.time || !rt.length || rt.indexOf(c.time) >= 0; });

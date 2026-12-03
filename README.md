@@ -20,5 +20,8 @@ Hosted as a free static site (Render or Netlify). Publish directory: the repo ro
 ## Tests
 `node tests/time-tests.js` checks the time reading (3.45 pm, 3:45, 15:45, quarter to 4, tomorrow 9 am) and the AI-sentence check. It needs Playwright.
 
+## AI tests
+`node tests/ai-tests.js` runs about 50 sentences through the local parser and a mocked AI, and checks the local parser gives the same category as `detectCategory` on a sample backup (`tests/fixtures`). `node tests/action-tests.js` checks every AI action (a correct request, a refused bad value, a skipped card, and the 5-second undo). `deno test supabase/functions/ai/test.ts` tests the Edge Function logic. They run in CI (`ai-tests.yml`) on every push. No keys are used.
+
 ## Test APK
-Pushes to branches `fix/task1` and `feat/water-plan` build a separate test app (pre-release `app-test`). The website is bundled inside it and it installs next to the normal app. The normal `app-latest` build is not touched.
+Pushes to branches `fix/task1`, `feat/water-plan` and `feat/ai-v2` build a separate test app (pre-release `app-test`). The website is bundled inside it and it installs next to the normal app. The normal `app-latest` build is not touched.

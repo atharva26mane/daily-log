@@ -114,14 +114,14 @@ const vis = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s);
   T('8c no wake/bed set: WP2 is off, switch disabled, old behaviour', await pg.evaluate(() => { document.getElementById('open-settings-btn').click(); window.__wp2ui.drawSettings(); return window.__wp2ui.on() === false && document.getElementById('wp2-sw').disabled; }) && !(await vis(pg, '#wp2-plan')));
   await pg.ctx.close();
 
-  // ---- 7. WP2 off = exactly today's behaviour: reminders identical to origin/main
-  const tmp = path.join(process.env.TMPDIR || '/tmp', 'main-index.html'); fs.writeFileSync(tmp, cp.execSync('git show origin/main:index.html', { cwd: path.resolve(__dirname, '..'), maxBuffer: 1 << 28 }));
+  // ---- 7. WP2 off = exactly today's behaviour: reminders identical to e8760bf (before WP2)
+  const tmp = path.join(process.env.TMPDIR || '/tmp', 'main-index.html'); fs.writeFileSync(tmp, cp.execSync('git show e8760bf:index.html', { cwd: path.resolve(__dirname, '..'), maxBuffer: 1 << 28 }));
   for (const [label, set] of [['old smart reminders', { ...BASE }], ['old water plan reminders', { ...BASE, ...OLDPLAN }]]) {
     const off = { ...set, wp2: { on: false } };
     const a = await open(b, at(10, 0), off, [w('1', 700, '08:00')]), m = await open(b, at(10, 0), set, [w('1', 700, '08:00')], tmp);
     const sa = await a.evaluate(() => JSON.stringify(window.__buildSchedule().map(x => [x.at, x.title, x.body, x.tag, x.channel])));
     const sm2 = await m.evaluate(() => JSON.stringify(window.__buildSchedule().map(x => [x.at, x.title, x.body, x.tag, x.channel])));
-    T('9 WP2 off: ' + label + ' are identical to origin/main (' + JSON.parse(sa).length + ' reminders)', sa === sm2 && JSON.parse(sa).length > 0);
+    T('9 WP2 off: ' + label + ' are identical to e8760bf (before WP2) (' + JSON.parse(sa).length + ' reminders)', sa === sm2 && JSON.parse(sa).length > 0);
     await a.ctx.close(); await m.ctx.close();
   }
   // ---- 8. one set only: old plan ON and WP2 ON -> only WP2 reminders, no old plan cards
