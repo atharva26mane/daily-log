@@ -1,5 +1,5 @@
-// Run: node scripts/p5-shots.js [part]   (needs playwright; writes docs/ui-shots/*.jpg at 390 px wide, quality 80)
-// Phase 5 screenshots. Part 1 = History. The clock is fixed (10 Mar 2026, 10:00), nothing is sent anywhere.
+// Run: node scripts/p5-shots.js [history|rewards]   (needs playwright; writes docs/ui-shots/*.jpg at 390 px wide, quality 80)
+// Phase 5 screenshots. history = Part 1 (History). rewards = Part 2 (badges, weekly card, lock). The clock is fixed (10 Mar 2026, 10:00), nothing is sent anywhere.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const OUT = path.resolve(__dirname, '../docs/ui-shots'); fs.mkdirSync(OUT, { recursive: true });
@@ -34,6 +34,56 @@ async function open(b, theme, reduce) {
 const history = async pg => { await pg.evaluate(() => document.getElementById('open-history-btn').click()); await pg.waitForTimeout(300); };
 const scrollTo = async (pg, sel, off) => { await pg.evaluate(([s, o]) => { const e = document.querySelector(s); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - (o || 12)); }, [sel, off]); await pg.waitForTimeout(250); };
 
+const PART = process.argv[2] || 'history';
+// ---------------- Part 2: badges, weekly card, app lock ----------------
+const crypto = require('crypto');
+const mkLock = pin => { const salt = crypto.randomBytes(16); return { on: true, salt: salt.toString('base64'), hash: crypto.pbkdf2Sync(pin, salt, 150000, 32, 'sha256').toString('base64'), iter: 150000, bio: false, fails: 0, lockUntil: 0, level: 0 }; };
+async function openR(b, theme, o) {
+  o = o || {};
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: o.reduce ? 'reduce' : 'no-preference' });
+  const pg = await ctx.newPage(); pg.on('dialog', d => d.accept());
+  await pg.clock.setFixedTime(o.when || new Date(2026, 2, 10, 10, 0, 0));
+  await pg.addInitScript(([d, s, t, lk]) => { localStorage.setItem('daily_log_data_v1', JSON.stringify(d)); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s)); localStorage.setItem('daily_log_theme_v1', t); localStorage.setItem('dl_wp2_ci_skip', '2026-03-10'); localStorage.setItem('daily_log_tip_pour', '1'); if (lk) localStorage.setItem('daily_log_lock_v1', JSON.stringify(lk)); }, [o.data || data(), Object.assign({}, SETTINGS, o.settings || {}), theme, o.lock || null]);
+  await pg.goto(URL); await pg.addStyleTag({ content: '#auth-gate{display:none!important}' }); await pg.waitForTimeout(1600);
+  return pg;
+}
+const tapPin = async (pg, pin) => { for (const c of pin) await pg.evaluate(c => document.querySelector('#lk-pad [data-k="' + c + '"]').click(), c); await pg.waitForFunction(() => !window.__lock.busy()); await pg.waitForTimeout(150); };
+async function rewards() {
+  const b = await chromium.launch();
+  const BADGES = { first: { on: '2026-02-01' }, streak7: { on: '2026-02-12' }, comeback: { on: '2026-02-20', n: 2 } };
+  for (const th of THEMES) {
+    let pg = await openR(b, th, { settings: { badges: BADGES } });
+    await pg.evaluate(() => window.__forest.open()); await pg.waitForTimeout(350); await shot(pg, 'badges-forest-sheet-' + th); await pg.context().close();
+    pg = await openR(b, th, { when: new Date(2026, 2, 8, 18, 0, 0), settings: { badges: { first: { on: '2026-02-01' }, streak7: { on: '2026-03-06' } } } });
+    await pg.evaluate(() => document.getElementById('wk-card').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300); await shot(pg, 'weekly-card-' + th); await pg.context().close();
+    pg = await openR(b, th, { lock: mkLock('4827') }); await tapPin(pg, '48'); await shot(pg, 'lock-pad-' + th); await pg.context().close();
+  }
+  { // a badge earned today: happy crab and the toast
+    const pg = await openR(b, 'forest', { data: {} });
+    await pg.evaluate(() => { const k = getTodayKey(); allData[k] = [{ id: 'x1', text: 'water 250ml', cat: 'water', time: '09:55', createdAt: 1 }]; saveData(); renderMain(); }); await pg.evaluate(() => document.getElementById('pal').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(450);
+    await shot(pg, 'badge-celebrate-forest'); await pg.context().close();
+  }
+  { // five wrong PINs: the wait
+    const pg = await openR(b, 'forest', { lock: mkLock('4827') });
+    for (let i = 0; i < 5; i++) await tapPin(pg, '0000'); await pg.waitForTimeout(300); await shot(pg, 'lock-wait-forest'); await pg.context().close();
+  }
+  { // Settings > Lock
+    const pg = await openR(b, 'forest', { lock: mkLock('4827') }); await tapPin(pg, '4827');
+    await pg.evaluate(() => document.getElementById('set-lock-row').click()); await pg.waitForTimeout(350); await shot(pg, 'lock-settings-forest'); await pg.context().close();
+  }
+  { // Forgot PIN: the confirm sheet, with the offline block
+    const pg = await openR(b, 'forest', { lock: mkLock('4827') });
+    await pg.evaluate(() => { document.getElementById('acc-sync').textContent = 'Waiting for internet'; document.getElementById('lk-forgot').click(); document.getElementById('lk-fg-go').click(); }); await pg.waitForTimeout(300);
+    await shot(pg, 'lock-forgot-forest'); await pg.context().close();
+  }
+  { // reduced motion: a wrong PIN, no shake
+    const pg = await openR(b, 'forest', { lock: mkLock('4827'), reduce: true }); await tapPin(pg, '0000'); await shot(pg, 'lock-reduced-motion-forest'); await pg.context().close();
+  }
+  await b.close();
+  const total = fs.readdirSync(OUT).filter(f => f.endsWith('.jpg')).reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
+  console.log('docs/ui-shots total ' + (total / 1048576).toFixed(2) + ' MB');
+}
+if (PART === 'rewards') { rewards().catch(e => { console.error(e); process.exit(1); }); return; }
 (async () => {
   const b = await chromium.launch();
   for (const th of THEMES) {

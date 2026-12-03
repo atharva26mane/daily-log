@@ -58,3 +58,6 @@ jobs:
 
       - name: History, search, editing past days, best and worst day (Phase 5)
         run: node tests/history-tests.js
+
+      - name: Badges, weekly summary, app lock (Phase 5, part 2)
+        run: node tests/rewards-lock-tests.js
