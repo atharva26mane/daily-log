@@ -10581,23 +10581,57 @@
   body.wp2-on #wp-card, body.wp2-on #wp-tl, body.wp2-on #nudge { display: none !important; } /* old plan cards and the old water nudge: one plan at a time */
   .wp2-card, .wp2-sig { margin-top: 14px; padding: 14px; border-radius: 20px; background: rgba(254,250,224,0.82); border: 1px solid rgba(64,81,59,0.14); color: var(--ink); box-shadow: 0 6px 18px rgba(64,81,59,0.08); }
   .wp2-card[hidden], .wp2-sig[hidden] { display: none; }
-  .wp2-top { display: flex; align-items: center; gap: 12px; }
-  .wp2-ic { flex: none; width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--forest); color: var(--cream); }
-  .wp2-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-  .wp2-tx { flex: 1; min-width: 0; }
-  .wp2-tx b { display: block; font-size: 16px; line-height: 1.25; font-variant-numeric: tabular-nums; }
-  .wp2-tx small { display: block; font-size: 13px; color: var(--moss); line-height: 1.3; font-variant-numeric: tabular-nums; }
-  .wp2-log { flex: none; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: var(--forest); color: var(--cream); font: 800 15px var(--body); cursor: pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1); }
-  .wp2-log:active { transform: scale(0.95); }
-  .wp2-msg { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(64,81,59,0.09); font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .wp2-card { margin-top: 0; margin-bottom: 14px; padding: 18px 18px 16px; border-radius: 24px; }
+  .wp2-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .wp2-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--forest); }
+  .wp2-eyebrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; color: #4f7f95; }
+  .wp2-total { font-size: 13px; font-weight: 600; color: var(--moss); font-variant-numeric: tabular-nums; }
+  .wp2-hero { margin: 14px 0 14px; }
+  .wp2-when { display: inline-block; font-size: 15px; font-weight: 700; color: var(--moss); font-variant-numeric: tabular-nums; }
+  .wp2-when.now { padding: 3px 12px; border-radius: 999px; background: #b4532a; color: #fff; }
+  .wp2-amt { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+  .wp2-amt b { font-family: var(--display); font-weight: 800; font-size: 72px; line-height: 1; letter-spacing: -0.03em; color: var(--forest); font-variant-numeric: tabular-nums; }
+  .wp2-amt small { font-size: 22px; font-weight: 700; color: var(--moss); }
+  .wp2-cup { margin-top: 4px; font-size: 14px; color: var(--moss); }
+  .wp2-state { font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.2; color: var(--forest); }
+  .wp2-log { display: block; width: 100%; min-height: 56px; padding: 0 18px; border-radius: 18px; border: 0; background: var(--forest); color: var(--cream); font: 800 18px var(--body); cursor: pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1); }
+  .wp2-log:active { transform: scale(0.97); }
+  .wp2-msg { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(64,81,59,0.09); font-size: 14px; font-weight: 600; line-height: 1.35; }
   .wp2-msg.slow { background: rgba(214,138,40,0.18); }
   .wp2-why { margin-top: 8px; font-size: 13px; color: var(--moss); line-height: 1.35; }
-  .wp2-strip { display: flex; align-items: flex-end; gap: 3px; height: 58px; margin-top: 12px; }
-  .wp2-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
-  .wp2-bar { width: 100%; border-radius: 4px 4px 2px 2px; background: rgba(64,81,59,0.22); min-height: 3px; }
-  .wp2-col.past .wp2-bar { background: var(--forest); opacity: .75; }
-  .wp2-col.next .wp2-bar { background: #4f7f95; }
-  .wp2-col i { font-style: normal; font-size: 10px; color: var(--moss); margin-top: 3px; line-height: 1; }
+  .wp2-sec { margin: 18px 0 8px; font-size: 13px; font-weight: 800; color: var(--forest); letter-spacing: .02em; }
+  .wp2-tl { position: relative; padding-bottom: 2px; }
+  .wp2-track { position: relative; height: 26px; border-radius: 8px; background: rgba(64,81,59,0.07); }
+  .wp2-seg { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: rgba(64,81,59,0.14); }
+  .wp2-seg.done { background: var(--forest); opacity: .8; }
+  .wp2-seg.missed { background: rgba(64,81,59,0.1); }
+  .wp2-seg.plan { background: rgba(79,127,149,0.35); }
+  .wp2-seg.none { background: rgba(64,81,59,0.07); }
+  .wp2-seg.next { background: #4f7f95; top: 0; bottom: 0; box-shadow: 0 0 0 3px rgba(150,182,197,0.55); z-index: 1; }
+  .wp2-seg.meal { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.35) 0 3px, transparent 3px 6px); }
+  .wp2-sleep { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: repeating-linear-gradient(135deg, rgba(64,81,59,0.14) 0 3px, transparent 3px 6px); }
+  .wp2-now { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #b4532a; z-index: 2; }
+  .wp2-meals { position: relative; height: 54px; margin-top: 4px; }
+  .wp2-meal { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--moss); white-space: nowrap; }
+  .wp2-meal svg { width: 18px; height: 18px; fill: none; stroke: #8a6a4a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wp2-meal b { font-size: 12px; font-weight: 800; color: var(--forest); line-height: 1.2; }
+  .wp2-meal small { font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .wp2-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--moss); font-variant-numeric: tabular-nums; }
+  .wp2-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--moss); }
+  .wp2-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .wp2-legend i { width: 10px; height: 10px; border-radius: 3px; background: rgba(64,81,59,0.2); }
+  .wp2-legend i.done { background: var(--forest); opacity: .8; }
+  .wp2-legend i.next { background: #4f7f95; }
+  .wp2-legend i.plan { background: rgba(79,127,149,0.35); }
+  .wp2-legend i.now { width: 3px; height: 12px; background: #b4532a; }
+  .wp2-up { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .wp2-up li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.55); }
+  .wp2-up li.nx { background: #fff; box-shadow: 0 0 0 2px rgba(79,127,149,0.55); }
+  .wp2-up .t { flex: none; min-width: 52px; font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--forest); }
+  .wp2-up .a { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; color: var(--ink); }
+  .wp2-up .a small { display: block; font-weight: 500; font-size: 12px; color: var(--moss); }
+  .wp2-up .k { flex: none; font-size: 13px; font-weight: 800; color: #4f7f95; }
+  .wp2-rule { margin-top: 12px; font-size: 12px; line-height: 1.4; color: var(--moss); }
   .wp2-sig h3 { margin: 0; font-size: 16px; }
   .wp2-sig-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .wp2-link { min-height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(64,81,59,0.3); background: #fff; color: var(--forest); font: 700 13px var(--body); cursor: pointer; }
@@ -10638,6 +10672,14 @@
   .wp2-set { padding: 0 0 4px; }
   .wp2-set .set-row input[type=time] { border: 1px solid rgba(64,81,59,0.25); border-radius: 10px; padding: 6px 8px; font: 600 15px var(--body); background: #fff; color: var(--ink); }
   body.theme-volcano .wp2-card, body.theme-volcano .wp2-sig { background: rgba(255,255,255,0.06); border-color: var(--edge); box-shadow: none; color: #ffe3c8; }
+  body.theme-volcano .wp2-amt b, body.theme-volcano .wp2-state, body.theme-volcano .wp2-eyebrow { color: #ffe3c8; }
+  body.theme-volcano .wp2-seg.next { background: var(--ember); box-shadow: 0 0 0 3px rgba(255,122,47,0.4); }
+  body.theme-volcano .wp2-seg.done { background: #ffb347; }
+  body.theme-volcano .wp2-seg.plan { background: rgba(255,160,100,0.35); }
+  body.theme-volcano .wp2-up li { background: rgba(255,255,255,0.08); }
+  body.theme-volcano .wp2-up li.nx { background: rgba(255,255,255,0.14); box-shadow: 0 0 0 2px var(--ember); }
+  body.theme-volcano .wp2-up .t, body.theme-volcano .wp2-up .a, body.theme-volcano .wp2-meal b, body.theme-volcano .wp2-sec { color: #ffe3c8; }
+  body.theme-volcano .wp2-up .k { color: var(--ember); }
   body.theme-volcano .wp2-chips button, body.theme-volcano .wp2-link, body.theme-volcano .wp2-cards button, body.theme-volcano .wp2-ci-nav button { background: rgba(255,255,255,0.08); border-color: rgba(255,160,100,0.38); color: #ffe3c8; }
   body.theme-volcano .wp2-chips button.on, body.theme-volcano .wp2-log, body.theme-volcano .wp2-ci-nav button.solid { background: var(--ember); border-color: var(--ember); color: #1f120c; }
   body.theme-volcano .wp2-ci { background: #1b1210; color: #ffe3c8; }
@@ -10685,6 +10727,10 @@
     var mt = SETTINGS.mealTimes || {}, d = { breakfast: '08:30', lunch: '13:00', dinner: '20:30' };
     return ['breakfast', 'lunch', 'dinner'].map(function (k) { return E.dayMin(mt[k] || d[k]); }).filter(function (x) { return x !== null; });
   }
+  function mealList() {
+    var mt = SETTINGS.mealTimes || {}, d = { breakfast: '08:30', lunch: '13:00', dinner: '20:30' }, nm = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+    return ['breakfast', 'lunch', 'dinner'].map(function (k) { return { name: nm[k], at: E.dayMin(mt[k] || d[k]) }; }).filter(function (x) { return x.at !== null; });
+  }
   function midnight(key) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0).getTime(); }
   function input(key, now, noLogs) {
     var es = noLogs ? [] : getDayEntries(key);
@@ -10701,20 +10747,46 @@
   // ---------- Home: plan card ----------
   var tankCard = null, sigCard = null, lastPlanHtml = '', lastSigHtml = '';
   function mount() {
-    if (!tankCard && $('wp-card')) { tankCard = document.createElement('div'); tankCard.className = 'wp2-card'; tankCard.id = 'wp2-plan'; tankCard.hidden = true; tankCard.setAttribute('aria-live', 'polite'); $('wp-card').insertAdjacentElement('afterend', tankCard); }
+    if (!tankCard && $('tank')) { tankCard = document.createElement('section'); tankCard.className = 'wp2-card'; tankCard.id = 'wp2-plan'; tankCard.hidden = true; tankCard.setAttribute('aria-label', 'Water plan'); tankCard.setAttribute('aria-live', 'polite'); $('tank').insertAdjacentElement('afterend', tankCard); } // its own card under the water card, not inside it
     if (!sigCard && $('wp-tl')) { sigCard = document.createElement('section'); sigCard.className = 'wp2-sig'; sigCard.id = 'wp2-sig'; sigCard.hidden = true; $('wp-tl').insertAdjacentElement('afterend', sigCard); }
   }
+  var FORK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7h3"/></svg>';
+  function timeline(P, n) {
+    var a = P.wake, b = P.bed, span = Math.max(60, b - a);
+    function x(m) { return Math.max(0, Math.min(100, (m - a) / span * 100)).toFixed(2); }
+    var h = '<div class="wp2-tl" role="img" aria-label="Your day from ' + E.hm(a) + ' to ' + E.hm(b) + ' with breakfast, lunch and dinner marked"><div class="wp2-track">';
+    P.slots.forEach(function (sl) {
+      var cls = sl.state === 'past' ? (sl.drunk > 0 ? 'done' : 'missed') : (n && n.i === sl.i ? 'next' : sl.planned > 0 ? 'plan' : 'none');
+      h += '<i class="wp2-seg ' + cls + (sl.meal ? ' meal' : '') + '" style="left:' + x(sl.start) + '%;width:calc(' + (x(sl.end) - x(sl.start)).toFixed(2) + '% - 2px)"></i>';
+    });
+    h += '<i class="wp2-sleep" style="left:' + x(P.lastEnd) + '%;width:' + (100 - x(P.lastEnd)).toFixed(2) + '%"></i>';
+    if (P.now >= a && P.now <= b) h += '<i class="wp2-now" style="left:' + x(P.now) + '%"></i>';
+    h += '</div><div class="wp2-meals">';
+    mealList().forEach(function (m) { if (m.at >= a && m.at <= b) h += '<span class="wp2-meal" style="left:' + x(m.at) + '%">' + FORK + '<b>' + m.name + '</b><small>' + E.hm(m.at) + '</small></span>'; });
+    h += '</div><div class="wp2-ends"><span>Wake ' + E.hm(a) + '</span><span>Sleep ' + E.hm(b) + '</span></div></div>';
+    h += '<div class="wp2-legend" aria-hidden="true"><span><i class="done"></i>Drunk</span><span><i class="next"></i>Next</span><span><i class="plan"></i>Planned</span><span><i class="now"></i>Now</span></div>';
+    return h;
+  }
+  function upcoming(P, n) {
+    var rows = P.slots.filter(function (sl) { return sl.state !== 'past' && sl.planned > 0; }).slice(0, 3);
+    if (!rows.length) return '';
+    var mealAt = function (sl) { var m = mealList().filter(function (q) { return q.at >= sl.start && q.at < sl.end; })[0]; return m ? m.name : ''; };
+    return '<ul class="wp2-up" aria-label="Coming up">' + rows.map(function (sl, k) {
+      var first = k === 0 && n, t = first ? n.at : sl.start, ml = first ? n.ml : sl.planned, ml2 = mealAt(sl);
+      return '<li' + (first ? ' class="nx"' : '') + '><span class="t">' + E.hm(t) + '</span><span class="a">' + ml + ' ml<small>' + esc((sip(ml) || '') + (ml2 ? (sip(ml) ? ' · ' : '') + 'around ' + ml2.toLowerCase() : '')) + '</small></span><span class="k">' + (first ? (n.now ? 'Now' : 'Next') : '') + '</span></li>';
+    }).join('') + '</ul>';
+  }
   function planHtml(P) {
-    var h = '<div class="wp2-top"><div class="wp2-ic">' + DROP + '</div><div class="wp2-tx">', n = P.next;
-    if (n) h += '<b>' + (n.now ? 'Due now' : 'Next sip ' + E.hm(n.at)) + ' · ' + n.ml + ' ml</b><small>' + fmt(P.drunk) + ' of ' + fmt(P.goal) + ' ml' + (sip(n.ml) ? ' · ' + sip(n.ml) : '') + '</small>';
-    else h += '<b>' + (P.status === 'done' ? 'Goal reached' : P.status === 'closed' ? 'No more sips planned today' : 'Nothing planned right now') + '</b><small>' + fmt(P.drunk) + ' of ' + fmt(P.goal) + ' ml</small>';
-    h += '</div>' + (n ? '<button type="button" class="wp2-log" data-w2="log" data-ml="' + n.ml + '" aria-label="Log ' + n.ml + ' millilitres">Log ' + n.ml + '</button>' : '') + '</div>';
+    var n = P.next, h = '<div class="wp2-head"><span class="wp2-eyebrow">' + DROP + 'Water plan</span><span class="wp2-total">' + fmt(P.drunk) + ' / ' + fmt(P.goal) + ' ml</span></div>';
+    if (n) {
+      h += '<div class="wp2-hero"><span class="wp2-when' + (n.now ? ' now' : '') + '">' + (n.now ? 'Due now' : 'Next sip at ' + E.hm(n.at)) + '</span>' +
+        '<div class="wp2-amt"><b>' + n.ml + '</b><small>ml</small></div>' + (sip(n.ml) ? '<div class="wp2-cup">' + esc(sip(n.ml).charAt(0).toUpperCase() + sip(n.ml).slice(1)) + '</div>' : '') + '</div>' +
+        '<button type="button" class="wp2-log" data-w2="log" data-ml="' + n.ml + '" aria-label="Log ' + n.ml + ' millilitres">Log ' + n.ml + ' ml</button>';
+    } else h += '<div class="wp2-hero"><div class="wp2-state">' + (P.status === 'done' ? 'Goal reached' : P.status === 'closed' ? 'No more sips planned today' : 'Nothing planned right now') + '</div></div>';
     if (P.message) h += '<div class="wp2-msg' + (P.status === 'slowdown' ? ' slow' : '') + '" role="status">' + esc(P.message) + '</div>';
     if (P.reason) h += '<div class="wp2-why">' + esc(P.reason) + '</div>';
-    h += '<div class="wp2-strip" aria-hidden="true">' + P.slots.map(function (s) {
-      var v = s.state === 'past' ? s.drunk : s.planned, ht = Math.max(3, Math.round(Math.min(v, 500) / 500 * 40)), cls = s.state === 'past' ? 'past' : (n && n.i === s.i ? 'next' : '');
-      return '<div class="wp2-col ' + cls + '"><div class="wp2-bar" style="height:' + ht + 'px"></div><i>' + Math.floor((s.start % 1440) / 60) + '</i></div>';
-    }).join('') + '</div>';
+    h += '<div class="wp2-sec">Your day</div>' + timeline(P, n) + upcoming(P, n);
+    h += '<div class="wp2-rule">A little every hour, only sips around meals, and no planned drinks in the last ' + (E.C.STOP_BEFORE_BED / 60) + ' hours before sleep.</div>';
     return h;
   }
   function freshSig() {
