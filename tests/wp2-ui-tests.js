@@ -27,9 +27,9 @@ const vis = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s);
 
   // ---- 1. Home with the plan (10:00, 700 drunk)
   let pg = await open(b, at(10, 0), BASE, [w('1', 250, '06:45'), w('2', 200, '08:00'), w('3', 250, '09:00')]);
-  T('1a plan card visible; old plan card, timeline and old water nudge hidden', await vis(pg, '#wp2-plan') && !(await vis(pg, '#wp-card')) && !(await vis(pg, '#wp-tl')) && !(await vis(pg, '#nudge')));
-  T('1b card says Due now · 170 ml and offers Log 170', /Due now · 170 ml/.test(await pg.innerText('#wp2-plan')) && await vis(pg, '[data-w2=log]'));
-  T('1c plan strip shows 14 hour bars', await pg.locator('#wp2-plan .wp2-col').count() === 14);
+  T('1a plan card visible and sits outside the water card; old plan card, timeline and old water nudge hidden', await vis(pg, '#wp2-plan') && await pg.evaluate(() => !document.getElementById('tank').contains(document.getElementById('wp2-plan'))) && !(await vis(pg, '#wp-card')) && !(await vis(pg, '#wp-tl')) && !(await vis(pg, '#nudge')));
+  T('1b card says Due now · 170 ml and offers Log 170', /Due now\s+170\s*ml/i.test(await pg.innerText('#wp2-plan')) && await vis(pg, '[data-w2=log]'));
+  T('1c timeline shows 14 hour segments, 3 labelled meals and the next 3 sips', await pg.locator('#wp2-plan .wp2-seg').count() === 14 && await pg.locator('#wp2-plan .wp2-meal').count() === 3 && /Breakfast[\s\S]*Lunch[\s\S]*Dinner/.test(await pg.innerText('#wp2-plan')) && await pg.locator('#wp2-plan .wp2-up li').count() === 3);
   T('1d Body signals card is on Home', await vis(pg, '#wp2-sig'));
   T('1e no horizontal scroll at 390 px', await pg.evaluate(() => document.documentElement.scrollWidth <= 390));
   await shot(pg, '01-home-plan');
@@ -79,7 +79,7 @@ const vis = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s);
   // ---- 3. slow down (11:10 after 600 ml)
   pg = await open(b, at(11, 10), BASE, [w('1', 200, '07:00'), w('2', 600, '11:10')]);
   const sl = await pg.innerText('#wp2-plan');
-  T('5 slow-down message and next sip at 12:30', /Slow down\. You drank 600 ml in the last hour/.test(sl) && /Next sip 12:30 · 150 ml/.test(sl) && !/already/i.test(sl), sl);
+  T('5 slow-down message and next sip at 12:30', /Slow down\. You drank 600 ml in the last hour/.test(sl) && /Next sip at 12:30\s+150\s*ml/i.test(sl) && !/already/i.test(sl), sl);
   await shot(pg, '04-slow-down', '#wp2-plan'); await shot(pg, '04b-slow-down-home');
   await pg.ctx.close();
 
