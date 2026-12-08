@@ -10606,7 +10606,6 @@
   var tankCard = null, sigCard = null, lastPlanHtml = '', lastSigHtml = '';
   function mount() {
     if (!tankCard && $('tank')) { tankCard = document.createElement('section'); tankCard.className = 'wp2-card'; tankCard.id = 'wp2-plan'; tankCard.hidden = true; tankCard.setAttribute('aria-label', 'Water plan'); tankCard.setAttribute('aria-live', 'polite'); $('tank').insertAdjacentElement('afterend', tankCard); } // its own card under the water card, not inside it
-    if (!sigCard && $('wp-tl')) { sigCard = document.createElement('section'); sigCard.className = 'wp2-sig'; sigCard.id = 'wp2-sig'; sigCard.hidden = true; $('wp-tl').insertAdjacentElement('afterend', sigCard); }
   }
   var FORK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7h3"/></svg>';
   function timeline(P, n) {
@@ -10678,10 +10677,7 @@
       if (!P || past) tankCard.hidden = true;
       else { var h = planHtml(P); if (h !== lastPlanHtml) { tankCard.innerHTML = h; lastPlanHtml = h; } tankCard.hidden = false; }
     }
-    if (sigCard) {
-      if (past) sigCard.hidden = true;
-      else { var s = sigHtml(P); var busy = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('wp2-range'); if (s !== lastSigHtml && !busy) { sigCard.innerHTML = s; lastSigHtml = s; } sigCard.hidden = false; }
-    }
+
   }
 
   // ---------- saving answers ----------
@@ -10850,7 +10846,7 @@
   .wt-eyebrow { font-size: 14px; font-weight: 800; color: var(--forest); }
   .wt-more { font-size: 13px; font-weight: 700; color: var(--moss); white-space: nowrap; }
   .wt-scene { display: block; margin-top: 10px; border-radius: 18px; overflow: hidden; line-height: 0; background: #cde5ec; aspect-ratio: 340 / 150; }
-  .wt-scene svg { display: block; width: 100%; height: auto; }
+  .wt-scene svg { display: block; width: 100%; height: auto; stroke: none; stroke-width: 0; }
   .wt-status { display: flex; align-items: center; gap: 10px; padding: 12px 4px 0; }
   .wt-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #6e8b63; }
   .wt-stt { font-family: var(--display); font-weight: 800; font-size: 19px; line-height: 1.2; color: var(--forest); }

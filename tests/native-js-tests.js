@@ -78,7 +78,7 @@ const titles = pg => pg.evaluate(() => window.__sched.flatMap(o => o.notificatio
   T('4c signal lifetime equal (180 min)', /SIGNAL_TTL_MS = 180 \* 60000L/.test(wj) && web.C.SIGNAL_TTL_MIN === 180);
   const javaOpts = JSON.parse('[' + (wj.match(/OPTS = \{(.*?)\};/s)[1].replace(/\{/g, '[').replace(/\}/g, ']')) + ']');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const urineWeb = web.N.urine.map(cap), lipsWeb = web.chips.find(c => c[0] === 'wp2-l-lips')[1], sweatWeb = web.chips.find(c => c[0] === 'wp2-l-sweat')[1];
+  const urineWeb = web.N.urine.map(cap), lipsWeb = ['Fine', 'Dry'], sweatWeb = ['Little', 'Some', 'Heavy']; // words the Home card used to show; the widgets keep them
   T('4d widget urine steps = app urine steps: ' + javaOpts[0].join(' / '), JSON.stringify(javaOpts[0]) === JSON.stringify(urineWeb), JSON.stringify([javaOpts[0], urineWeb]));
   T('4e widget lips and sweat words = app words', JSON.stringify(javaOpts[1]) === JSON.stringify(lipsWeb) && JSON.stringify(javaOpts[2]) === JSON.stringify(sweatWeb), JSON.stringify([javaOpts[1], lipsWeb, javaOpts[2], sweatWeb]));
   T('4f widget kinds = app signal kinds', JSON.stringify(wj.match(/KINDS = \{(.*?)\}/)[1].replace(/"/g, '').split(', ')) === JSON.stringify(['urine', 'lips', 'sweat']) && ['urine', 'lips', 'sweat'].every(k => web.sig.includes(k)));

@@ -30,7 +30,7 @@ const vis = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s);
   T('1a plan card visible and sits outside the water card; old plan card, timeline and old water nudge hidden', await vis(pg, '#wp2-plan') && await pg.evaluate(() => !document.getElementById('tank').contains(document.getElementById('wp2-plan'))) && !(await vis(pg, '#wp-card')) && !(await vis(pg, '#wp-tl')) && !(await vis(pg, '#nudge')));
   T('1b card says Due now · 170 ml and offers Log 170', /Due now\s+170\s*ml/i.test(await pg.innerText('#wp2-plan')) && await vis(pg, '[data-w2=log]'));
   T('1c timeline shows 14 hour segments, 3 labelled meals and the next 3 sips', await pg.locator('#wp2-plan .wp2-seg').count() === 14 && await pg.locator('#wp2-plan .wp2-meal').count() === 3 && /Breakfast[\s\S]*Lunch[\s\S]*Dinner/.test(await pg.innerText('#wp2-plan')) && await pg.locator('#wp2-plan .wp2-up li').count() === 3);
-  T('1d Body signals card is on Home', await vis(pg, '#wp2-sig'));
+  T('1d Body signals card is gone from Home', !(await pg.evaluate(() => !!document.getElementById('wp2-sig'))));
   T('1e no horizontal scroll at 390 px', await pg.evaluate(() => document.documentElement.scrollWidth <= 390));
   await shot(pg, '01-home-plan');
   await shot(pg, '01b-plan-card', '#wp2-plan');
@@ -40,18 +40,10 @@ const vis = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s);
   const after = await pg.evaluate(() => ({ t: getWaterTotal(getDayEntries(getTodayKey())), toast: document.getElementById('toast').textContent }));
   T('1f three taps log three times (no limit, no "already")', after.t > before + 300 && !/already/i.test(after.toast), JSON.stringify(after));
   // body signals
-  await pg.click('[data-w2=sig][data-k=lips][data-v="1"]'); await pg.waitForTimeout(200);
-  await pg.evaluate(() => { const r = document.querySelector('.wp2-range'); r.value = 3; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
-  await pg.waitForTimeout(300);
-  const sg = await pg.evaluate(() => ({ sig: SETTINGS.wp2.sig.map(s => s.kind + ':' + s.v).sort(), why: document.getElementById('wp2-sig-why').textContent, plan: document.getElementById('wp2-plan').innerText }));
-  T('2a signals saved in settings (lips:1, urine:3)', JSON.stringify(sg.sig) === JSON.stringify(['lips:1', 'urine:3']), JSON.stringify(sg));
-  T('2b one reason line says why the plan changed', /^Urine is dark yellow and lips are dry, so \+100 ml/.test(sg.why), sg.why);
-  T('2c reason also on the plan card', /\+100 ml/.test(sg.plan));
-  await pg.click('[data-w2=sig][data-k=lips][data-v="1"]'); await pg.waitForTimeout(200);
-  T('2d tapping the same answer again clears it', !(await pg.evaluate(() => SETTINGS.wp2.sig.some(s => s.kind === 'lips'))));
-  await pg.click('[data-w2=sig][data-k=lips][data-v="1"]'); await pg.click('[data-w2=sig][data-k=thirst][data-v="2"]'); await pg.waitForTimeout(200);
-  await shot(pg, '02-body-signals', '#wp2-sig');
-  T('2e signal chips are 44 px tall (tap size)', await pg.evaluate(() => document.querySelector('.wp2-chips button').getBoundingClientRect().height >= 44));
+  await pg.evaluate(() => { window.__wp2ui.setSignal('lips', 1); window.__wp2ui.setSignal('urine', 3); }); await pg.waitForTimeout(300);
+  const sg = await pg.evaluate(() => ({ sig: SETTINGS.wp2.sig.map(s => s.kind + ':' + s.v).sort(), plan: document.getElementById('wp2-plan').innerText }));
+  T('2a signals (from widgets/AI) still saved in settings (lips:1, urine:3)', JSON.stringify(sg.sig) === JSON.stringify(['lips:1', 'urine:3']), JSON.stringify(sg));
+  T('2c reason still shows on the plan card', /\+100 ml/.test(sg.plan));
   // reminders follow the plan
   const rem = await pg.evaluate(() => window.__buildSchedule().filter(x => x.tag === 'water').map(x => [x.title, new Date(x.at).getHours() * 60 + new Date(x.at).getMinutes(), x.at]));
   T('3a reminders come from the plan: "Water: N ml", one per slot, no old "Time for water"', rem.length > 5 && rem.every(r => /^Water: \d+ ml$/.test(r[0])) && new Set(rem.map(r => r[2])).size === rem.length, JSON.stringify(rem.slice(0, 4)));
@@ -92,7 +84,7 @@ const vis = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s);
 
   // ---- 5. WP2 off: the old card comes back
   pg = await open(b, at(10, 0), { ...BASE, ...OLDPLAN, wp2: { on: false } }, [w('1', 700, '08:00')]);
-  T('7a WP2 off: old #wp-card shown, new plan card hidden, signals still there', await vis(pg, '#wp-card') && !(await vis(pg, '#wp2-plan')) && await vis(pg, '#wp2-sig'));
+  T('7a WP2 off: old #wp-card shown, new plan card hidden', await vis(pg, '#wp-card') && !(await vis(pg, '#wp2-plan')));
   T('7b WP2 reports off, so buildSchedule uses the old plan (see test 9)', await pg.evaluate(() => window.__wp2ui.on() === false));
   await shot(pg, '06-wp2-off-old-card');
   await pg.ctx.close();

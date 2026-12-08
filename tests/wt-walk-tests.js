@@ -30,7 +30,7 @@ const shot = (pg, name) => pg.locator('#wt-card').screenshot({ path: path.join(S
   let pg = await open(b, at(10, 0), BASE, L700);
   T('1a card is visible, directly under the Water plan card, outside the water card',
     await vis(pg, '#wt-card') && await pg.evaluate(() => document.getElementById('wp2-plan').nextElementSibling === document.getElementById('wt-card') && !document.getElementById('tank').contains(document.getElementById('wt-card'))));
-  T('1b the plan card and body signals are still there and unchanged (14 segments, 3 meals, 3 sips, signals)', await pg.locator('#wp2-plan .wp2-seg').count() === 14 && await pg.locator('#wp2-plan .wp2-meal').count() === 3 && await pg.locator('#wp2-plan .wp2-up li').count() === 3 && await vis(pg, '#wp2-sig'));
+  T('1b the plan card and is still unchanged (14 segments, 3 meals, 3 sips) and body signals are gone', await pg.locator('#wp2-plan .wp2-seg').count() === 14 && await pg.locator('#wp2-plan .wp2-meal').count() === 3 && await pg.locator('#wp2-plan .wp2-up li').count() === 3 && !(await pg.evaluate(() => !!document.getElementById('wp2-sig'))));
   let m = await model(pg);
   T('1c on plan: walking, no gap', m.k === 'walk' && Math.abs(m.gap) < 150, JSON.stringify(m));
   T('1d status line and detail line are filled in', /Walking steady/.test(await pg.innerText('#wt-stt')) && /700 of 2,500 ml/.test(await pg.innerText('#wt-sub')), await pg.innerText('#wt-sub'));
