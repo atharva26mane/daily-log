@@ -10840,6 +10840,393 @@
   window.__wp2ui = { addSignals: addSignals, nativeSummary: nativeSummary, on: on, plan: plan, input: input, reminders: reminders, setSignal: setSignal, saveCheckin: saveCheckin, openCheckin: openCheckin, draw: draw, drawSettings: drawSettings, freshSig: freshSig };
 })();
 </script>
+<style id="wt-css">
+  /* Water walk card (WT): a person walks your day; the pose shows how hydrated you are. Own card under the Water plan card. All names start with wt-. */
+  .wt-card { position: relative; margin: 0 0 14px; padding: 14px; border-radius: 24px; background: rgba(254,250,224,0.82); border: 1px solid rgba(64,81,59,0.14); color: var(--ink); box-shadow: 0 6px 18px rgba(64,81,59,0.08); }
+  .wt-card[hidden] { display: none; }
+  .wt-open { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; border-radius: 16px; }
+  .wt-open:focus-visible { outline: 3px solid #4f7f95; outline-offset: 3px; }
+  .wt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px; }
+  .wt-eyebrow { font-size: 14px; font-weight: 800; color: var(--forest); }
+  .wt-more { font-size: 13px; font-weight: 700; color: var(--moss); white-space: nowrap; }
+  .wt-scene { display: block; margin-top: 10px; border-radius: 18px; overflow: hidden; line-height: 0; background: #cde5ec; aspect-ratio: 340 / 150; }
+  .wt-scene svg { display: block; width: 100%; height: auto; }
+  .wt-status { display: flex; align-items: center; gap: 10px; padding: 12px 4px 0; }
+  .wt-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #6e8b63; }
+  .wt-stt { font-family: var(--display); font-weight: 800; font-size: 19px; line-height: 1.2; color: var(--forest); }
+  .wt-sub { display: block; padding: 2px 4px 0 24px; font-size: 13px; line-height: 1.35; color: var(--moss); font-variant-numeric: tabular-nums; }
+  .wt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body.theme-volcano .wt-card { background: rgba(255,255,255,0.06); border-color: var(--edge); box-shadow: none; color: #ffe3c8; }
+  /* the sheet */
+  .wt-sheet { padding-top: 12px; }
+  .wt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .wt-top h2 { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--forest); }
+  .wt-x { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(64,81,59,0.08); color: var(--forest); font: 700 20px var(--body); cursor: pointer; }
+  .wt-x:focus-visible, .wt-log:focus-visible, .wt-foot-btn:focus-visible { outline: 3px solid #4f7f95; outline-offset: 2px; }
+  .wt-tot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 18px; font-weight: 800; color: var(--forest); font-variant-numeric: tabular-nums; }
+  .wt-pill { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #dce8d2; color: #3f5239; }
+  .wt-pill.slow, .wt-pill.tired { background: #f6e4bc; color: #8a5c0b; }
+  .wt-pill.run, .wt-pill.done { background: #d3e7de; color: #1f6a4d; }
+  .wt-why { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(64,81,59,0.09); font-size: 14px; line-height: 1.4; color: var(--forest); }
+  .wt-list { list-style: none; margin: 12px 0 0; padding: 0; }
+  .wt-r { display: grid; grid-template-columns: 54px 22px 1fr; gap: 8px; padding: 3px 0; }
+  .wt-t { padding-top: 14px; font-size: 15px; font-weight: 700; color: var(--moss); font-variant-numeric: tabular-nums; }
+  .wt-d { position: relative; display: flex; justify-content: center; padding-top: 16px; }
+  .wt-d::before { content: ""; position: absolute; top: 0; bottom: -6px; left: 50%; width: 2px; margin-left: -1px; background: rgba(64,81,59,0.18); }
+  .wt-r:first-child .wt-d::before { top: 20px; } .wt-r:last-child .wt-d::before { bottom: auto; height: 20px; }
+  .wt-d i { position: relative; width: 12px; height: 12px; border-radius: 50%; background: #6e8b63; }
+  .wt-r.up .wt-d i { background: #fff; border: 2px solid #b9c4aa; }
+  .wt-r.next .wt-d i, .wt-r.due .wt-d i { width: 18px; height: 18px; margin-top: -3px; background: #4f7f95; box-shadow: 0 0 0 5px rgba(79,127,149,0.22); }
+  .wt-r.due .wt-d i { background: #b4532a; box-shadow: 0 0 0 5px rgba(180,83,42,0.22); }
+  .wt-r.miss .wt-d i { background: #d99a2b; }
+  .wt-r.mark .wt-d i { background: #b9824f; }
+  .wt-b { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 10px 14px; border-radius: 18px; background: rgba(255,255,255,0.6); }
+  .wt-r.done .wt-b { opacity: .68; }
+  .wt-r.next .wt-b { background: #ddeaf1; box-shadow: inset 0 0 0 1.5px #a9c6d8; }
+  .wt-r.due .wt-b { background: #f7e2d8; box-shadow: inset 0 0 0 1.5px #e2b09c; }
+  .wt-r.miss .wt-b { background: #f7eac9; }
+  .wt-r.mark .wt-b { min-height: 44px; padding: 8px 14px; background: rgba(64,81,59,0.07); font-weight: 700; font-size: 14px; color: var(--moss); justify-content: flex-start; }
+  .wt-b strong { display: block; font-size: 19px; font-weight: 800; color: var(--forest); font-variant-numeric: tabular-nums; }
+  .wt-b small { display: block; font-size: 13px; color: var(--moss); }
+  .wt-log { flex: none; min-width: 64px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: #4f7f95; color: #fff; font: 800 16px var(--body); cursor: pointer; }
+  .wt-r.due .wt-log { background: #b4532a; }
+  .wt-foot { position: sticky; bottom: calc(-20px - var(--safe-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px -18px calc(-20px - var(--safe-bottom, 0px)); padding: 12px 18px calc(16px + var(--safe-bottom, 0px)); background: var(--cream); border-top: 1px solid rgba(64,81,59,0.14); }
+  .wt-foot b { display: block; font-size: 20px; font-weight: 800; color: var(--forest); font-variant-numeric: tabular-nums; }
+  .wt-foot small { font-size: 13px; color: var(--moss); }
+  .wt-foot-btn { min-height: 52px; padding: 0 22px; border: 0; border-radius: 18px; background: var(--forest); color: var(--cream); font: 800 17px var(--body); cursor: pointer; }
+  .wt-foot-btn:disabled { opacity: .45; cursor: default; }
+  body.theme-volcano .wt-why, body.theme-volcano .wt-b { background: rgba(255,255,255,0.08); }
+  @media (prefers-reduced-motion: reduce) { .wt-card, .wt-open { transition: none; } }
+</style>
+<script id="wt-walk">
+/* Water walk (WT). Reads the plan from WP2 (window.__wp2ui.plan) and changes nothing in it.
+   Adds one card under the Water plan card and one sheet (the full day). Own CSS (wt-), own ids, own timer. */
+(function () {
+  var E = window.__wp2, U = window.__wp2ui; if (!E || !U) return;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // tuning (minutes behind or ahead of the plan; MEAL_MIN is how long the person sits and eats)
+  var K = { SLOW: 25, TIRED: 70, AHEAD: -25, MEAL_MIN: 25, FPS: 24 };
+
+  /* ---------- data ---------- */
+  function nowMin() { var d = new Date(), m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60000; return m < 240 ? m + 1440 : m; }
+  function mealList() {
+    var mt = (window.SETTINGS && SETTINGS.mealTimes) || {}, d = { breakfast: '08:30', lunch: '13:00', dinner: '20:30' }, nm = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+    return ['breakfast', 'lunch', 'dinner'].map(function (k) { return { name: nm[k], at: E.dayMin(mt[k] || d[k]) }; }).filter(function (x) { return x.at !== null; });
+  }
+  function sip(ml) { try { return window.__wp.sipText(ml) || ''; } catch (e) { return ''; } }
+  // the plan with nothing logged: how much you "should" have drunk by any minute (a straight ramp through each hour)
+  var idealKey = '', ideal = null;
+  function idealFor(P) {
+    var key = [P.wake, P.bed, P.goal, P.baseGoal, mealList().map(function (m) { return m.at; }).join(',')].join('|');
+    if (key === idealKey) return ideal;
+    var o = U.input(getTodayKey(), P.wake - 1, true); o.goal = P.baseGoal;
+    var I = E.plan(o), pts = [{ t: P.wake, c: 0 }], c = 0, sum = I.on ? I.slots.reduce(function (a, s) { return a + s.planned; }, 0) : 0, r = sum > 0 ? P.goal / sum : 1;
+    var rows = [];
+    if (I.on) I.slots.forEach(function (s) { var ml = Math.round(s.planned * r / 10) * 10; rows.push(ml); if (ml > 0) { pts.push({ t: s.start, c: c }); c += ml; pts.push({ t: s.end, c: c }); } });
+    idealKey = key; ideal = { pts: pts, total: c, rows: rows }; return ideal;
+  }
+  function idealAt(I, t) {
+    var p = I.pts; if (t <= p[0].t) return 0;
+    for (var i = 1; i < p.length; i++) if (t <= p[i].t) { var a = p[i - 1], b = p[i]; return b.t === a.t ? b.c : a.c + (b.c - a.c) * (t - a.t) / (b.t - a.t); }
+    return I.total;
+  }
+  function eqAt(I, c) {
+    var p = I.pts; if (c <= 0) return p[0].t;
+    for (var i = 1; i < p.length; i++) if (c <= p[i].c && p[i].c > p[i - 1].c) { var a = p[i - 1], b = p[i]; return a.t + (b.t - a.t) * (c - a.c) / (b.c - a.c); }
+    return p[p.length - 1].t;
+  }
+  var COPY = { run: ['Jogging ahead', '#3e9a74'], walk: ['Walking steady', '#6e8b63'], slow: ['Slowing down, getting thirsty', '#d99a2b'], tired: ['Out of breath, needs water', '#c0562f'], drink: ['Drinking water', '#4f7f95'], eat: ['Having ', '#b9824f'], done: ['Goal reached, strolling home', '#3e9a74'] };
+  // the state of the person: from the plan (P) at minute `now`
+  function model(P, now) {
+    var I = idealFor(P), meal = null, i;
+    mealList().forEach(function (m) { if (now >= m.at && now < m.at + K.MEAL_MIN && now >= P.wake && now <= P.bed) meal = m; });
+    var lag = 0, k = 'walk';
+    if (P.status === 'done') k = 'done';
+    else if (P.status === 'before' || P.status === 'closed' || P.inStop || P.status === 'slowdown') k = 'walk';
+    else {
+      lag = now - eqAt(I, P.drunk);
+      k = lag > K.TIRED ? 'tired' : lag > K.SLOW ? 'slow' : lag < K.AHEAD ? 'run' : 'walk';
+      if (P.status === 'cannotCatchUp' && k === 'tired') k = 'slow'; // the plan says "no need to catch up": never scold
+    }
+    var gap = Math.round((idealAt(I, now) - P.drunk) / 10) * 10;
+    return { k: k, lag: lag, gap: gap, meal: meal, I: I };
+  }
+
+  /* ---------- colours and sky ---------- */
+  var SKY = [[390, '#F4D3AE', '#FBEBD6'], [540, '#CDE5EC', '#EEF5EC'], [780, '#BFDFEA', '#EEF6EE'], [1020, '#F0D2A6', '#F8E9CF'], [1170, '#9A97B5', '#E9BC9C'], [1250, '#33415A', '#4E5874'], [1320, '#1F2A3D', '#34405A']];
+  function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function mix(a, b, f) { var A = hex(a), B = hex(b); return '#' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0'); }).join(''); }
+  function skyT(now) { return now >= 1440 ? 1330 : Math.max(390, now); } // absolute clock; after midnight is night, before 06:30 is dawn
+  function sky(t) { for (var i = 1; i < SKY.length; i++) if (t <= SKY[i][0]) { var f = (t - SKY[i - 1][0]) / (SKY[i][0] - SKY[i - 1][0]); return [mix(SKY[i - 1][1], SKY[i][1], f), mix(SKY[i - 1][2], SKY[i][2], f)]; } return [SKY[6][1], SKY[6][2]]; }
+  function night(t) { return clamp((t - 1160) / 110, 0, 1); }
+  function dusk(t) { return clamp((t - 1080) / 90, 0, 1); }
+  function land(c, t) { return mix(c, '#1F2A3D', night(t) * 0.55); }
+
+  /* ---------- the person: a 2D skeleton so poses can blend ---------- */
+  var OUT = '#2B2A26', SKIN = '#C68A64', SKIN_B = '#A97250', HAIR = '#2A211C', SHIRT = '#E3A43A', PANT = '#2F3B52', PANT_B = '#25304A', SHOE = '#F4F1E6';
+  var TH = 15, SH = 15, TOR = 22, UA = 11, FA = 11;
+  function P2(x, y, len, a) { var r = a * Math.PI / 180; return [x + len * Math.sin(r), y + len * Math.cos(r)]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+  function ik(s, t, a, b) {
+    var dx = t[0] - s[0], dy = t[1] - s[1], d = clamp(Math.hypot(dx, dy), Math.abs(a - b) + .01, a + b - .01), base = Math.atan2(dy, dx), A = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+    var e1 = [s[0] + a * Math.cos(base + A), s[1] + a * Math.sin(base + A)], e2 = [s[0] + a * Math.cos(base - A), s[1] + a * Math.sin(base - A)], e = e1[1] > e2[1] ? e1 : e2;
+    var fx = t[0] - e[0], fy = t[1] - e[1], fl = Math.hypot(fx, fy) || 1; return [e, [e[0] + fx / fl * b, e[1] + fy / fl * b]];
+  }
+  function skel(L, lean, head, arms, lift, ex) {
+    var k = [], a = [], f = [], i; for (i = 0; i < 2; i++) { k[i] = P2(0, 0, TH, L[i][0]); a[i] = P2(k[i][0], k[i][1], SH, L[i][0] - L[i][1]); f[i] = P2(a[i][0], a[i][1], 6.5, 94); }
+    var oy = -(Math.max(a[0][1], a[1][1]) + 3) - (lift || 0);
+    function y(p) { return [p[0], p[1] + oy]; }
+    var s = { hip: [0, oy], k0: y(k[0]), a0: y(a[0]), f0: y(f[0]), k1: y(k[1]), a1: y(a[1]), f1: y(f[1]) };
+    s.sh = P2(0, oy, TOR, 180 - lean); s.nk = P2(s.sh[0], s.sh[1], 3.5, 180 - lean); s.hd = P2(s.nk[0], s.nk[1], 7.2, 180 - lean + head); s.mouth = add(s.hd, [4.8, 3.2]);
+    for (i = 0; i < 2; i++) { var sp = arms[i], e, h; if (sp.t) { var r = ik(s.sh, sp.t(s), UA, FA); e = r[0]; h = r[1]; } else { e = P2(s.sh[0], s.sh[1], UA, sp.u); h = P2(e[0], e[1], FA, sp.u + sp.e); } s['e' + i] = e; s['h' + i] = h; }
+    s.bAng = ex && ex.b !== undefined ? ex.b : 0; s.mo = ex && ex.mo || 0; s.brow = ex && ex.brow || 0; s.table = ex && ex.table ? 1 : 0; s.tilt = head;
+    return s;
+  }
+  var POSES = {
+    walk: function (p) { var s = Math.sin(p), c = Math.cos(p); return skel([[24 * s, 6 + 34 * Math.max(0, c)], [-24 * s, 6 + 34 * Math.max(0, -c)]], 5, 0, [{ u: -22 * s, e: 26 }, { u: 22 * s, e: 18 }], 0, { b: -6 * s }); },
+    slow: function (p) { var s = Math.sin(p), c = Math.cos(p); return skel([[14 * s, 5 + 18 * Math.max(0, c)], [-14 * s, 5 + 18 * Math.max(0, -c)]], 17, -10, [{ u: -6 * s, e: 8 }, { u: 6 * s, e: 6 }], 0, { b: -4 * s, brow: 1 }); },
+    run: function (p) { var s = Math.sin(p), c = Math.cos(p); return skel([[44 * s, 15 + 88 * Math.max(0, c)], [-44 * s, 15 + 88 * Math.max(0, -c)]], 15, 2, [{ u: -48 * s, e: 88 }, { u: 48 * s, e: 70 }], 3.5 * Math.abs(s), { b: -20 * s }); },
+    tired: function (p) { var b = Math.sin(p); return skel([[24, 32], [8, 18]], 56 + 3 * b, 30, [{ t: function (q) { return add(q.k0, [2, -2]); } }, { t: function (q) { return add(q.k1, [2, -3]); } }], 0, { b: 150, brow: 1, mo: .6 + .4 * b }); },
+    drink: function () { return skel([[4, 6], [-5, 6]], -6, 26, [{ u: -6, e: 12 }, { t: function (q) { return add(q.mouth, [5.2, -5.4]); } }], 0, { b: -135 }); },
+    eat: function (p) { var c = .5 - .5 * Math.cos(p), f = c * c * (3 - 2 * c); return skel([[90, 90], [86, 88]], 4, -4, [{ t: function (q) { var pl = [q.hip[0] + 24, q.hip[1] - 3]; return [pl[0] + (q.mouth[0] + 1 - pl[0]) * f, pl[1] + (q.mouth[1] + 1 - pl[1]) * f]; } }, { t: function (q) { return add(q.hip, [10, -1]); } }], 0, { table: 1, mo: f > .8 ? .5 + .5 * Math.sin(p * 6) : 0 }); }
+  };
+  var RATE = { walk: 0.95, slow: 0.6, run: 1.7, tired: 0.45, eat: 0.42, drink: 0.5 };
+  function blendSk(list) { var o = {}, tot = 0; list.forEach(function (it) { tot += it[1]; }); list.forEach(function (it) { var s = it[0], w = it[1] / tot; Object.keys(s).forEach(function (k) { var v = s[k]; if (Array.isArray(v)) { if (!o[k]) o[k] = [0, 0]; o[k][0] += v[0] * w; o[k][1] += v[1] * w; } else o[k] = (o[k] || 0) + v * w; }); }); return o; }
+  function stroke(pts, col, w) { var d = 'M' + pts.map(function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('L'); return '<path d="' + d + '" fill="none" stroke="' + OUT + '" stroke-width="' + (w + 2.2) + '" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function bottle(h, ang, level) {
+    var lv = clamp(level, 0, 1), top = -9, bot = 3, fy = bot - (bot - top + .5) * lv;
+    return '<g transform="translate(' + h[0].toFixed(2) + ' ' + h[1].toFixed(2) + ') rotate(' + ang.toFixed(1) + ')"><rect x="-3" y="' + top + '" width="6" height="' + (bot - top) + '" rx="2" fill="#EAF4F8" stroke="' + OUT + '" stroke-width="1.1"/>' +
+      (lv > 0.02 ? '<rect x="-2.2" y="' + fy.toFixed(2) + '" width="4.4" height="' + (bot - .8 - fy).toFixed(2) + '" rx="1.2" fill="#6FB3DA"/>' : '') +
+      '<rect x="-1.8" y="' + (top - 2.6) + '" width="3.6" height="2.8" rx=".8" fill="#3F5239" stroke="' + OUT + '" stroke-width=".9"/><path d="M-3 -2.6h6" stroke="#fff" stroke-width="1.2" opacity=".8"/></g>';
+  }
+  function person(sk, x, gy, sc, state, tm, level, light, phase) {
+    var o = '<g transform="translate(' + x.toFixed(2) + ' ' + gy.toFixed(2) + ') scale(' + sc + ')" style="filter:brightness(' + light.toFixed(3) + ')">';
+    o += '<ellipse cx="' + (sk.hip[0] + 2) + '" cy="1" rx="11" ry="2.2" fill="#1E261A" opacity=".18"/>';
+    var seated = sk.table > .5;
+    if (seated) {
+      o += '<g><path d="M-14 ' + (sk.hip[1] + 4) + 'h22" stroke="' + OUT + '" stroke-width="4.6" stroke-linecap="round"/><path d="M-14 ' + (sk.hip[1] + 4) + 'h22" stroke="#B9824F" stroke-width="2.6" stroke-linecap="round"/><path d="M-11 ' + (sk.hip[1] + 5) + 'V0M5 ' + (sk.hip[1] + 5) + 'V0" stroke="' + OUT + '" stroke-width="1.8"/></g>';
+      var tx = sk.hip[0] + 24, ty = sk.hip[1] - 1;
+      o += '<path d="M' + (tx - 10) + ' ' + ty + 'h20M' + (tx - 7) + ' ' + ty + 'V0M' + (tx + 7) + ' ' + ty + 'V0" stroke="' + OUT + '" stroke-width="2" stroke-linecap="round"/><path d="M' + (tx - 10) + ' ' + ty + 'h20" stroke="#9C6B40" stroke-width="3" stroke-linecap="round"/>';
+      o += '<ellipse cx="' + tx + '" cy="' + (ty - 1.6) + '" rx="6.5" ry="1.6" fill="#fff" stroke="' + OUT + '" stroke-width="1"/><ellipse cx="' + tx + '" cy="' + (ty - 2.2) + '" rx="3.4" ry=".9" fill="#E0B25A"/>';
+      o += bottle([tx + 9, ty - 3.4], 0, level);
+    }
+    o += stroke([sk.sh, sk.e1, sk.h1], SKIN_B, 3.6);
+    if (!seated) o += bottle(sk.h1, sk.bAng, level);
+    o += '<circle cx="' + sk.h1[0] + '" cy="' + sk.h1[1] + '" r="2.1" fill="' + SKIN_B + '" stroke="' + OUT + '" stroke-width="1"/>';
+    o += stroke([sk.hip, sk.k1, sk.a1], PANT_B, 5) + stroke([sk.a1, sk.f1], SHOE, 3.6);
+    o += stroke([sk.hip, sk.sh], SHIRT, 9.6);
+    o += stroke([sk.hip, sk.k0, sk.a0], PANT, 5) + stroke([sk.a0, sk.f0], SHOE, 3.6);
+    o += stroke([[sk.hip[0] - 1, sk.hip[1] - 1], [sk.hip[0] + 1, sk.hip[1] + 1]], PANT, 7);
+    o += stroke([sk.sh, sk.nk], SKIN, 3.4);
+    var hx = sk.hd[0], hy = sk.hd[1], tilt = (sk.tilt || 0) * -.6, tuft = reduce ? 0 : Math.sin(phase - 0.7) * 1.4;
+    o += '<g transform="rotate(' + tilt.toFixed(1) + ' ' + hx.toFixed(2) + ' ' + hy.toFixed(2) + ')">';
+    o += '<circle cx="' + hx + '" cy="' + hy + '" r="7" fill="' + SKIN + '" stroke="' + OUT + '" stroke-width="1.1"/>';
+    o += '<path d="M' + (hx - 7.1) + ' ' + (hy + 1.2) + 'C' + (hx - 8) + ' ' + (hy - 6) + ' ' + (hx - 2) + ' ' + (hy - 9.4) + ' ' + (hx + 3.2) + ' ' + (hy - 7.4) + 'C' + (hx + 6.4) + ' ' + (hy - 6.2) + ' ' + (hx + 7.2) + ' ' + (hy - 3.4) + ' ' + (hx + 6.6) + ' ' + (hy - 2.2) + 'C' + (hx + 3) + ' ' + (hy - 4) + ' ' + (hx - 1) + ' ' + (hy - 3.6) + ' ' + (hx - 2.4) + ' ' + (hy - .6) + 'C' + (hx - 3.6) + ' ' + (hy + 2) + ' ' + (hx - 5.6) + ' ' + (hy + 2.6) + ' ' + (hx - 7.1) + ' ' + (hy + 1.2) + 'Z" fill="' + HAIR + '" stroke="' + OUT + '" stroke-width="1"/>';
+    o += '<path d="M' + (hx - 5.4) + ' ' + (hy - 6.4) + 'q' + (-3 + tuft) + ' -2.6 ' + (-3.6 + tuft) + ' 1.2" fill="none" stroke="' + HAIR + '" stroke-width="1.6" stroke-linecap="round"/>';
+    o += '<circle cx="' + (hx - 1.6) + '" cy="' + (hy + 1) + '" r="1.6" fill="' + SKIN_B + '"/><circle cx="' + (hx + 3.9) + '" cy="' + (hy - .2) + '" r=".95" fill="' + OUT + '"/>';
+    if (sk.brow > .5) o += '<path d="M' + (hx + 2.4) + ' ' + (hy - 3.4) + 'l3 1" stroke="' + OUT + '" stroke-width=".9" stroke-linecap="round"/>';
+    if (sk.mo > .15) o += '<ellipse cx="' + (hx + 5) + '" cy="' + (hy + 3.5) + '" rx="1" ry="' + (0.5 + sk.mo * 1.1).toFixed(2) + '" fill="#6B2B1E"/>';
+    else o += '<path d="M' + (hx + 3.4) + ' ' + (hy + 3.4) + 'q1.4 .9 2.8 0" fill="none" stroke="#6B2B1E" stroke-width=".95" stroke-linecap="round"/>';
+    o += '</g>';
+    o += stroke([sk.sh, sk.e0, sk.h0], SKIN, 3.6);
+    var sl = [sk.sh[0] + (sk.e0[0] - sk.sh[0]) * .45, sk.sh[1] + (sk.e0[1] - sk.sh[1]) * .45]; o += stroke([sk.sh, sl], SHIRT, 5.4);
+    if (seated) o += '<path d="M' + (sk.h0[0] - 1) + ' ' + (sk.h0[1] + .5) + 'l5 -2.4" stroke="#8A8A8A" stroke-width="1.2" stroke-linecap="round"/>';
+    o += '<circle cx="' + sk.h0[0] + '" cy="' + sk.h0[1] + '" r="2.1" fill="' + SKIN + '" stroke="' + OUT + '" stroke-width="1"/>';
+    if ((state === 'tired' || state === 'slow') && !reduce) for (var j = 0; j < 2; j++) { var f = ((tm / 900) + j * .5) % 1; o += '<path d="M' + (hx - 5 - j * 3) + ' ' + (hy - 5 + f * 12) + 'c-1.3 1.8-2 2.8-2 3.7a2 2 0 0 0 4 0c0-.9-.7-1.9-2-3.7z" fill="#7FB3D5" stroke="' + OUT + '" stroke-width=".6" opacity="' + (1 - f).toFixed(2) + '"/>'; }
+    if (state === 'tired') { var bb = reduce ? 0 : Math.sin(tm / 400) * 1.2; o += '<g transform="translate(' + (hx + 11) + ' ' + (hy - 17 + bb) + ')"><circle cx="-6" cy="10" r="1.5" fill="#fff" stroke="' + OUT + '" stroke-width=".7"/><circle cx="-2" cy="5" r="2.3" fill="#fff" stroke="' + OUT + '" stroke-width=".7"/><circle cx="8" cy="-4" r="9" fill="#fff" stroke="' + OUT + '" stroke-width=".9"/><path d="M8-9.6c-2.6 3.4-4 5.2-4 7a4 4 0 0 0 8 0c0-1.8-1.4-3.6-4-7z" fill="#4F7F9F"/></g>'; }
+    if (state === 'run' && !reduce) for (var d = 0; d < 3; d++) { var g = ((tm / 500) + d / 3) % 1; o += '<circle cx="' + (-10 - g * 14) + '" cy="' + (-2 - g * 4) + '" r="' + (1.5 + g * 2.4) + '" fill="#D8CFAE" opacity="' + (0.7 * (1 - g)).toFixed(2) + '"/>'; }
+    return o + '</g>';
+  }
+
+  /* ---------- scenery ---------- */
+  function ground(x) { return 118 - 3.2 * Math.sin(x / 46) - 2 * Math.sin(x / 19 + 1); }
+  function skyLayer(t, W, H, sunX, f, tm) {
+    var s = sky(t), n = night(t), o = '<defs><linearGradient id="wt-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + s[0] + '"/><stop offset="1" stop-color="' + s[1] + '"/></linearGradient><radialGradient id="wt-glow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".85"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs><rect width="' + W + '" height="' + H + '" fill="url(#wt-sk)"/>';
+    if (n > 0.2) for (var i = 0; i < 22; i++) o += '<circle cx="' + ((i * 73 + 17) % W) + '" cy="' + ((i * 37) % 58 + 6) + '" r="' + (i % 3 ? 0.7 : 1.1) + '" fill="#fff" opacity="' + (n * (.5 + .5 * (reduce ? 1 : Math.sin(tm / 700 + i)))).toFixed(2) + '"/>';
+    var sy = 80 - 60 * Math.sin(Math.PI * f);
+    if (n < 0.6) o += '<circle cx="' + sunX + '" cy="' + sy + '" r="16" fill="#F7C95C" opacity=".2"/><circle cx="' + sunX + '" cy="' + sy + '" r="9" fill="#F7C95C"/>';
+    else o += '<circle cx="' + sunX + '" cy="' + sy + '" r="8.5" fill="#F1EDE0"/><circle cx="' + (sunX + 3.6) + '" cy="' + (sy - 2.6) + '" r="7.4" fill="' + s[0] + '"/>';
+    [[30, 24, 1], [160, 40, .8], [270, 18, 1.1]].forEach(function (c, i) { var cx = ((c[0] + (reduce ? 0 : tm / 1000 * (3 + i))) % (W + 90)) - 45; o += '<g transform="translate(' + cx.toFixed(1) + ' ' + c[1] + ') scale(' + c[2] + ')" fill="' + mix('#FFFFFF', '#59627A', n) + '" opacity=".85"><ellipse cx="0" cy="0" rx="14" ry="5"/><ellipse cx="-6" cy="-3" rx="7" ry="5"/><ellipse cx="5" cy="-4" rx="8" ry="6"/></g>'; });
+    if (t < 660 && !reduce) for (var b = 0; b < 2; b++) { var bx = ((tm / 45 + b * 26) % (W + 60)) - 30, by = 34 + b * 6 + Math.sin(tm / 300 + b) * 2; o += '<path d="M' + bx.toFixed(1) + ' ' + by.toFixed(1) + 'q2.2 -2.4 4.4 0q2.2 -2.4 4.4 0" fill="none" stroke="#3B4636" stroke-width="1.1" stroke-linecap="round"/>'; }
+    return o;
+  }
+  function tree(x, y, s, t) { var c = land('#6E9A5E', t), c2 = land('#5A8450', t); return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s + ')"><path d="M0 0V-10" stroke="' + land('#7A5C3A', t) + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="0" cy="-15" r="8" fill="' + c + '"/><circle cx="-5" cy="-11" r="5.5" fill="' + c2 + '"/><circle cx="5" cy="-12" r="5" fill="' + c + '"/></g>'; }
+  function lamp(x, gy, t) { var g = dusk(t); if (g <= 0) return ''; return '<g transform="translate(' + x.toFixed(1) + ' ' + gy.toFixed(1) + ')"><circle cx="0" cy="-27" r="14" fill="url(#wt-glow)" opacity="' + g.toFixed(2) + '"/><path d="M0 0V-26q0-3 3-3" opacity="' + g.toFixed(2) + '" fill="none" stroke="' + land('#4A4F48', t) + '" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.4" cy="-27.4" r="2" fill="' + mix('#D8D2BE', '#FFE7A8', g) + '"/></g>'; }
+  function post(x, gy, label, show, t) {
+    var n = night(t), o = '<g transform="translate(' + x.toFixed(1) + ' ' + gy.toFixed(1) + ')"><path d="M0 0V-16" stroke="' + OUT + '" stroke-width="3.2" stroke-linecap="round"/><path d="M0 0V-16" stroke="' + mix('#8A6A48', '#3A3A48', n * .5) + '" stroke-width="1.8" stroke-linecap="round"/><rect x="-9" y="-26" width="18" height="12" rx="3" fill="' + mix('#B9824F', '#5B4A4A', n * .5) + '" stroke="' + OUT + '" stroke-width="1"/>';
+    o += '<g transform="translate(0 -20) scale(.62)" fill="none" stroke="#FFF7E8" stroke-width="1.8" stroke-linecap="round"><path d="M-5-6v4M-2.5-6v4M0-6v4M-5-2a2.5 2.5 0 0 0 5 0M-2.5 0v7M5-6c-2.2 1.2-2.6 5-.2 6.4V7"/></g>';
+    if (show) o += '<text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="500" fill="' + (n > .4 ? '#E8E6DA' : '#5E4E38') + '">' + esc(label) + '</text>';
+    return o + '</g>';
+  }
+  var W = 340, H = 150, staticKey = '', staticSvg = '';
+  function X(P, t) { return 22 + clamp((t - P.wake) / (P.bed - P.wake), 0, 1) * 296; }
+  // everything that only changes with the clock minute or the settings: cached
+  function staticLayer(P, st, now) {
+    var ms = mealList(), nm = ms.filter(function (m) { return m.at + K.MEAL_MIN >= now; })[0], key = [P.wake, P.bed, Math.floor(st / 3), ms.map(function (m) { return m.at; }).join(','), nm ? nm.at : ''].join('|');
+    if (key === staticKey) return staticSvg;
+    var o = '', t = st, i;
+    o += '<path d="M0 98';
+    for (i = 0; i <= W + 10; i += 10) o += ' L' + i + ' ' + (78 - 12 * Math.abs(Math.sin(i / 37)) - 8 * Math.abs(Math.sin(i / 17 + 1))).toFixed(1);
+    o += ' V160 H0Z" fill="' + land('#B9CCC2', t) + '"/><path d="M0 96';
+    for (i = 0; i <= W + 20; i += 16) o += ' L' + i + ' ' + (96 - 9 * Math.sin(i / 60) - 5 * Math.sin(i / 23)).toFixed(1);
+    o += ' V160 H0Z" fill="' + land('#A8C79A', t) + '"/>';
+    [0.05, 0.19, 0.3, 0.5, 0.63, 0.78, 0.93].forEach(function (f, k) { var x = 22 + f * 296; o += tree(x, ground(x) - 5, k % 2 ? .75 : .9, t); });
+    o += '<path d="M0 ' + ground(0); for (i = 0; i <= W; i += 6) o += ' L' + i + ' ' + ground(i).toFixed(1); o += ' V160 H0Z" fill="' + land('#8DB37C', t) + '"/>';
+    o += '<path d="M0 ' + (ground(0) + 3); for (i = 0; i <= W; i += 6) o += ' L' + i + ' ' + (ground(i) + 3).toFixed(1); o += '" fill="none" stroke="' + land('#E9DFC2', t) + '" stroke-width="7" stroke-linecap="round"/>';
+    [0.72, 0.9, 0.99].forEach(function (f) { var x = 22 + f * 296; o += lamp(x, ground(x) + 1, t); });
+    ms.forEach(function (m) { if (m.at < P.wake || m.at > P.bed) return; var x = X(P, m.at) - 8; o += post(x, ground(x) + 2, m.name + ' ' + E.hm(m.at), nm && m.at === nm.at, t); });
+    var tc = night(t) > .4 ? '#D8D6CA' : '#4E5E45';
+    o += '<text x="10" y="144" font-size="9" fill="' + tc + '">' + E.hm(P.wake) + '</text><text x="330" y="144" text-anchor="end" font-size="9" fill="' + tc + '">' + E.hm(P.bed) + '</text>';
+    staticKey = key; staticSvg = o; return o;
+  }
+
+  /* ---------- animation state ---------- */
+  var S = { P: null, M: null, now: 0, w: { walk: 1, slow: 0, run: 0, tired: 0 }, weat: 0, act: null, phase: 0, lastDrunk: null, lastKey: '', ready: false, vis: true, raf: 0, last: 0, acc: 0, sr: '' };
+  function drinkW(t) { if (!S.act) return 0; var e = t - S.act.t0; if (e > S.act.dur) return 0; return clamp(Math.min(e / 320, (S.act.dur - e) / 420), 0, 1); }
+  function level(t) { var P = S.P, it = P.drunk; if (S.act && t - S.act.t0 < S.act.dur) { var f = clamp((t - S.act.t0 - 400) / 1200, 0, 1); it = S.act.from + (S.act.to - S.act.from) * f; } return clamp(1 - it / P.goal, 0.04, 1); }
+  function currentSkeleton(t) {
+    var loco = []; Object.keys(S.w).forEach(function (k) { if (S.w[k] > .001) loco.push([POSES[k](S.phase), S.w[k]]); });
+    var sk = blendSk(loco);
+    if (S.weat > .001) sk = blendSk([[sk, 1 - S.weat], [POSES.eat(S.phase), S.weat]]);
+    var wd = drinkW(t); if (wd > .001) sk = blendSk([[sk, 1 - wd], [POSES.drink(S.phase), wd]]);
+    sk.table = S.weat > .5 ? 1 : 0; return sk;
+  }
+  function drawScene(t) {
+    var P = S.P, M = S.M, now = S.now, st = skyT(now), f = clamp((now - P.wake) / (P.bed - P.wake), 0, 1), sx = X(P, now);
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + skyLayer(st, W, H, sx, f, t) + staticLayer(P, st, now);
+    var eating = M.meal && S.weat > .5, px = eating ? X(P, M.meal.at + 3) : sx, gy = ground(px) + 3, drinking = S.act && t - S.act.t0 < S.act.dur;
+    var sk = currentSkeleton(t), state = (drinking || eating) ? 'none' : M.k;
+    o += person(sk, px, gy, 0.88, state, t, level(t), 1 - night(st) * .32, S.phase);
+    if (S.act && t - S.act.t0 < S.act.dur) { var e = (t - S.act.t0) / S.act.dur; o += '<text x="' + (px + 4).toFixed(1) + '" y="' + (gy - 58 - e * 16).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#2E6F96" opacity="' + (e < .8 ? 1 : (1 - e) * 5).toFixed(2) + '" style="paint-order:stroke;stroke:#fff;stroke-width:3px">+' + S.act.ml + ' ml</text>'; }
+    $('wt-scene').innerHTML = o + '</svg>';
+  }
+  function statusLine() {
+    var P = S.P, M = S.M, drinking = S.act && performance.now() - S.act.t0 < S.act.dur, c;
+    if (drinking) c = COPY.drink; else if (M.meal) c = [COPY.eat[0] + M.meal.name.toLowerCase(), COPY.eat[1]]; else c = COPY[M.k];
+    var lead = P.status === 'done' ? 'All ' + fmt(P.goal) + ' ml done' : (P.status === 'closed' || P.inStop) ? 'No more sips planned today' : M.gap > 20 ? fmt(M.gap) + ' ml behind' : M.gap < -20 ? fmt(-M.gap) + ' ml ahead' : 'On plan';
+    var sub = lead + ' · ' + fmt(P.drunk) + ' of ' + fmt(P.goal) + ' ml' + (P.next ? ' · next sip ' + E.hm(P.next.at) : '');
+    return { t: c[0], c: c[1], sub: sub };
+  }
+  function paintText() {
+    var l = statusLine(); $('wt-stt').textContent = l.t; $('wt-dot').style.background = l.c; $('wt-sub').textContent = l.sub;
+    $('wt-open').setAttribute('aria-label', 'Water walk. ' + l.t + '. ' + l.sub + '. Open the full day.');
+    if (l.t !== S.sr) { S.sr = l.t; $('wt-sr').textContent = l.t; }
+  }
+
+  /* ---------- mount, refresh, loop ---------- */
+  var card = null, modal = null;
+  function mount() {
+    var plan = $('wp2-plan'); if (!plan) return false;
+    if (!card) {
+      card = document.createElement('section'); card.className = 'wt-card'; card.id = 'wt-card'; card.hidden = true; card.setAttribute('aria-label', 'Water walk');
+      card.innerHTML = '<button type="button" class="wt-open" id="wt-open" aria-haspopup="dialog"><span class="wt-head"><span class="wt-eyebrow">Today’s water walk</span><span class="wt-more">Full day ›</span></span><span class="wt-scene" id="wt-scene"></span><span class="wt-status"><i class="wt-dot" id="wt-dot"></i><b class="wt-stt" id="wt-stt"></b></span><span class="wt-sub" id="wt-sub"></span></button><span class="wt-sr" id="wt-sr" role="status" aria-live="polite"></span>';
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) { S.vis = es[es.length - 1].isIntersecting; if (S.vis) kick(); }).observe(card);
+    }
+    if (plan.nextElementSibling !== card) plan.insertAdjacentElement('afterend', card);
+    return true;
+  }
+  function readPlan() { try { var p = U.plan(); return p && p.on ? p : null; } catch (e) { return null; } }
+  function refresh() {
+    if (!mount()) return;
+    var past = typeof viewingPastDay !== 'undefined' && viewingPastDay, P = past ? null : readPlan();
+    if (!P || !$('wp2-plan') || $('wp2-plan').hidden) { card.hidden = true; S.P = null; S.lastDrunk = null; stopLoop(); if (modal && modal.classList.contains('open')) closeSheet(); return; }
+    var key = getTodayKey();
+    if (S.lastKey !== key) { S.lastKey = key; S.lastDrunk = null; }
+    S.P = P; S.now = nowMin(); S.M = model(P, S.now);
+    // water logged from anywhere (Home, widget, AI chat): the person drinks
+    if (S.lastDrunk !== null && P.drunk > S.lastDrunk && P.drunk - S.lastDrunk <= 1500) startDrink(S.lastDrunk, P.drunk);
+    else if (S.lastDrunk !== null && P.drunk < S.lastDrunk) S.act = null;
+    S.lastDrunk = P.drunk;
+    card.hidden = false;
+    if (!S.ready) { S.ready = true; Object.keys(S.w).forEach(function (k) { S.w[k] = k === (S.M.k === 'done' ? 'walk' : S.M.k) ? 1 : 0; }); S.weat = S.M.meal ? 1 : 0; }
+    paintText(); drawScene(performance.now());
+    if (modal && modal.classList.contains('open')) drawSheet();
+    kick();
+  }
+  function startDrink(from, to) { S.act = { t0: performance.now(), dur: reduce ? 700 : 2300, from: from, to: to, ml: Math.round(to - from) }; }
+  function stopLoop() { if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; } }
+  function kick() { if (reduce || S.raf || !S.P || !S.vis || document.hidden || card.hidden) return; S.last = performance.now(); S.raf = requestAnimationFrame(loop); }
+  function loop(t) {
+    S.raf = 0; if (!S.P || !S.vis || document.hidden || card.hidden) return;
+    var dt = Math.min(0.1, (t - S.last) / 1000); S.last = t; S.acc += dt;
+    var wanted = S.M.k === 'done' ? 'walk' : S.M.k, rate = 0;
+    Object.keys(S.w).forEach(function (p) { S.w[p] += ((p === wanted ? 1 : 0) - S.w[p]) * Math.min(1, dt * 4); rate += RATE[p] * S.w[p]; });
+    S.weat += ((S.M.meal ? 1 : 0) - S.weat) * Math.min(1, dt * 3);
+    var wd = drinkW(t); rate = rate * (1 - Math.max(S.weat, wd)) + RATE.eat * S.weat + RATE.drink * wd;
+    S.phase += dt * rate * Math.PI * 2;
+    if (S.act && t - S.act.t0 > S.act.dur) { S.act = null; paintText(); }
+    if (S.acc > 1 / K.FPS) { S.acc = 0; S.now = nowMin(); S.M = model(S.P, S.now); drawScene(t); }
+    S.raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- the full-day sheet ---------- */
+  function sheetRows(P, M) {
+    var I = M.I, rows = [], ms = mealList();
+    rows.push({ t: P.wake, kind: 'mark', label: 'Wake up' });
+    P.slots.forEach(function (s, i) {
+      var ip = I.rows[i] || 0, nx = P.next && P.next.i === i;
+      if (s.state === 'past') {
+        if (s.drunk > 0) rows.push({ t: s.start, kind: 'done', ml: s.drunk, sub: ip ? 'Planned ' + ip + ' ml' : 'Extra water' });
+        else if (ip > 0) rows.push({ t: s.start, kind: 'miss', ml: ip, sub: 'Missed' });
+      } else if (nx) rows.push({ t: P.next.at, kind: P.next.now ? 'due' : 'next', ml: P.next.ml, sub: sip(P.next.ml) || (P.next.now ? 'Due now' : 'Next sip'), log: P.next.ml });
+      else if (s.planned > 0) rows.push({ t: s.start, kind: 'up', ml: s.planned, sub: sip(s.planned) });
+      else if (s.drunk > 0) rows.push({ t: s.start, kind: 'done', ml: s.drunk, sub: 'Drunk' });
+    });
+    ms.forEach(function (m) { if (m.at >= P.wake && m.at <= P.bed) rows.push({ t: m.at + .25, kind: 'mark', label: m.name, meal: 1, at: m.at }); });
+    rows.push({ t: P.bed, kind: 'mark', label: 'Sleep' });
+    rows.sort(function (a, b) { return a.t - b.t; });
+    return rows;
+  }
+  function drawSheet() {
+    var P = S.P, M = S.M; if (!P) return;
+    var l = statusLine(), pill = { run: 'Ahead', walk: 'On track', slow: 'A little behind', tired: 'Behind', done: 'Goal reached' }[M.k];
+    var why = P.reason || P.message || (M.k === 'tired' || M.k === 'slow' ? 'Your water matches the plan at ' + E.hm(eqAt(M.I, P.drunk)) + '. One glass now gets you back on track.' : M.k === 'run' ? 'You are ahead of the plan. Take the next sip when it is due.' : 'Spaced hourly between ' + E.hm(P.wake) + ' and ' + E.hm(P.bed) + ', with smaller sips around meals.');
+    var h = '<div class="wt-top"><h2 id="wt-sh-t">Today’s water plan</h2><button type="button" class="wt-x" data-wt="close" aria-label="Close">✕</button></div>';
+    h += '<div class="wt-tot"><span>' + fmt(P.drunk) + ' / ' + fmt(P.goal) + ' ml</span><span class="wt-pill ' + M.k + '">' + pill + '</span></div><div class="wt-why">' + esc(why) + '</div><ul class="wt-list" aria-label="Your day">';
+    sheetRows(P, M).forEach(function (r) {
+      if (r.kind === 'mark') { h += '<li class="wt-r mark"><span class="wt-t">' + E.hm(r.meal ? r.at : r.t) + '</span><span class="wt-d"><i></i></span><span class="wt-b">' + esc(r.label) + '</span></li>'; return; }
+      h += '<li class="wt-r ' + r.kind + '"><span class="wt-t">' + E.hm(r.t) + '</span><span class="wt-d"><i></i></span><span class="wt-b"><span><strong>' + r.ml + ' ml</strong><small>' + esc(r.sub || '') + '</small></span>' + (r.log ? '<button type="button" class="wt-log" data-wt="log" data-ml="' + r.log + '" aria-label="Log ' + r.log + ' millilitres">Log</button>' : '') + '</span></li>';
+    });
+    h += '</ul><div class="wt-foot"><div><b>' + fmt(P.drunk) + ' / ' + fmt(P.goal) + ' ml</b><small>' + fmt(Math.max(0, P.goal - P.drunk)) + ' ml left today</small></div><button type="button" class="wt-foot-btn" data-wt="log" ' + (P.next ? 'data-ml="' + P.next.ml + '"' : 'disabled') + '>' + (P.next ? '+ Log ' + P.next.ml + ' ml' : P.status === 'done' ? 'Goal reached' : 'Nothing planned') + '</button></div>';
+    $('wt-body').innerHTML = h;
+  }
+  var opener = null;
+  function openSheet() {
+    if (!S.P) return;
+    if (!modal) {
+      modal = document.createElement('div'); modal.id = 'wt-modal'; modal.className = 'overlay';
+      modal.innerHTML = '<div class="sheet settings-sheet wt-sheet" role="dialog" aria-modal="true" aria-labelledby="wt-sh-t"><div id="wt-body"></div></div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) { closeSheet(); return; }
+        var b = e.target.closest('[data-wt]'); if (!b) return;
+        if (b.dataset.wt === 'close') closeSheet();
+        else if (b.dataset.wt === 'log') { var ml = +b.dataset.ml; if (ml > 0) addQuickWater(ml); }
+      });
+    }
+    document.querySelectorAll('.overlay.open').forEach(function (o) { if (o !== modal) o.classList.remove('open'); });
+    opener = document.activeElement; drawSheet(); modal.classList.add('open');
+    var sh = modal.querySelector('.sheet'), nx = modal.querySelector('.wt-r.next,.wt-r.due');
+    if (sh) sh.scrollTop = nx ? Math.max(0, nx.offsetTop - 160) : 0;
+    var x = modal.querySelector('.wt-x'); if (x) x.focus({ preventScroll: true });
+  }
+  function closeSheet() { if (!modal) return; modal.classList.remove('open'); if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} } opener = null; }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && modal.classList.contains('open')) closeSheet(); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#wt-open')) openSheet(); });
+
+  /* ---------- hooks (read-only: chained after the rest) ---------- */
+  var rm = window.renderMain;
+  if (typeof rm === 'function') window.renderMain = function () { var r = rm.apply(this, arguments); try { refresh(); } catch (e) {} return r; };
+  setInterval(function () { try { refresh(); } catch (e) {} }, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { staticKey = ''; try { refresh(); } catch (e) {} } });
+  setTimeout(function () { try { refresh(); } catch (e) {} }, 60);
+  window.__wt = { refresh: refresh, model: function () { return S.M && { k: S.M.k, lag: S.M.lag, gap: S.M.gap, meal: S.M.meal && S.M.meal.name }; }, state: function () { return { drinking: !!S.act, weat: S.weat, w: S.w, now: S.now }; }, K: K };
+})();
+</script>
 <script>
 /* Android app only: keeps the home-screen widgets up to date and locks the Snippets screen against screenshots */
 (function () {
