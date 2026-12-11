@@ -1848,6 +1848,7 @@
             <button class="icon-btn" hidden id="open-theme-btn" aria-label="Choose theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></button>
             <button class="icon-btn" hidden id="open-ai-btn" aria-label="AI settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></button>
           </div>
+          <button class="hx-bell" id="hx-bell" type="button" aria-label="Updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg><span class="hx-bell-n" id="hx-bell-n" hidden></span></button>
           <button class="tray-btn" id="tray-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg><span class="tray-dot" id="tray-dot" hidden></span></button>
           <div class="top-actions" id="past-actions" style="display:none;">
             <button class="pill-btn" id="back-to-history-btn">History</button>
@@ -1914,6 +1915,7 @@
         </div>
 
         <div id="cards-container" class="cards"></div>
+        <button class="hx-friends" id="hx-friends" type="button" aria-label="Friends leaderboard"></button>
       </div>
     </div>
 
@@ -2191,6 +2193,8 @@
     <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Settings">
       <div class="chat-head"><h2 class="sheet-title">Settings</h2><div class="chat-head-btns"><button id="settings-close-btn">Done</button></div></div>
 
+      <div class="set-quick" id="set-quick"><button type="button" class="sq-tile" data-go="open-insights-btn"><span class="sq-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span><span class="sq-lb">Insights</span></button><button type="button" class="sq-tile" data-go="open-lb-btn"><span class="sq-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.5"/><path d="M15.5 14.2c2.6-.4 4.6 1.2 5 4.3"/></svg></span><span class="sq-lb">Friends</span></button><button type="button" class="sq-tile" data-go="open-bell-btn"><span class="sq-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg></span><span class="sq-lb">Updates</span></button><button type="button" class="sq-tile" data-go="open-theme-btn"><span class="sq-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/></svg></span><span class="sq-lb">Theme</span></button><button type="button" class="sq-tile" data-go="open-ai-btn"><span class="sq-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg></span><span class="sq-lb">AI</span></button><button type="button" class="sq-tile" data-go="open-backup-btn"><span class="sq-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></span><span class="sq-lb">Backup</span></button></div>
+
       <div class="set-group" id="set-account">
         <div class="set-label">Account</div>
         <div class="set-row"><span class="set-name" id="acc-email">Signed in</span><span class="set-val" id="acc-sync"></span></div>
@@ -2322,7 +2326,7 @@
     <button type="button" class="tab" data-tab="water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s-6 6.6-6 10.9A6 6 0 0 0 18 14.4C18 10.1 12 3.5 12 3.5z"/></svg><span>Water</span></button>
     <button type="button" class="tab tab-add" data-tab="add" aria-label="Add entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
     <button type="button" class="tab" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4.5V9H8"/><path d="M12 7.5V12l3 2"/></svg><span>History</span></button>
-    <button type="button" class="tab" data-tab="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.5"/><path d="M15.5 14.2c2.6-.4 4.6 1.2 5 4.3"/></svg><span>Friends</span></button>
+    <button type="button" class="tab" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
   </div>
 </nav>
 <script id="home-tabs">
@@ -2357,10 +2361,11 @@
   bar.addEventListener('click', function (e) {
     var t = e.target.closest('.tab'); if (!t) return;
     var name = t.dataset.tab;
+    if (name !== 'settings') closeSet();
     if (name === 'home' || name === 'water') go(name);
     else if (name === 'add') { if (onHistory()) toToday(); press('big-add-btn'); }
     else if (name === 'history') { press('open-history-btn'); mark('history'); }
-    else if (name === 'friends') { press('open-lb-btn'); }
+    else if (name === 'settings') { if (setOpen()) { closeSet(); sync(); } else { press('open-settings-btn'); } }
   });
 
   // Keep the lit tab true: History while History shows; on Home, Water while the water card fills the middle of the screen.
@@ -2371,7 +2376,19 @@
     mark(name); lock = Date.now();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
+  // Settings is a full page between the header and the tab bar. Any way of opening it (tab, AI, a link) gives the page.
+  var sm = $('settings-modal');
+  function setOpen() { return !!(sm && sm.classList.contains('open')); }
+  function closeSet() { if (setOpen()) { var d = $('settings-close-btn'); if (d) d.click(); else sm.classList.remove('open'); } }
+  if (sm) {
+    sm.classList.add('as-page');
+    if (window.MutationObserver) new MutationObserver(function () {
+      var on = setOpen(); document.body.classList.toggle('set-page', on);
+      if (on) { mark('settings'); sm.querySelector('.sheet').scrollTop = 0; } else sync();
+    }).observe(sm, { attributes: true, attributeFilter: ['class'] });
+  }
   function sync() {
+    if (setOpen()) { mark('settings'); return; }
     if (onHistory()) { mark('history'); return; }
     if (!onMain()) return;
     mark(pastDay() ? 'home' : (window.__hx ? window.__hx.mode() : 'home'));
@@ -2383,6 +2400,123 @@
   document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('#history-screen input, #main-screen input, #main-screen textarea')) document.body.classList.add('kb-open'); });
   document.addEventListener('focusout', function () { document.body.classList.remove('kb-open'); });
   window.__tabs = { mark: mark, sync: sync, go: go };
+})();
+</script>
+<style id="settings-tab-css">
+  /* The menu button and its icon row are gone: Settings is a tab, Updates is a bell on Home. The buttons stay in the page (hidden) so every feature keeps its own opener. */
+  body.has-tabs #tray-btn, body.has-tabs #today-actions { display: none !important; }
+  .hx-bell { position: absolute; right: 0; top: 16px; z-index: 7; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer;
+    background: var(--sx-card, var(--head-bg)); color: var(--sx-ink, var(--head)); border: 1px solid var(--sx-line, var(--head-line)); -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(.23,1,.32,1); pointer-events: auto; }
+  .hx-bell svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 10%; }
+  .hx-bell:active { transform: scale(.92); }
+  .hx-bell.ring svg { animation: hxRing 900ms cubic-bezier(.36,.07,.19,.97); }
+  @keyframes hxRing { 0%,100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 75% { transform: rotate(2deg); } }
+  .hx-bell-n { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #d4572a; color: #fff; font: 700 10px/16px system-ui, sans-serif; text-align: center; border: 2px solid var(--sx-card, #fff); box-sizing: content-box; }
+  .hx-bell-n[hidden] { display: none; }
+  body.past-day .hx-bell { display: none; }
+
+  /* Settings as a full page above the tab bar */
+  #settings-modal.as-page { bottom: calc(78px + var(--safe-bottom)); background: var(--cream); align-items: stretch; }
+  #settings-modal.as-page .sheet { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 28px; }
+  #settings-modal.as-page.open .sheet { animation: setPageIn 260ms cubic-bezier(.23,1,.32,1); }
+  @keyframes setPageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  #settings-modal.as-page .sheet > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+  #settings-modal.as-page #settings-close-btn { display: none; }
+  #settings-modal.as-page .sheet-title { font-size: 30px; letter-spacing: -0.02em; }
+  body.set-page { overflow: hidden; }
+  body.set-page .overlay.open:not(#settings-modal) { z-index: 60; }
+  .set-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 22px; }
+  .sq-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px; padding: 12px 6px; border-radius: 18px; cursor: pointer;
+    background: var(--sx-card, rgba(255,255,255,.75)); border: 1px solid var(--sx-line, rgba(0,0,0,.08)); color: var(--ink); -webkit-tap-highlight-color: transparent;
+    transition: transform 140ms cubic-bezier(.23,1,.32,1), background-color 140ms ease; }
+  .sq-tile:active { transform: scale(.95); }
+  .sq-ic { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(17,17,17,.06); }
+  .sq-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sq-lb { font-size: 13px; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { #settings-modal.as-page.open .sheet, .hx-bell.ring svg { animation: none; } }
+  /* Friends card near the end of Home: your place this week and the top 3. Tap opens the full board. */
+  .hx-friends { display: none; width: 100%; margin: 18px 0 8px; padding: 16px; border-radius: 22px; text-align: left; cursor: pointer; font: inherit; color: var(--sx-ink, var(--ink));
+    background: var(--sx-card, #fff); border: 1px solid var(--sx-line, rgba(0,0,0,.08)); -webkit-tap-highlight-color: transparent; transition: transform 150ms cubic-bezier(.23,1,.32,1); }
+  body.hx-home:not(.past-day) .hx-friends { display: block; }
+  .hx-friends:active { transform: scale(.985); }
+  .hf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .hf-lab { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sx-sub, #5b5c60); }
+  .hf-go { font-size: 13px; font-weight: 600; color: var(--sx-sub, #5b5c60); }
+  .hf-me { margin: 6px 0 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .hf-me small { font-size: 14px; font-weight: 500; color: var(--sx-sub, #5b5c60); margin-left: 6px; }
+  .hf-row { display: flex; gap: 8px; }
+  .hf-p { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 14px; background: rgba(17,17,17,.04); }
+  .hf-p.me { background: rgba(17,17,17,.09); }
+  .hf-av { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+  .hf-n { min-width: 0; font-size: 12px; line-height: 1.25; }
+  .hf-n b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hf-n span { color: var(--sx-sub, #5b5c60); }
+  .hf-empty { font-size: 14px; color: var(--sx-sub, #5b5c60); line-height: 1.4; }
+</style>
+<script id="home-friends">
+(function () {
+  var el = document.getElementById('hx-friends'); if (!el) return;
+  var COLORS = ['#3f7d58', '#2f6f8f', '#8a5a9e', '#a8623a', '#4f6f2f', '#9a4a5a', '#2f7d7a', '#7a6a2a'];
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function jget(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function hash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
+  function ord(n) { var v = n % 100; return ['th', 'st', 'nd', 'rd'][(v - 20) % 10] || ['th', 'st', 'nd', 'rd'][v] || 'th'; }
+  function monday() { var t = getTodayKey(), d = new Date(t + 'T12:00:00').getDay(); return shiftDateKey(t, -((d + 6) % 7)); }
+  function person(r) {
+    var nm = r.anon ? 'Anonymous' : (r.name || '?').trim();
+    var av = '<span class="hf-av" style="background:' + (r.anon ? '#6b6c70' : COLORS[hash(nm) % COLORS.length]) + '">' + esc(r.anon ? '?' : nm.charAt(0).toUpperCase()) + '</span>';
+    return '<div class="hf-p' + (r.is_me ? ' me' : '') + '">' + av + '<div class="hf-n"><b>' + esc(r.is_me ? 'You' : nm) + '</b><span>' + (r.rank ? r.rank + ord(r.rank) + ' · ' : '') + (r.points || 0) + ' pts</span></div></div>';
+  }
+  function draw() {
+    var me = jget('daily_log_lb_me_v1') || {}, c = jget('daily_log_lb_cache_v1') || {}, g = c.global, pts = 0;
+    try { pts = window.__lbWeekScore ? window.__lbWeekScore().points : 0; } catch (e) {}
+    var rows = g && g.week === monday() ? g.rows || [] : null, h;
+    if (!me.member) {
+      h = '<div class="hf-top"><span class="hf-lab">Friends</span><span class="hf-go">Join</span></div><div class="hf-me">' + pts + '<small>points this week</small></div><div class="hf-empty">Join the leaderboard to see where you stand with your friends. You can stay anonymous.</div>';
+    } else if (!rows || !rows.length) {
+      h = '<div class="hf-top"><span class="hf-lab">Friends this week</span><span class="hf-go">Open</span></div><div class="hf-me">' + pts + '<small>points so far</small></div><div class="hf-empty">Open the board once to load where everyone stands.</div>';
+    } else {
+      var mine = rows.filter(function (r) { return r.is_me; })[0], top = rows.slice(0, 3);
+      h = '<div class="hf-top"><span class="hf-lab">Friends this week</span><span class="hf-go">See all</span></div>' +
+        '<div class="hf-me">' + (mine ? 'You are ' + mine.rank + ord(mine.rank) : 'Not on the board yet') + '<small>' + (mine ? mine.points : pts) + ' pts</small></div>' +
+        '<div class="hf-row">' + top.map(person).join('') + '</div>';
+    }
+    if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+  }
+  el.addEventListener('click', function () { var b = document.getElementById('open-lb-btn'); if (b) b.click(); });
+  function boot() {
+  var lb = document.getElementById('lb-modal');
+  if (lb && window.MutationObserver) new MutationObserver(function () { if (!lb.classList.contains('open')) draw(); }).observe(lb, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('storage', draw);
+  if (typeof renderMain === 'function') { var _rm = renderMain; renderMain = function () { var r = _rm.apply(this, arguments); try { draw(); } catch (e) {} return r; }; }
+  setInterval(draw, 30000); draw();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<script id="settings-tab">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var bell = $('hx-bell'), n = $('hx-bell-n'), src = $('bell-n');
+  if (!bell) return;
+  bell.addEventListener('click', function () { var b = $('open-bell-btn'); if (b) b.click(); });
+  var last = -1;
+  function copy() {
+    var c = src && !src.hidden ? parseInt(src.textContent, 10) || 0 : 0;
+    if (c === last) return;
+    n.hidden = !c; n.textContent = c > 9 ? '9+' : String(c);
+    bell.setAttribute('aria-label', c ? 'Updates, ' + c + ' new' : 'Updates');
+    if (c > last && last >= 0) { bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring'); }
+    last = c;
+  }
+  if (src && window.MutationObserver) new MutationObserver(copy).observe(src, { attributes: true, childList: true, characterData: true, subtree: true });
+  copy(); setInterval(copy, 2000);
+  // Hide the bell on a past day, the same as the old menu button.
+  var pb = $('past-bottom-bar');
+  function past() { document.body.classList.toggle('past-day', !!(pb && pb.style.display === 'block')); }
+  if (pb && window.MutationObserver) new MutationObserver(past).observe(pb, { attributes: true, attributeFilter: ['style'] });
+  past();
 })();
 </script>
 <!-- ===================== HOME REDESIGN, PHASE 2: NEW HOME (Stoic look, proverb on top, what's next) =====================
@@ -5633,11 +5767,12 @@
     }
     document.getElementById('set-water-minus').addEventListener('click', function(){ setWater(WATER_TARGET_ML - 250); });
     document.getElementById('set-water-plus').addEventListener('click', function(){ setWater(WATER_TARGET_ML + 250); });
-    function via(id) { return function(){ close(); setTimeout(function(){ document.getElementById(id).click(); }, 120); }; }
+    function via(id) { return function(){ if (!m.classList.contains('as-page')) close(); setTimeout(function(){ document.getElementById(id).click(); }, m.classList.contains('as-page') ? 0 : 120); }; }
     document.getElementById('set-theme-row').addEventListener('click', via('open-theme-btn'));
     document.getElementById('set-ai-row').addEventListener('click', via('open-ai-btn'));
     document.getElementById('set-ai-row').addEventListener('click', function () { if (window.__refreshAccess) window.__refreshAccess(true); });
     document.getElementById('set-backup-row').addEventListener('click', via('open-backup-btn'));
+    document.getElementById('set-quick').addEventListener('click', function(e){ var t = e.target.closest('.sq-tile'); if (t) via(t.dataset.go)(); });
     tickClock();
   })();
 </script>
@@ -6890,7 +7025,7 @@
   }
   document.addEventListener('touchstart', function (e) {
     var sheet = e.target.closest && e.target.closest('.overlay.open .sheet');
-    if (!sheet || e.touches.length !== 1) { drag = null; return; }
+    if (!sheet || e.touches.length !== 1 || sheet.closest('#settings-modal.as-page')) { drag = null; return; }
     if (e.target.closest('input, select, textarea, button, a, label')) { drag = null; return; }
     if (scrolledInside(e.target, sheet)) { drag = null; return; }
     drag = { sheet: sheet, ov: sheet.closest('.overlay'), x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: false, dy: 0 };

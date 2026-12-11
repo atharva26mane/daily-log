@@ -116,14 +116,28 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
     await pg.context().close();
   }
 
-  // The menu still opens the icon row (History, Insights, Leaderboard, Updates, Settings)
+  // The ... menu is gone; the bell opens Updates; Settings has the old menu items
   {
     const pg = await open(b);
-    await pg.evaluate(() => document.getElementById('tray-btn').click()); await pg.waitForTimeout(400);
-    const r = await pg.evaluate(() => { const s = document.getElementById('open-settings-btn').getBoundingClientRect(); return { w: s.width, op: getComputedStyle(document.getElementById('today-actions')).opacity }; });
-    T('the ... menu still shows the icon row', r.w >= 40 && +r.op > 0.5, r);
+    const g = await pg.evaluate(() => { const t = document.getElementById('tray-btn'), bl = document.getElementById('hx-bell'), r = bl.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { menuGone: getComputedStyle(t).display === 'none', bell: r.width >= 40 && !!(e && (e === bl || bl.contains(e))) }; });
+    T('the ... menu is gone and the bell can be tapped', g.menuGone && g.bell, g);
+    await pg.evaluate(() => document.getElementById('hx-bell').click()); await pg.waitForTimeout(400);
+    T('the bell opens Updates', await pg.evaluate(() => document.getElementById('sn-up').classList.contains('open')));
+    await pg.evaluate(() => document.getElementById('sn-up').classList.remove('open'));
     await pg.evaluate(() => document.getElementById('open-settings-btn').click()); await pg.waitForTimeout(400);
-    T('Settings still opens from it', await pg.evaluate(() => document.getElementById('settings-modal').classList.contains('open')));
+    T('Settings still opens', await pg.evaluate(() => document.getElementById('settings-modal').classList.contains('open')));
+    const tiles = await pg.evaluate(() => Array.from(document.querySelectorAll('#set-quick .sq-tile')).map(t => t.dataset.go).join());
+    T('Settings has Insights, Friends, Updates, Theme, AI and Backup', tiles === 'open-insights-btn,open-lb-btn,open-bell-btn,open-theme-btn,open-ai-btn,open-backup-btn', tiles);
+    await pg.context().close();
+  }
+
+  // Friends card near the end of Home opens the leaderboard
+  {
+    const pg = await open(b);
+    const f = await pg.evaluate(() => { const e = document.getElementById('hx-friends'); return { shows: !!e && e.offsetHeight > 40, text: e ? e.textContent : '' }; });
+    T('Home has a Friends card', f.shows && /Friends/.test(f.text), f);
+    await pg.evaluate(() => document.getElementById('hx-friends').click()); await pg.waitForTimeout(400);
+    T('the Friends card opens the leaderboard', await pg.evaluate(() => document.getElementById('lb-modal').classList.contains('open')));
     await pg.context().close();
   }
 

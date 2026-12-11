@@ -60,8 +60,15 @@ const active = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.sc
     await tap(pg, 'home'); await pg.waitForTimeout(600);
     T(th + ': Home from History goes back to today', /main-screen/.test(await active(pg)) && await on(pg) === 'home', await active(pg));
 
-    await tap(pg, 'friends'); await pg.waitForTimeout(500);
-    T(th + ': Friends opens the Leaderboard', (await openSheets(pg)).includes('lb-modal'), await openSheets(pg));
+    await tap(pg, 'settings'); await pg.waitForTimeout(500);
+    const sp = await pg.evaluate(() => { const m = document.getElementById('settings-modal'), r = m.getBoundingClientRect(), bar = document.querySelector('#tabbar .tabbar-in').getBoundingClientRect(); const e = document.elementFromPoint(bar.left + bar.width / 2, bar.top + bar.height / 2); return { open: m.classList.contains('open'), page: document.body.classList.contains('set-page'), barShows: !!(e && e.closest('#tabbar')), above: r.bottom <= bar.top + 2, tiles: document.querySelectorAll('#set-quick .sq-tile').length }; });
+    T(th + ': Settings tab opens Settings as a full page with the tab bar still showing', sp.open && sp.page && sp.barShows && sp.above && sp.tiles === 6, sp);
+    T(th + ': Settings is the lit tab', await on(pg) === 'settings');
+    await pg.evaluate(() => document.querySelector('#set-quick .sq-tile[data-go="open-lb-btn"]').click()); await pg.waitForTimeout(500);
+    T(th + ': Friends in Settings opens the Leaderboard over the page', (await openSheets(pg)).includes('lb-modal') && (await openSheets(pg)).includes('settings-modal'), await openSheets(pg));
+    await pg.evaluate(() => { const o = document.querySelector('#lb-modal'); o.classList.remove('open'); }); await pg.waitForTimeout(200);
+    await tap(pg, 'home'); await pg.waitForTimeout(500);
+    T(th + ': Home tab closes the Settings page', !(await openSheets(pg)).includes('settings-modal') && await on(pg) === 'home' && !(await pg.evaluate(() => document.body.classList.contains('set-page'))), await openSheets(pg));
     await closeAll(pg); await pg.waitForTimeout(200);
 
     // Copy buttons now sit under Talk to AI and Add, and still copy

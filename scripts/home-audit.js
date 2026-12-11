@@ -153,17 +153,17 @@ const WRITES = /^(log|done|mark done|\+\d|add \d|\d+ ?ml|undo)|tick|delete|remov
   const b = await chromium.launch();
   const A = { when: WHEN.toString(), text: [], taps: [], errors: [], scoped: {} };
   let n = 0;
-  // 1. Text: every theme, Home and Water, menu shut and open
+  // 1. Text: every theme, Home and Water, and the Settings page
   for (const th of THEMES) for (const md of ['home', 'water']) for (const tray of [false, true]) {
     const pg = await open(b, th);
     await go(pg, md); await pg.waitForTimeout(500);
-    const tag = th + '-' + md + (tray ? '-menu' : '');
+    const tag = th + '-' + md + (tray ? '-settings' : '');
     A.scoped[th] = await pg.evaluate(() => window.__hx && window.__hx.scoped ? window.__hx.scoped() : -1);
     if (tray) {
-      await pg.evaluate(() => { const t = document.getElementById('tray-btn'); if (t) t.click(); }); await pg.waitForTimeout(450);
+      await pg.evaluate(() => document.querySelector('#tabbar .tab[data-tab="settings"]').click()); await pg.waitForTimeout(500);
       A.text.push(...(await pg.evaluate(TEXT_CHECK)).map(x => Object.assign(x, { where: tag, at: 'top' })));
-      const hid = await pg.evaluate(() => Array.from(document.querySelectorAll('#today-actions .icon-btn')).filter(b => { const r = b.getBoundingClientRect(); if (r.width < 2 || getComputedStyle(b).display === 'none') return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (t === b || b.contains(t))); }).map(b => b.getAttribute('aria-label') || b.id));
-      hid.forEach(h => A.text.push({ kind: 'covered', el: 'menu icon', text: h, by: 'something on top', where: tag, at: 'top' }));
+      const hid = await pg.evaluate(() => Array.from(document.querySelectorAll('#set-quick .sq-tile, #hx-bell')).filter(b => { const r = b.getBoundingClientRect(); if (r.width < 2 || getComputedStyle(b).display === 'none' || r.top > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (t === b || b.contains(t))); }).map(b => b.textContent.trim() || b.id));
+      hid.forEach(h => A.text.push({ kind: 'covered', el: 'settings tile', text: h, by: 'something on top', where: tag, at: 'top' }));
       await pg.screenshot({ path: path.join(OUT, 'shots', tag + '-top.jpg'), type: 'jpeg', quality: 75 });
     } else {
       await scrollThrough(pg);
