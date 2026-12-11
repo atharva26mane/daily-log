@@ -50,7 +50,11 @@ const active = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.sc
     T(th + ': Home goes back to the top of Home', await pg.evaluate(() => scrollY) < 5 && await on(pg) === 'home' && await pg.evaluate(() => document.body.classList.contains('hx-home')));
 
     await tap(pg, 'add'); await pg.waitForTimeout(500);
-    T(th + ': + opens the Add entry sheet', (await openSheets(pg)).includes('entry-modal'), await openSheets(pg));
+    T(th + ': + opens the quick sheet with Ask AI on top', (await openSheets(pg)).includes('qa-modal') && await pg.evaluate(() => !!document.querySelector('#qa-modal .qa-ai .ai-mark')), await openSheets(pg));
+    const qcats = await pg.evaluate(() => document.querySelectorAll('#qa-cats .qa-cat').length);
+    T(th + ': the quick sheet lists the categories', qcats >= 3, qcats);
+    await pg.evaluate(() => document.querySelector('#qa-modal [data-qa="entry"]').click()); await pg.waitForTimeout(500);
+    T(th + ': Entry in the quick sheet opens the Add entry sheet', (await openSheets(pg)).includes('entry-modal') && !(await openSheets(pg)).includes('qa-modal'), await openSheets(pg));
     const cover = await pg.evaluate(() => { const r = document.querySelector('#tabbar .tab[data-tab="home"]').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(e && e.closest('#tabbar')); });
     T(th + ': an open sheet covers the tab bar', cover);
     await closeAll(pg); await pg.waitForTimeout(300);
