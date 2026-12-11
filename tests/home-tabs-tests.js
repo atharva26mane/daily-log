@@ -36,7 +36,7 @@ const active = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.sc
       const hit = document.elementFromPoint(mid.left + mid.width / 2, mid.top + mid.height / 2);
       return { tabs, bottom: innerHeight - r.bottom, top: r.top, hit: !!(hit && hit.closest('#tabbar')), hscroll: document.documentElement.scrollWidth > innerWidth };
     });
-    T(th + ': 5 tabs show at the bottom (Home, Water, Add, History, Friends)', g.tabs.map(t => t.n).join() === 'home,water,add,history,friends' && g.hit && g.bottom >= 0 && g.bottom < 30, g);
+    T(th + ': 5 tabs show at the bottom (Home, Water, Add, History, Settings)', g.tabs.map(t => t.n).join() === 'home,water,add,history,settings' && g.hit && g.bottom >= 0 && g.bottom < 30, g);
     T(th + ': every tab is at least 44 px to tap', g.tabs.every(t => t.w >= 44 && t.h >= 44), g.tabs);
     T(th + ': no sideways scroll', !g.hscroll);
     T(th + ': Home is the lit tab when the app opens', await on(pg) === 'home');

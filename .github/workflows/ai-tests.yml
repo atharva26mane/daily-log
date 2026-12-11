@@ -76,4 +76,4 @@ jobs:
         run: node tests/bottle-pace-tests.js
 
       - name: Track signal page
-        run: node tests/signal-tests.js
+        run: node tests/track-signal-tests.js
