@@ -11456,6 +11456,7 @@
     ci = { step: 0, a: {} }; ciDraw(); ciEl.hidden = false;
   }
   function maybeCheckin() {
+    if (window.__checkin) return; // the newer check-in cards handle this
     try {
       var P = plan(); if (!P || P.status === 'before' || P.status === 'closed') return;
       if (typeof viewingPastDay !== 'undefined' && viewingPastDay) return;
@@ -11521,7 +11522,7 @@
     var b = e.target.closest('[data-w2]'); if (!b || !(b.closest('#wp2-plan') || b.closest('#wp2-sig'))) return;
     var a = b.dataset.w2;
     if (a === 'log') { var ml = +b.dataset.ml; if (ml > 0) addQuickWater(ml); }
-    else if (a === 'ci') openCheckin();
+    else if (a === 'ci') { if (window.__checkin) window.__checkin.open(true, 'wake'); else openCheckin(); }
     else if (a === 'sig') { var k = b.dataset.k, v = +b.dataset.v; if (!clearSignalIfSame(k, v)) setSignal(k, v); }
   });
   document.addEventListener('input', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('wp2-range')) { t.classList.remove('unset'); t.setAttribute('aria-valuetext', E.NAMES.urine[+t.value]); } });
@@ -11598,6 +11599,536 @@
   body.theme-volcano .wt-why, body.theme-volcano .wt-b { background: rgba(255,255,255,0.08); }
   @media (prefers-reduced-motion: reduce) { .wt-card, .wt-open { transition: none; } }
 </style>
+<style id="checkin-cards-css">
+  /* Check-in cards: a swipeable stack at the bottom of the screen, like a quick rating prompt. */
+  .ck { position: fixed; inset: 0; z-index: 66; display: flex; align-items: flex-end; justify-content: center; font-family: var(--body); }
+  .ck[hidden] { display: none; }
+  .ck-scrim { position: absolute; inset: 0; background: rgba(12,12,14,.38); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: ckFade 260ms ease both; }
+  .ck.out .ck-scrim { animation: ckFadeOut 240ms ease both; }
+  .ck-deck { position: relative; width: 100%; max-width: 460px; padding: 0 12px calc(14px + var(--safe-bottom, 0px)); box-sizing: border-box; animation: ckUp 420ms cubic-bezier(.2,.9,.25,1.05) both; }
+  .ck.out .ck-deck { animation: ckDown 260ms cubic-bezier(.4,0,1,1) both; }
+  @keyframes ckFade { from { opacity: 0; } } @keyframes ckFadeOut { to { opacity: 0; } }
+  @keyframes ckUp { from { transform: translateY(110%); } } @keyframes ckDown { to { transform: translateY(115%); } }
+  .ck-head { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; color: #fff; }
+  .ck-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px 7px 8px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); font: 600 13px/1 var(--body); backdrop-filter: blur(6px); }
+  .ck-pill i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--ck-acc, #f3b24c); color: #111; }
+  .ck-pill svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ck-count { font: 600 13px/1 var(--body); opacity: .85; }
+  .ck-later { margin-left: auto; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255,255,255,.92); color: #111; font: 700 13px/1 var(--body); cursor: pointer; }
+  .ck-stack { position: relative; display: grid; }
+  .ck-card { grid-area: 1 / 1; position: relative; background: #fff; color: #111; border-radius: 28px; padding: 18px 18px 14px; box-shadow: 0 18px 50px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.08); touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; overflow: hidden; }
+  .ck-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--ck-grad, linear-gradient(90deg, #ffcf70, #ff8a5c)); }
+  .ck-card.back { pointer-events: none; }
+  .ck-card.back > * { visibility: hidden; }
+  .ck-card.b1 { transform: translateY(-12px) scale(.955); opacity: .9; }
+  .ck-card.b2 { transform: translateY(-23px) scale(.91); opacity: .7; }
+  .ck-card.live { z-index: 2; animation: ckIn 360ms cubic-bezier(.2,.9,.25,1) both; }
+  .ck-card.fly-l { transition: transform 300ms ease-in, opacity 300ms ease-in; transform: translateX(-130%) rotate(-14deg) !important; opacity: 0; }
+  .ck-card.fly-r { transition: transform 300ms ease-in, opacity 300ms ease-in; transform: translateX(130%) rotate(14deg) !important; opacity: 0; }
+  .ck-card.snap { transition: transform 260ms cubic-bezier(.2,.9,.25,1.2); }
+  @keyframes ckIn { from { transform: translateY(-12px) scale(.955); } }
+  .ck-stamp { position: absolute; top: 18px; padding: 5px 10px; border-radius: 10px; font: 800 13px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; opacity: 0; pointer-events: none; border: 2px solid currentColor; }
+  .ck-stamp.l { right: 16px; color: #8a8a8f; transform: rotate(10deg); } .ck-stamp.r { left: 16px; color: #2f8f5b; transform: rotate(-10deg); }
+  .ck-top { display: flex; align-items: center; gap: 9px; margin-top: 4px; }
+  .ck-ic { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; background: var(--ck-soft, #fff1dc); color: var(--ck-ink, #8e4b12); flex: none; }
+  .ck-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ck-eb { font: 700 12px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; color: #6b6c70; }
+  .ck-q { margin: 12px 0 4px; font: 700 22px/1.2 var(--body); letter-spacing: -0.015em; }
+  .ck-sub { margin: 0 0 14px; font-size: 14px; line-height: 1.4; color: #5b5c60; }
+  .ck-body { min-height: 120px; }
+  .ck-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .ck-foot button { min-height: 44px; padding: 0 16px; border-radius: 14px; font: 700 15px/1 var(--body); cursor: pointer; border: 0; }
+  .ck-skip { background: none; color: #5b5c60; padding-left: 4px !important; }
+  .ck-next { margin-left: auto; background: #111; color: #fff; min-width: 96px; }
+  .ck-next:disabled { background: #e7e7e8; color: #9a9a9e; cursor: default; }
+  .ck-dots { display: flex; gap: 5px; margin: 0 auto; }
+  .ck-dots b { width: 6px; height: 6px; border-radius: 3px; background: #dcdcde; transition: width 220ms, background 220ms; }
+  .ck-dots b.on { width: 18px; background: #111; } .ck-dots b.done { background: #8d8e92; }
+  .ck-hint { text-align: center; font-size: 12px; color: #9a9a9e; margin-top: 6px; }
+  .ck button:active { transform: scale(.96); }
+
+  /* faces */
+  .ck-faces { display: flex; justify-content: space-between; gap: 4px; }
+  .ck-face { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 6px; border: 0; background: none; border-radius: 16px; cursor: pointer; color: #111; font: 600 12px/1.1 var(--body); transition: transform 200ms cubic-bezier(.2,.9,.25,1.4), background 200ms; }
+  .ck-face svg { width: 48px; height: 48px; transition: transform 260ms cubic-bezier(.2,.9,.25,1.5); }
+  .ck-face.on { background: #f3f3f1; } .ck-face.on svg { transform: scale(1.16); }
+  .ck-face span { color: #5b5c60; } .ck-face.on span { color: #111; }
+  /* battery */
+  .ck-batt { display: flex; align-items: center; gap: 10px; }
+  .ck-batt-body { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 6px; border-radius: 18px; border: 2.5px solid #111; position: relative; }
+  .ck-batt-body::after { content: ''; position: absolute; right: -10px; top: 50%; width: 6px; height: 22px; margin-top: -11px; border-radius: 0 4px 4px 0; background: #111; }
+  .ck-cell { height: 56px; border-radius: 10px; border: 0; background: #eeeeec; cursor: pointer; transition: background 220ms, transform 200ms; }
+  .ck-cell.on { background: var(--cc, #3fb56f); }
+  .ck-batt-l { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; color: #5b5c60; }
+  .ck-batt-l b { color: #111; font-size: 15px; }
+  /* stepper */
+  .ck-step { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 4px 0 14px; }
+  .ck-step button { width: 54px; height: 54px; border-radius: 50%; border: 1px solid rgba(17,17,17,.12); background: #fff; font: 600 26px/1 var(--body); cursor: pointer; color: #111; }
+  .ck-step output { min-width: 70px; text-align: center; font: 800 54px/1 var(--body); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ck-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ck-chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(17,17,17,.12); background: #fff; color: #111; font: 600 14px/1 var(--body); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background 160ms, color 160ms, border-color 160ms; }
+  .ck-chip.on { background: #111; color: #fff; border-color: #111; }
+  .ck-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  /* urine swatches */
+  .ck-sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .ck-drop { aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; cursor: pointer; position: relative; }
+  .ck-drop svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)); transition: transform 240ms cubic-bezier(.2,.9,.25,1.5); }
+  .ck-drop.on svg { transform: translateY(-6px) scale(1.12); }
+  .ck-drop.on::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #111; }
+  .ck-sw-scale { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: #8a8a8f; }
+  .ck-note { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: #f4f4f2; font-size: 14px; line-height: 1.4; min-height: 20px; }
+  .ck-note b { font-weight: 700; }
+  /* choices */
+  .ck-opts { display: grid; gap: 8px; }
+  .ck-opt { display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 14px; border-radius: 16px; border: 1px solid rgba(17,17,17,.1); background: #fff; color: #111; cursor: pointer; font: 600 15px/1.2 var(--body); }
+  .ck-opt small { display: block; font-weight: 500; font-size: 13px; color: #6b6c70; margin-top: 2px; }
+  .ck-opt i { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: #f2f2f0; flex: none; }
+  .ck-opt i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ck-opt.on { border-color: #111; box-shadow: inset 0 0 0 1px #111; }
+  /* meal times */
+  .ck-meals { display: grid; gap: 8px; }
+  .ck-meal { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 16px; background: #f6f6f4; }
+  .ck-meal > i { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: #fff; flex: none; }
+  .ck-meal > i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ck-meal b { flex: 1; font-size: 15px; }
+  .ck-meal input { width: 104px; height: 40px; border-radius: 12px; border: 1px solid rgba(17,17,17,.12); background: #fff; font: 700 16px/1 var(--body); text-align: center; color: #111; padding: 0 6px; }
+  .ck-meal button { width: 34px; height: 40px; border-radius: 12px; border: 0; background: #fff; font: 700 13px/1 var(--body); color: #5b5c60; cursor: pointer; }
+  /* food / meds inputs */
+  .ck-add { display: flex; gap: 8px; margin-top: 10px; }
+  .ck-add input { flex: 1; min-width: 0; height: 42px; border-radius: 14px; border: 1px solid rgba(17,17,17,.14); padding: 0 12px; font: 16px var(--body); color: #111; background: #fff; }
+  .ck-add input[type=time] { flex: none; width: 108px; }
+  .ck-add button { height: 42px; padding: 0 14px; border-radius: 14px; border: 0; background: #111; color: #fff; font: 700 14px/1 var(--body); cursor: pointer; }
+  .ck-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; margin-top: 14px; border-radius: 14px; background: #f0f0ee; }
+  .ck-seg button { min-height: 38px; border: 0; border-radius: 10px; background: none; font: 600 13px/1 var(--body); color: #5b5c60; cursor: pointer; }
+  .ck-seg button.on { background: #fff; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .ck-lab { margin: 14px 0 8px; font: 700 12px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: #8a8a8f; }
+  .ck-rems { display: grid; gap: 6px; }
+  .ck-rem { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #f6f6f4; font-size: 14px; }
+  .ck-rem b { font-variant-numeric: tabular-nums; min-width: 46px; }
+  .ck-rem span { flex: 1; }
+  .ck-rem small { color: #8a8a8f; }
+  /* summary */
+  .ck-done { text-align: center; padding: 8px 0 2px; }
+  .ck-done .ck-big { width: 72px; height: 72px; margin: 6px auto 10px; border-radius: 50%; display: grid; place-items: center; background: #111; color: #fff; animation: ckPop 520ms cubic-bezier(.2,.9,.25,1.5) both; }
+  .ck-done .ck-big svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes ckPop { from { transform: scale(.3); opacity: 0; } }
+  .ck-done ul { list-style: none; margin: 14px 0 0; padding: 0; text-align: left; display: grid; gap: 6px; }
+  .ck-done li { padding: 10px 12px; border-radius: 14px; background: #f6f6f4; font-size: 14px; line-height: 1.35; }
+
+  /* slot colours */
+  .ck[data-slot="wake"] { --ck-acc: #f3b24c; --ck-grad: linear-gradient(90deg, #ffd27a, #ff8a5c); --ck-soft: #fff1dc; --ck-ink: #8e4b12; }
+  .ck[data-slot="breakfast"], .ck[data-slot="lunch"], .ck[data-slot="dinner"] { --ck-acc: #8fd3a8; --ck-grad: linear-gradient(90deg, #9be0b4, #3fb56f); --ck-soft: #e5f5ea; --ck-ink: #1f6b3e; }
+  .ck[data-slot="sleep"] { --ck-acc: #b7a8ff; --ck-grad: linear-gradient(90deg, #a99bff, #5a4fcf); --ck-soft: #ecebff; --ck-ink: #3d339a; }
+
+  /* volcano theme: dark cards */
+  body.theme-volcano .ck-card { background: #241917; color: #ffe3c8; }
+  body.theme-volcano .ck-sub, body.theme-volcano .ck-eb, body.theme-volcano .ck-face span, body.theme-volcano .ck-batt-l, body.theme-volcano .ck-opt small, body.theme-volcano .ck-skip { color: #d9b8a0; }
+  body.theme-volcano .ck-face, body.theme-volcano .ck-opt, body.theme-volcano .ck-chip, body.theme-volcano .ck-step button, body.theme-volcano .ck-meal input, body.theme-volcano .ck-meal button, body.theme-volcano .ck-add input { color: #ffe3c8; background: rgba(255,255,255,.06); border-color: rgba(255,227,200,.18); }
+  body.theme-volcano .ck-face.on, body.theme-volcano .ck-note, body.theme-volcano .ck-meal, body.theme-volcano .ck-rem, body.theme-volcano .ck-done li, body.theme-volcano .ck-seg, body.theme-volcano .ck-cell { background: rgba(255,255,255,.07); }
+  body.theme-volcano .ck-chip.on, body.theme-volcano .ck-next, body.theme-volcano .ck-done .ck-big, body.theme-volcano .ck-add button { background: #ff9a4d; color: #1f120c; border-color: #ff9a4d; }
+  body.theme-volcano .ck-opt.on { border-color: #ff9a4d; box-shadow: inset 0 0 0 1px #ff9a4d; }
+  body.theme-volcano .ck-batt-body, body.theme-volcano .ck-batt-body::after { border-color: #ffe3c8; } body.theme-volcano .ck-batt-body::after { background: #ffe3c8; }
+  body.theme-volcano .ck-seg button.on { background: rgba(255,255,255,.16); color: #ffe3c8; }
+  body.theme-volcano .ck-dots b.on { background: #ff9a4d; }
+  body.theme-volcano .ck-face { color: #ffe3c8; }
+
+  /* little celebration sparkles (used by check-ins and to-dos) */
+  .glim { position: fixed; z-index: 90; pointer-events: none; width: 8px; height: 8px; margin: -4px 0 0 -4px; animation: glim 900ms cubic-bezier(.15,.7,.3,1) forwards; }
+  .glim.s { border-radius: 50%; }
+  .glim.t { width: 10px; height: 10px; background: none !important; }
+  .glim.t::before { content: ''; position: absolute; inset: 0; background: var(--gc); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+  @keyframes glim { 0% { transform: translate(0,0) scale(.4) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ck-scrim, .ck-deck, .ck-card.live, .ck-done .ck-big { animation: none !important; }
+    .ck-card.fly-l, .ck-card.fly-r { transition: opacity 120ms; transform: none !important; }
+    .glim { display: none; }
+  }
+</style>
+<script id="checkin-cards">
+/* Check-ins as a stack of swipeable cards: after waking (or the first open), before breakfast, lunch and dinner, and before sleep.
+   Morning answers also go to the water plan (sleep, urine colour, thirst, activity) through the plan's own saveCheckin, so the plan rules are unchanged. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toMin(t) { var p = String(t || '').split(':'), h = parseInt(p[0], 10), m = parseInt(p[1], 10); if (isNaN(h)) return null; return h * 60 + (isNaN(m) ? 0 : m); }
+  function hm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function nowMin() { var d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return m < 240 ? m + 1440 : m; }
+  function fix(m) { return m == null ? null : (m < 240 ? m + 1440 : m); }
+  function fmtT(t) { var p = String(t || '').split(':'), h = +p[0]; if (p.length < 2 || isNaN(h)) return t || ''; return (h % 12 || 12) + ':' + p[1] + ' ' + (h < 12 ? 'am' : 'pm'); }
+  function toast(t) { try { showToast(t); } catch (e) {} }
+
+  var MEAL_DEF = { breakfast: '08:30', lunch: '13:00', dinner: '20:30' };
+  function meals() { var mt = SETTINGS.mealTimes || {}; return { breakfast: mt.breakfast || MEAL_DEF.breakfast, lunch: mt.lunch || MEAL_DEF.lunch, dinner: mt.dinner || MEAL_DEF.dinner }; }
+  function prof() { return SETTINGS.profile || {}; }
+  function store() { if (!SETTINGS.checkins || typeof SETTINGS.checkins !== 'object') SETTINGS.checkins = {}; return SETTINGS.checkins; }
+  function day(k) { var c = store(); k = k || getTodayKey(); return c[k] || {}; }
+  function mark(slot, val) { var c = store(), k = getTodayKey(); c[k] = c[k] || {}; c[k][slot] = Object.assign({ at: Date.now() }, val || {}); Object.keys(c).sort().slice(0, -30).forEach(function (x) { delete c[x]; }); saveSettings(); }
+  function enabled() { return SETTINGS.checkinCards !== false; }
+  function slotOn(id) { var o = SETTINGS.checkinSlots || {}; return o[id] !== false; }
+
+  // ---------- icons ----------
+  var I = {
+    sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+    bed: '<svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M21 18v-4a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="11" r="1.6"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    drop: '<svg viewBox="0 0 24 24"><path d="M12 3c3.2 4 6 7 6 10.5A6 6 0 0 1 6 13.5C6 10 8.8 7 12 3z"/></svg>',
+    run: '<svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M7 21l3-6 3 2v5M10 15l1-5 3 2 3 1M8 9l3-1.5"/></svg>',
+    plate: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3.5"/><path d="M2 5v5M4 5v5M3 10v9M22 5c-1.5 1-2 3-2 5h2v9"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    pill: '<svg viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.5 8.3l5 7.4"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    list: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    sofa: '<svg viewBox="0 0 24 24"><path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/></svg>',
+    walk: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6-2-3 1-4 3 3 3 1M9 12l-2 3"/></svg>',
+    fire: '<svg viewBox="0 0 24 24"><path d="M12 22a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-3 5-3 8a6 6 0 0 0 6 6z"/></svg>'
+  };
+  // a simple face: mood 0 (great) .. 4 (bad)
+  function face(m) {
+    var col = ['#3fb56f', '#8ccf5e', '#f2c94c', '#f2994a', '#e05a47'][m], curve = [7, 4, 0, -4, -7][m];
+    var mouth = 'M8.2 15.2 Q12 ' + (15.2 + curve * 0.55).toFixed(1) + ' 15.8 15.2';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="' + col + '"/><circle cx="8.6" cy="10" r="1.25" fill="#1d1d1f"/><circle cx="15.4" cy="10" r="1.25" fill="#1d1d1f"/><path d="' + mouth + '" stroke="#1d1d1f" stroke-width="1.7" fill="none" stroke-linecap="round"/>' + (m === 0 ? '<path d="M5.5 7.6l1.4-.8M18.5 7.6l-1.4-.8" stroke="#1d1d1f" stroke-width="1.3" stroke-linecap="round"/>' : '') + '</svg>';
+  }
+  function dropSvg(c) { return '<svg viewBox="0 0 30 40" aria-hidden="true"><path d="M15 2C20 10 27 17 27 25.5A12 12 0 0 1 3 25.5C3 17 10 10 15 2z" fill="' + c + '" stroke="rgba(0,0,0,.14)" stroke-width="1"/><ellipse cx="10.5" cy="25" rx="2.6" ry="4.6" fill="rgba(255,255,255,.55)"/></svg>'; }
+
+  // urine colour chart: 8 shades -> the water plan's 4 levels
+  var URINE = [
+    ['#f4f6f1', 'Clear', 'Very well hydrated. You can ease off a little.'], ['#f6f0c4', 'Pale straw', 'Well hydrated. Keep going as planned.'],
+    ['#f1e38a', 'Light yellow', 'Good. Keep sipping through the day.'], ['#ecd25a', 'Yellow', 'A little low. Have a glass soon.'],
+    ['#e2b93a', 'Dark yellow', 'Low. Drink a glass now, the plan adds water.'], ['#d39a24', 'Amber', 'Quite low. Drink 300 to 500 ml over the next hour.'],
+    ['#b8761d', 'Honey', 'Very low. Drink now and keep sipping.'], ['#8a5418', 'Brown', 'Very dark. Drink water, and if it stays this dark, check with a doctor.']
+  ];
+  var URINE_TO_PLAN = [0, 0, 1, 1, 2, 3, 3, 3];
+  var BATT = [['Drained', '#e05a47'], ['Low', '#f2994a'], ['Half', '#f2c94c'], ['Good', '#8ccf5e'], ['Full', '#3fb56f']];
+  var FACE5 = ['Great', 'Good', 'Okay', 'Poor', 'Bad'];
+  var SIGS = [['thirst', 2, 'Thirsty', I.drop], ['headache', 1, 'Headache', I.bolt], ['tired', 1, 'Tired or weak', I.bed], ['lips', 1, 'Dry lips', I.drop], ['sweat', 2, 'Sweaty', I.fire]];
+
+  // things eaten / taken before, most used first
+  function recent(cat, n) {
+    var c = {}, k = getTodayKey();
+    for (var i = 0; i < 21; i++) {
+      var key = shiftDateKey(k, -i), es = []; try { es = getDayEntries(key) || []; } catch (e) {}
+      es.forEach(function (e) { if (!e || e.cat !== cat) return; String(e.text || '').split(/,| and | \+ /).forEach(function (w) { w = w.replace(/\(.*?\)|·.*$/g, '').trim().toLowerCase(); if (w.length < 2 || w.length > 28) return; c[w] = (c[w] || 0) + 1; }); });
+    }
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, n || 8);
+  }
+  var FOOD_DEF = { breakfast: ['poha', 'eggs', 'upma', 'paratha', 'idli', 'toast', 'fruit', 'tea'], lunch: ['dal rice', 'roti sabzi', 'salad', 'curd', 'chicken', 'paneer'], dinner: ['roti sabzi', 'dal rice', 'khichdi', 'soup', 'salad', 'paneer'] };
+  function foods(meal) { var r = recent('food', 8); FOOD_DEF[meal].forEach(function (f) { if (r.length < 9 && r.indexOf(f) < 0) r.push(f); }); return r.slice(0, 9); }
+  function todayRems() {
+    try {
+      var r = (SETTINGS.reminders || {}).custom || [], d = new Date().getDay(), n = nowMin();
+      return r.filter(function (x) { return x && x.on !== false && (!x.days || !x.days.length || x.days.indexOf(d) >= 0); }).sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+    } catch (e) { return []; }
+  }
+
+  // ---------- which check-in is due ----------
+  function windows() {
+    var w = fix(toMin(prof().wake)), b = fix(toMin(prof().bed)), m = meals(), B = fix(toMin(m.breakfast)), L = fix(toMin(m.lunch)), D = fix(toMin(m.dinner));
+    if (w == null) w = 390; if (b == null) b = 1380; if (b <= w) b += 1440;
+    return [
+      { id: 'wake', from: w - 60, to: Math.max(w + 180, L - 45) },
+      { id: 'breakfast', from: B - 50, to: B + 20 },
+      { id: 'lunch', from: L - 50, to: L + 30 },
+      { id: 'dinner', from: D - 50, to: D + 30 },
+      { id: 'sleep', from: b - 100, to: b + 180 }
+    ];
+  }
+  function slotNow() {
+    var n = nowMin(), t = day(), open = windows().filter(function (x) { return n >= x.from && n <= x.to && !t[x.id] && slotOn(x.id); });
+    if (!open.length) return null;
+    return open.some(function (x) { return x.id === 'wake'; }) ? 'wake' : open[open.length - 1].id;
+  }
+  function nextSlot() { var n = nowMin(), t = day(); var w = windows().filter(function (x) { return x.from > n && !t[x.id]; }); return w.length ? w[0] : null; }
+
+  // ---------- the cards of each check-in ----------
+  var TITLE = { wake: 'Morning check-in', breakfast: 'Before breakfast', lunch: 'Before lunch', dinner: 'Before dinner', sleep: 'Before sleep' };
+  var SLOT_IC = { wake: I.sun, breakfast: I.plate, lunch: I.plate, dinner: I.plate, sleep: I.moon };
+  function cards(slot) {
+    var m = meals(), C = [];
+    if (slot === 'wake') {
+      C.push({ id: 'sleep', t: 'faces', ic: I.moon, eb: 'Sleep', q: 'How did you sleep?', sub: 'Poor sleep makes you thirstier, so the plan adds a little water.' });
+      C.push({ id: 'recovery', t: 'battery', ic: I.bolt, eb: 'Recovery', q: 'How recovered do you feel?', sub: 'Tap the battery to match your energy.' });
+      C.push({ id: 'wakeups', t: 'stepper', ic: I.eye, eb: 'Night', q: 'How many times did you wake up?', sub: 'Count the times you got up or lay awake.' });
+      C.push({ id: 'urine', t: 'swatch', ic: I.drop, eb: 'Urine colour', q: 'What colour was your first pee?', sub: 'The easiest sign of how much water you need.' });
+      C.push({ id: 'thirst', t: 'choice', ic: I.drop, eb: 'Thirst', q: 'How thirsty are you now?', o: [['Not thirsty', ''], ['A little thirsty', ''], ['Very thirsty', '']] });
+      C.push({ id: 'activity', t: 'choice', ic: I.run, eb: 'Today', q: 'What is planned today?', o: [['Rest day', 'Mostly sitting', I.sofa], ['Light activity', 'Walking, chores', I.walk], ['Hard activity', 'Workout, heat, long walk', I.fire]] });
+      C.push({ id: 'meals', t: 'meals', ic: I.clock, eb: 'Meal times', q: 'When will you eat today?', sub: 'Your water plan moves around these times.' });
+      C.push({ id: 'meds', t: 'meds', ic: I.pill, eb: 'Medicines and reminders', q: 'Anything to take today?', sub: 'Tick what you have taken. Your reminders for today are below.' });
+    } else if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner') {
+      var prev = slot === 'lunch' ? 'breakfast' : slot === 'dinner' ? 'lunch' : null, nm = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+      if (prev && !eaten(prev)) C.push({ id: 'food_' + prev, t: 'food', meal: prev, ic: I.plate, eb: nm[prev], q: 'What did you have for ' + prev + '?', sub: 'Tap what you ate, or type it.' });
+      C.push({ id: 'time_' + slot, t: 'mealtime', meal: slot, ic: I.clock, eb: nm[slot], q: nm[slot] + ' at ' + fmtT(m[slot]) + '?', sub: 'The water plan keeps sips small around meals.' });
+      C.push({ id: 'signals', t: 'signals', ic: I.heart, eb: 'Right now', q: 'How do you feel?', sub: 'Pick any that fit. The next sip changes to match.' });
+    } else if (slot === 'sleep') {
+      if (!eaten('dinner')) C.push({ id: 'food_dinner', t: 'food', meal: 'dinner', ic: I.plate, eb: 'Dinner', q: 'What did you have for dinner?', sub: 'Tap what you ate, or type it.' });
+      C.push({ id: 'dayface', t: 'faces', ic: I.heart, eb: 'Your day', q: 'How was today?', sub: 'One tap. It helps you spot good and bad days later.' });
+      C.push({ id: 'tomorrow', t: 'tomorrow', ic: I.list, eb: 'Tomorrow', q: 'Anything for tomorrow?', sub: 'Add it now and it will be on your to-do list in the morning.' });
+    }
+    return C;
+  }
+  function eaten(meal) {
+    var a = day()[meal === 'dinner' ? 'sleep' : meal === 'breakfast' ? 'lunch' : 'dinner'];
+    if (a && a['food_' + meal]) return true;
+    try { var B = fix(toMin(meals()[meal])); return (getDayEntries(getTodayKey()) || []).some(function (e) { var t = fix(toMin(e.time)); return e.cat === 'food' && t != null && Math.abs(t - B) <= 90; }); } catch (e) { return false; }
+  }
+
+  // ---------- drawing ----------
+  var el = null, S = null;
+  function ensure() {
+    if (el) return el;
+    el = document.createElement('div'); el.id = 'ck'; el.className = 'ck'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Check-in');
+    document.body.appendChild(el);
+    el.addEventListener('click', onClick); el.addEventListener('input', onInput); el.addEventListener('change', onInput);
+    el.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', function (e) { if (!el.hidden && e.key === 'Escape') later(); });
+    return el;
+  }
+  function needsNext(c) { return c.t === 'stepper' || c.t === 'meals' || c.t === 'meds' || c.t === 'food' || c.t === 'signals' || c.t === 'tomorrow'; }
+  function answered(c) { var a = S.a[c.id]; if (c.t === 'stepper' || c.t === 'meals') return true; if (c.t === 'meds' || c.t === 'signals' || c.t === 'tomorrow') return true; if (c.t === 'food') return a && (a.items && a.items.length || a.qty === 'skipped'); return a != null; }
+  function body(c) {
+    var a = S.a[c.id], h = '';
+    if (c.t === 'faces') {
+      h = '<div class="ck-faces" role="radiogroup">' + FACE5.map(function (l, i) { return '<button type="button" class="ck-face' + (a === i ? ' on' : '') + '" data-v="' + i + '" role="radio" aria-checked="' + (a === i) + '">' + face(i) + '<span>' + l + '</span></button>'; }).join('') + '</div>';
+    } else if (c.t === 'battery') {
+      var lv = a == null ? -1 : a;
+      h = '<div class="ck-batt"><div class="ck-batt-body" role="radiogroup" aria-label="Energy">' + BATT.map(function (b, i) { return '<button type="button" class="ck-cell' + (i <= lv ? ' on' : '') + '" style="--cc:' + (lv >= 0 ? BATT[lv][1] : b[1]) + '" data-v="' + i + '" role="radio" aria-checked="' + (lv === i) + '" aria-label="' + b[0] + '"></button>'; }).join('') + '</div></div>' +
+        '<div class="ck-batt-l"><span>Drained</span><b>' + (lv >= 0 ? BATT[lv][0] : '') + '</b><span>Full</span></div>';
+    } else if (c.t === 'stepper') {
+      var n = a == null ? 0 : a;
+      h = '<div class="ck-step"><button type="button" data-step="-1" aria-label="One less">&minus;</button><output aria-live="polite">' + (n >= 5 ? '5+' : n) + '</output><button type="button" data-step="1" aria-label="One more">+</button></div>' +
+        '<div class="ck-chips" style="justify-content:center">' + [0, 1, 2, 3, 4, 5].map(function (v) { return '<button type="button" class="ck-chip' + (n === v ? ' on' : '') + '" data-set="' + v + '">' + (v === 0 ? 'Not once' : v === 5 ? '5+' : v) + '</button>'; }).join('') + '</div>';
+    } else if (c.t === 'swatch') {
+      h = '<div class="ck-sw" role="radiogroup">' + URINE.map(function (u, i) { return '<button type="button" class="ck-drop' + (a === i ? ' on' : '') + '" data-v="' + i + '" role="radio" aria-checked="' + (a === i) + '" aria-label="' + u[1] + '">' + dropSvg(u[0]) + '</button>'; }).join('') + '</div>' +
+        '<div class="ck-sw-scale"><span>Clear</span><span>Dark</span></div><div class="ck-note" aria-live="polite">' + (a != null ? '<b>' + URINE[a][1] + '.</b> ' + URINE[a][2] : 'Tap the closest colour.') + '</div>';
+    } else if (c.t === 'choice') {
+      h = '<div class="ck-opts" role="radiogroup">' + c.o.map(function (o, i) { return '<button type="button" class="ck-opt' + (a === i ? ' on' : '') + '" data-v="' + i + '" role="radio" aria-checked="' + (a === i) + '">' + (o[2] ? '<i>' + o[2] + '</i>' : '') + '<span>' + o[0] + (o[1] ? '<small>' + o[1] + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
+    } else if (c.t === 'meals') {
+      var v = a || meals(), ic = { breakfast: I.sun, lunch: I.plate, dinner: I.moon };
+      h = '<div class="ck-meals">' + ['breakfast', 'lunch', 'dinner'].map(function (k) { return '<label class="ck-meal"><i>' + ic[k] + '</i><b>' + k.charAt(0).toUpperCase() + k.slice(1) + '</b><button type="button" data-nudge="' + k + '" data-d="-15" aria-label="15 minutes earlier">-15</button><input type="time" data-meal="' + k + '" value="' + esc(v[k]) + '" aria-label="' + k + ' time"><button type="button" data-nudge="' + k + '" data-d="15" aria-label="15 minutes later">+15</button></label>'; }).join('') + '</div>';
+    } else if (c.t === 'mealtime') {
+      var t0 = meals()[c.meal], o = [['On time', 0], ['15 min later', 15], ['30 min later', 30], ['An hour later', 60], ['Earlier', -30], ['Skipping it', 'skip']];
+      h = '<div class="ck-chips">' + o.map(function (x, i) { return '<button type="button" class="ck-chip' + (a === i ? ' on' : '') + '" data-v="' + i + '">' + x[0] + (typeof x[1] === 'number' ? ' <small style="opacity:.6">' + fmtT(hm(toMin(t0) + x[1])) + '</small>' : '') + '</button>'; }).join('') + '</div>';
+    } else if (c.t === 'food') {
+      var f = a || { items: [], qty: 'normal' }, list = foods(c.meal); f.items.forEach(function (x) { if (list.indexOf(x) < 0) list.push(x); });
+      h = '<div class="ck-chips">' + list.map(function (x) { return '<button type="button" class="ck-chip' + (f.items.indexOf(x) >= 0 ? ' on' : '') + '" data-food="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+        '<form class="ck-add" data-form="food"><input type="text" maxlength="40" placeholder="Something else" aria-label="Something else you ate" autocomplete="off"><button type="submit">Add</button></form>' +
+        '<div class="ck-lab">How much</div><div class="ck-seg" role="radiogroup">' + [['light', 'Light'], ['normal', 'Normal'], ['full', 'Full'], ['skipped', 'Skipped']].map(function (q) { return '<button type="button" data-qty="' + q[0] + '"' + (f.qty === q[0] ? ' class="on"' : '') + '>' + q[1] + '</button>'; }).join('') + '</div>';
+    } else if (c.t === 'signals') {
+      var s = a || {};
+      h = '<div class="ck-chips">' + SIGS.map(function (x) { return '<button type="button" class="ck-chip' + (s[x[0]] ? ' on' : '') + '" data-sig="' + x[0] + '">' + x[3] + x[2] + '</button>'; }).join('') + '<button type="button" class="ck-chip' + (s.fine ? ' on' : '') + '" data-sig="fine">' + I.check + 'All good</button></div>';
+    } else if (c.t === 'meds') {
+      var md = a || { took: [] }, meds = recent('medicines', 8), rems = todayRems();
+      h = (meds.length ? '<div class="ck-chips">' + meds.map(function (x) { return '<button type="button" class="ck-chip' + (md.took.indexOf(x) >= 0 ? ' on' : '') + '" data-med="' + esc(x) + '">' + (md.took.indexOf(x) >= 0 ? I.check : I.pill) + esc(x) + '</button>'; }).join('') + '</div>' : '<p class="ck-sub" style="margin:0">No medicines logged yet. Add a daily reminder below if you take one.</p>') +
+        '<div class="ck-lab">Reminders today</div><div class="ck-rems">' + (rems.length ? rems.slice(0, 4).map(function (r) { return '<div class="ck-rem"><b>' + esc(fmtT(r.time)) + '</b><span>' + esc(r.label) + '</span>' + (toMin(r.time) < nowMin() ? '<small>passed</small>' : '') + '</div>'; }).join('') + (rems.length > 4 ? '<div class="ck-rem"><span>and ' + (rems.length - 4) + ' more</span></div>' : '') : '<div class="ck-rem"><span>No reminders today.</span></div>') + '</div>' +
+        '<form class="ck-add" data-form="rem"><input type="text" maxlength="40" placeholder="Medicine name" aria-label="Medicine name" autocomplete="off"><input type="time" value="09:00" aria-label="Reminder time"><button type="submit" aria-label="Add daily reminder">' + 'Add' + '</button></form>';
+    } else if (c.t === 'tomorrow') {
+      var tl = a || [];
+      h = (tl.length ? '<div class="ck-rems">' + tl.map(function (x) { return '<div class="ck-rem">' + I.check.replace('<svg', '<svg width="16" height="16" style="fill:none;stroke:currentColor;stroke-width:2.4"') + '<span>' + esc(x) + '</span></div>'; }).join('') + '</div>' : '') +
+        '<form class="ck-add" data-form="todo"><input type="text" maxlength="80" placeholder="Add a to-do for tomorrow" aria-label="To-do for tomorrow" autocomplete="off"><button type="submit">Add</button></form>';
+    }
+    return h;
+  }
+  function draw(animate) {
+    var C = S.cards, i = S.i, total = C.length;
+    el.setAttribute('data-slot', S.slot);
+    var head = '<div class="ck-head"><span class="ck-pill"><i>' + SLOT_IC[S.slot] + '</i>' + TITLE[S.slot] + '</span><span class="ck-count">' + (i < total ? (i + 1) + ' of ' + total : 'Done') + '</span><button type="button" class="ck-later" data-ck="later">' + (i < total ? 'Later' : 'Close') + '</button></div>';
+    var stack = '';
+    if (i < total) {
+      if (i + 2 < total) stack += '<div class="ck-card back b2" aria-hidden="true"><div class="ck-body"></div><div class="ck-foot"><button>x</button></div></div>';
+      if (i + 1 < total) stack += '<div class="ck-card back b1" aria-hidden="true"><div class="ck-body"></div><div class="ck-foot"><button>x</button></div></div>';
+      var c = C[i];
+      stack += '<article class="ck-card' + (animate ? ' live' : '') + '" data-card="' + c.id + '"><span class="ck-stamp l">Skip</span><span class="ck-stamp r">Next</span>' +
+        '<div class="ck-top"><i class="ck-ic">' + c.ic + '</i><span class="ck-eb">' + c.eb + '</span></div><h3 class="ck-q">' + esc(c.q) + '</h3>' + (c.sub ? '<p class="ck-sub">' + esc(c.sub) + '</p>' : '') +
+        '<div class="ck-body">' + body(c) + '</div>' +
+        '<div class="ck-foot"><button type="button" class="ck-skip" data-ck="skip">Skip</button><span class="ck-dots" aria-hidden="true">' + C.map(function (x, k) { return '<b class="' + (k === i ? 'on' : k < i ? 'done' : '') + '"></b>'; }).join('') + '</span>' +
+        '<button type="button" class="ck-next" data-ck="next"' + (answered(c) ? '' : ' disabled') + '>' + (i === total - 1 ? 'Finish' : 'Next') + '</button></div></article>';
+    } else stack += '<article class="ck-card live" data-card="done">' + summary() + '</article>';
+    el.innerHTML = '<div class="ck-scrim" data-ck="later"></div><div class="ck-deck">' + head + '<div class="ck-stack">' + stack + '</div>' + (i === 0 && animate ? '<div class="ck-hint" style="color:rgba(255,255,255,.8)">Swipe a card to skip it</div>' : '') + '</div>';
+  }
+  function setAns(c, v) { S.a[c.id] = v; }
+  function redrawBody() {
+    var c = S.cards[S.i], card = el.querySelector('.ck-card[data-card="' + c.id + '"]'); if (!card) return;
+    card.querySelector('.ck-body').innerHTML = body(c);
+    var nx = card.querySelector('.ck-next'); if (nx) nx.disabled = !answered(c);
+  }
+  function go(dir, skip) {
+    var c = S.cards[S.i], card = el.querySelector('.ck-card[data-card]');
+    if (skip) delete S.a[c.id];
+    S.done[c.id] = !skip;
+    if (card && !reduce()) { card.classList.add(dir < 0 ? 'fly-l' : 'fly-r'); setTimeout(step, 230); } else step();
+    function step() { S.i++; if (S.i >= S.cards.length) finish(); draw(true); if (S.i >= S.cards.length) celebrate(); }
+  }
+  function reduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+
+  // ---------- saving ----------
+  var lines = [];
+  function finish() {
+    var a = S.a, slot = S.slot, out = {}; lines = [];
+    Object.keys(a).forEach(function (k) { out[k] = a[k]; });
+    try {
+      if (slot === 'wake') {
+        var ci = {};
+        if (a.sleep != null) ci.sleep = a.sleep <= 1 ? 0 : a.sleep === 2 ? 1 : 2;
+        if (a.urine != null) ci.urine = URINE_TO_PLAN[a.urine];
+        if (a.thirst != null) ci.thirst = a.thirst;
+        if (a.activity != null) ci.activity = a.activity;
+        if (S.done.meals && a.meals) { SETTINGS.mealTimes = Object.assign({}, SETTINGS.mealTimes || {}, a.meals); lines.push('Meals set: breakfast ' + fmtT(a.meals.breakfast) + ', lunch ' + fmtT(a.meals.lunch) + ', dinner ' + fmtT(a.meals.dinner) + '.'); }
+        if (Object.keys(ci).length && window.__wp2ui && window.__wp2ui.saveCheckin) {
+          window.__wp2ui.saveCheckin(ci);
+          try { var P = window.__wp2ui.plan(); if (P) lines.unshift('Water today: ' + String(P.goal).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ml' + (P.goalPct ? ' (' + (P.goalPct > 0 ? '+' : '') + P.goalPct + '% from usual)' : '') + (P.next ? '. Next sip ' + P.next.ml + ' ml at ' + fmtT(window.__wp2.hm(P.next.at)) : '') + '.'); } catch (e) {}
+        }
+        if (a.urine != null && a.urine >= 4) lines.push(URINE[a.urine][2]);
+        if (a.meds && a.meds.took && a.meds.took.length) { a.meds.took.forEach(function (x) { addEntry('medicines', x, null); }); lines.push('Logged: ' + a.meds.took.join(', ') + '.'); }
+        var n = nowMin(), bw = windows()[1]; if (n >= bw.from - 30 && n <= bw.to) out._merged = 1, mark('breakfast', { merged: 1 });
+      } else if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner' || slot === 'sleep') {
+        Object.keys(a).forEach(function (k) {
+          if (k.indexOf('food_') === 0) { var f = a[k], ml = k.slice(5); if (f.qty === 'skipped') { lines.push('Noted: you skipped ' + ml + '.'); return; } if (f.items && f.items.length) { addEntry('food', f.items.join(', ') + (f.qty !== 'normal' ? ' (' + f.qty + ')' : ''), meals()[ml]); lines.push(ml.charAt(0).toUpperCase() + ml.slice(1) + ' logged: ' + f.items.join(', ') + '.'); } }
+          if (k.indexOf('time_') === 0) {
+            var o = [0, 15, 30, 60, -30, 'skip'][a[k]], ml2 = k.slice(5);
+            if (typeof o === 'number' && o !== 0) { var mt = Object.assign({}, meals()); mt[ml2] = hm(toMin(mt[ml2]) + o); SETTINGS.mealTimes = Object.assign({}, SETTINGS.mealTimes || {}, mt); lines.push(ml2.charAt(0).toUpperCase() + ml2.slice(1) + ' moved to ' + fmtT(mt[ml2]) + '. The water plan follows.'); }
+            else if (o === 'skip') lines.push('Okay, no ' + ml2 + '. Keep sipping water.');
+          }
+        });
+        if (a.signals) { var any = 0; SIGS.forEach(function (x) { if (a.signals[x[0]] && window.__wp2ui) { window.__wp2ui.setSignal(x[0], x[1]); any++; } }); if (any) lines.push('Your next sip changed to match how you feel.'); }
+        if (a.tomorrow && a.tomorrow.length) lines.push(a.tomorrow.length + (a.tomorrow.length === 1 ? ' to-do' : ' to-dos') + ' ready for tomorrow.');
+      }
+    } catch (e) {}
+    mark(slot, out); try { renderMain(); } catch (e) {}
+  }
+  function addEntry(cat, text, time) {
+    var key = getTodayKey(); if (!Array.isArray(allData[key])) allData[key] = [];
+    allData[key].push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), text: text, cat: cat, time: time || getCurrentHHMM(), createdAt: Date.now() });
+    saveData();
+  }
+  function summary() {
+    var nx = nextSlot(), name = (SETTINGS.name || '').split(' ')[0];
+    var head = { wake: 'You are set for today' + (name ? ', ' + esc(name) : ''), breakfast: 'Enjoy your breakfast', lunch: 'Enjoy your lunch', dinner: 'Enjoy your dinner', sleep: 'Good night' + (name ? ', ' + esc(name) : '') }[S.slot];
+    return '<div class="ck-done"><div class="ck-big">' + I.check + '</div><h3 class="ck-q" style="margin-top:0">' + head + '</h3>' +
+      (lines.length ? '<ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="ck-sub">Saved.</p>') +
+      (nx && S.slot !== 'sleep' ? '<p class="ck-sub" style="margin:12px 0 0">Next check-in: ' + TITLE[nx.id].toLowerCase() + ', around ' + fmtT(hm(nx.from + 20)) + '.</p>' : '') +
+      '<div class="ck-foot"><button type="button" class="ck-next" data-ck="close" style="margin:0 auto">Done</button></div></div>';
+  }
+  function celebrate() { var b = el.querySelector('.ck-big'); if (b && window.__glimmer) { var r = b.getBoundingClientRect(); window.__glimmer(r.left + r.width / 2, r.top + r.height / 2); } }
+
+  // ---------- events ----------
+  function onClick(e) {
+    var t = e.target.closest('button, [data-ck]'); if (!t || !S) return;
+    var c = S.cards[S.i], ck = t.dataset.ck;
+    if (ck === 'later') return later();
+    if (ck === 'close') return close();
+    if (ck === 'skip') return go(-1, true);
+    if (ck === 'next') { if (!t.disabled) go(1, false); return; }
+    if (!c) return;
+    if (t.dataset.v != null && (c.t === 'faces' || c.t === 'battery' || c.t === 'swatch' || c.t === 'choice' || c.t === 'mealtime')) {
+      setAns(c, +t.dataset.v); redrawBody(); buzz(8);
+      var wait = c.t === 'swatch' || c.t === 'battery' ? 900 : 380, id = c.id;
+      clearTimeout(S.auto); S.auto = setTimeout(function () { if (S && S.cards[S.i] && S.cards[S.i].id === id) go(1, false); }, wait);
+      return;
+    }
+    if (t.dataset.step) { var n = (S.a[c.id] || 0) + +t.dataset.step; setAns(c, Math.max(0, Math.min(5, n))); redrawBody(); return; }
+    if (t.dataset.set != null) { setAns(c, +t.dataset.set); redrawBody(); return; }
+    if (t.dataset.nudge) { var m = Object.assign({}, S.a[c.id] || meals()), k = t.dataset.nudge; m[k] = hm(toMin(m[k]) + +t.dataset.d); setAns(c, m); redrawBody(); return; }
+    if (t.dataset.food != null) { var f = S.a[c.id] || { items: [], qty: 'normal' }, x = t.dataset.food, j = f.items.indexOf(x); if (j >= 0) f.items.splice(j, 1); else f.items.push(x); if (f.qty === 'skipped') f.qty = 'normal'; setAns(c, f); redrawBody(); return; }
+    if (t.dataset.qty) { var f2 = S.a[c.id] || { items: [], qty: 'normal' }; f2.qty = t.dataset.qty; setAns(c, f2); redrawBody(); if (f2.qty === 'skipped') { var id2 = c.id; clearTimeout(S.auto); S.auto = setTimeout(function () { if (S && S.cards[S.i] && S.cards[S.i].id === id2) go(1, false); }, 450); } return; }
+    if (t.dataset.sig) { var s = Object.assign({}, S.a[c.id] || {}); if (t.dataset.sig === 'fine') s = s.fine ? {} : { fine: 1 }; else { delete s.fine; s[t.dataset.sig] = !s[t.dataset.sig]; } setAns(c, s); redrawBody(); return; }
+    if (t.dataset.med != null) { var md = S.a[c.id] || { took: [] }, mi = md.took.indexOf(t.dataset.med); if (mi >= 0) md.took.splice(mi, 1); else md.took.push(t.dataset.med); setAns(c, md); redrawBody(); return; }
+  }
+  function onInput(e) {
+    var t = e.target; if (!S) return; var c = S.cards[S.i]; if (!c) return;
+    if (t.dataset.meal) { var m = Object.assign({}, S.a[c.id] || meals()); if (/^\d{2}:\d{2}$/.test(t.value)) { m[t.dataset.meal] = t.value; setAns(c, m); } }
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest && e.target.closest('#ck form[data-form]'); if (!f) return; e.preventDefault();
+    var c = S && S.cards[S.i], inp = f.querySelector('input[type=text]'), v = (inp.value || '').trim(); if (!c || !v) return;
+    if (f.dataset.form === 'food') { var fd = S.a[c.id] || { items: [], qty: 'normal' }; v = v.toLowerCase(); if (fd.items.indexOf(v) < 0) fd.items.push(v); if (fd.qty === 'skipped') fd.qty = 'normal'; setAns(c, fd); redrawBody(); }
+    else if (f.dataset.form === 'rem') { var tm = f.querySelector('input[type=time]').value || '09:00'; if (window.__remAdd) window.__remAdd({ text: v, time: tm, repeat: 'daily' }); redrawBody(); }
+    else if (f.dataset.form === 'todo') { var tl = (S.a[c.id] || []).slice(); if (window.__todoAdd) window.__todoAdd(v, 'tomorrow', ''); tl.push(v); setAns(c, tl); redrawBody(); }
+    var ni = el.querySelector('.ck-card[data-card] form[data-form] input[type=text]'); if (ni) ni.focus();
+  });
+
+  // swipe: drag the top card sideways; far enough throws it (left = skip, right = next)
+  var drag = null;
+  function onDown(e) {
+    var card = e.target.closest('.ck-card[data-card]'); if (!card || card.dataset.card === 'done') return;
+    if (e.target.closest('input, .ck-batt-body, .ck-sw')) return;
+    drag = { x: e.clientX, y: e.clientY, card: card, dx: 0, on: false, id: e.pointerId };
+    document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onUp);
+  }
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; drag.card.classList.remove('live', 'snap'); }
+    drag.dx = dx; drag.card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 22) + 'deg)';
+    var l = drag.card.querySelector('.ck-stamp.l'), r = drag.card.querySelector('.ck-stamp.r'), p = Math.min(1, Math.abs(dx) / 90);
+    if (l) l.style.opacity = dx < 0 ? p : 0; if (r) r.style.opacity = dx > 0 ? p : 0;
+  }
+  function onUp(e) {
+    document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); document.removeEventListener('pointercancel', onUp);
+    var d = drag; drag = null; if (!d || !d.on) return;
+    var stop = function (ev) { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', stop, true); }; document.addEventListener('click', stop, true); setTimeout(function () { document.removeEventListener('click', stop, true); }, 50);
+    if (Math.abs(d.dx) > 90) { var c = S.cards[S.i]; d.card.style.transform = ''; if (d.dx < 0) go(-1, true); else go(1, !answered(c)); return; }
+    d.card.classList.add('snap'); d.card.style.transform = ''; d.card.querySelectorAll('.ck-stamp').forEach(function (s) { s.style.opacity = 0; });
+  }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  // ---------- open / close ----------
+  function open(force, slot) {
+    if (!enabled() && !force) return false;
+    slot = slot || slotNow();
+    if (!slot && force) { var nx = nextSlot(); slot = day().wake ? (nx ? nx.id : 'sleep') : 'wake'; }
+    if (!slot) return false;
+    var C = cards(slot); if (!C.length) return false;
+    ensure(); S = { slot: slot, cards: C, i: 0, a: {}, done: {} };
+    el.classList.remove('out'); draw(true); el.hidden = false; document.body.classList.add('ck-open');
+    return true;
+  }
+  function later() {
+    if (!S) return close();
+    if (S.i < S.cards.length) { try { localStorage.setItem('dl_ck_snooze', JSON.stringify({ day: getTodayKey(), slot: S.slot, until: Date.now() + 45 * 60000 })); } catch (e) {} }
+    close();
+  }
+  function close() {
+    if (!el || el.hidden) return; clearTimeout(S && S.auto);
+    if (reduce()) { el.hidden = true; } else { el.classList.add('out'); setTimeout(function () { el.hidden = true; el.classList.remove('out'); }, 250); }
+    document.body.classList.remove('ck-open'); S = null;
+  }
+  function snoozed(slot) { try { var z = JSON.parse(localStorage.getItem('dl_ck_snooze') || 'null'); return z && z.day === getTodayKey() && z.slot === slot && Date.now() < z.until; } catch (e) { return false; } }
+  function auto() {
+    try {
+      if (!enabled() || (el && !el.hidden)) return;
+      if (!SETTINGS.onboarded) return;
+      if (!window.__wp2ui || !window.__wp2ui.on()) return;
+      if (typeof viewingPastDay !== 'undefined' && viewingPastDay) return;
+      if (localStorage.getItem('dl_wp2_ci_skip') === getTodayKey()) return;
+      if (document.querySelector('.overlay.open') || document.body.classList.contains('set-page')) return;
+      var g = $('auth-gate'); if (g && getComputedStyle(g).display !== 'none' && g.offsetParent !== null) return;
+      var s = slotNow(); if (!s || snoozed(s)) return;
+      if (s === 'wake' && SETTINGS.wp2 && SETTINGS.wp2.ci && SETTINGS.wp2.ci[getTodayKey()] && day().wake == null) { mark('wake', { old: 1 }); return; }
+      open(false, s);
+    } catch (e) {}
+  }
+  window.__checkin = { open: open, close: close, slotNow: slotNow, windows: windows, cards: cards, state: function () { return S; }, auto: auto };
+  setTimeout(auto, 2600);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(auto, 900); });
+  setInterval(function () { if (!document.hidden) auto(); }, 5 * 60000);
+
+  // ---------- sparkles ----------
+  window.__glimmer = function (x, y, o) {
+    o = o || {}; if (reduce()) return;
+    var cols = o.colors || ['#ffd27a', '#ff8a5c', '#7ee0c3', '#6aa8ff', '#c48bff', '#ffffff'], n = o.n || 22;
+    for (var i = 0; i < n; i++) {
+      var g = document.createElement('i'), a = Math.random() * Math.PI * 2, d = (o.spread || 70) + Math.random() * (o.spread || 70), c = cols[i % cols.length];
+      g.className = 'glim ' + (i % 3 === 0 ? 't' : 's'); g.style.left = x + 'px'; g.style.top = y + 'px'; g.style.background = c; g.style.setProperty('--gc', c);
+      g.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); g.style.setProperty('--dy', (Math.sin(a) * d - 30).toFixed(0) + 'px'); g.style.setProperty('--rot', (Math.random() * 360 - 180).toFixed(0) + 'deg');
+      g.style.animationDelay = (Math.random() * 90).toFixed(0) + 'ms';
+      document.body.appendChild(g); setTimeout(function (n) { return function () { n.remove(); }; }(g), 1200);
+    }
+  };
+})();
+</script>
 <script id="wt-walk">
 /* Water walk (WT). Reads the plan from WP2 (window.__wp2ui.plan) and changes nothing in it.
    Adds one card under the Water plan card and one sheet (the full day). Own CSS (wt-), own ids, own timer. */

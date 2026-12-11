@@ -278,7 +278,7 @@ const BLOCKED = ['sign_out', 'delete_account', 'delete_data', 'backup_import', '
   // 4. Apply and Undo are visible: take pictures of each state (390 x 844 phone)
   await pg.setViewportSize({ width: 390, height: 844 });
   // offline, the sign-in screen sits on top of the app; hide it so the pictures show the app as a signed-in person sees it
-  await pg.evaluate(() => { window.__T.seed(); ['auth-gate', 'wp2-ci'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = 'none'; }); document.getElementById('chat-modal').classList.add('open'); });
+  await pg.evaluate(() => { window.__T.seed(); ['auth-gate', 'wp2-ci', 'ck'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = 'none'; }); document.getElementById('chat-modal').classList.add('open'); });
   await say('change my theme to volcano');
   await pg.evaluate(() => document.getElementById('toast').classList.remove('show')); // a toast from the previous test would still be fading out
   await pg.waitForTimeout(400);
