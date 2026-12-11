@@ -41,6 +41,10 @@ jobs:
         if: always()
         run: node scripts/home-audit.js tour/audit
 
+      - name: Pictures of the new screens (check-in cards, AI page, bottle plan, Track signal)
+        if: always()
+        run: node scripts/feature-shots.js tour/features
+
       - name: Save the result on the results branch
         if: always()
         run: |

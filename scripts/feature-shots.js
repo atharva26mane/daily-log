@@ -1,0 +1,76 @@
+// Run: node scripts/feature-shots.js <out dir>   (needs playwright)
+// Pictures of the new screens for review: Home in the morning, the + sheet, check-in cards,
+// the AI page and its settings, the bottle plan and the Track signal page. Nothing is checked here;
+// the tests do that. A picture that fails is skipped and the rest still run.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const OUT = process.argv[2] || 'shots';
+fs.mkdirSync(OUT, { recursive: true });
+const FILE = 'file://' + path.resolve(__dirname, '../index.html');
+const DAY = '2026-12-11';
+const ent = (id, cat, text, time) => ({ id, text, cat, time, createdAt: 1765400000000 });
+const DATA = { [DAY]: [ent('a', 'water', 'water 250ml', '07:10'), ent('b', 'food', 'poha and tea', '08:15')] };
+const TODOS = [
+  { id: 't1', text: 'call the bank', when: 'today', due: DAY, time: '11:30', done: false, doneAt: null, created: 1 },
+  { id: 't2', text: 'pack gym bag', when: 'today', due: DAY, time: '', done: false, doneAt: null, created: 2 },
+  { id: 't3', text: 'read 5 pages', when: 'daily', due: DAY, time: '21:30', done: false, doneAt: null, created: 3, daily: 'd1' }
+];
+const SET = o => Object.assign({ onboarded: 'done', waterTarget: 2500, profile: { wake: '06:30', bed: '23:00', goals: [] }, mealTimes: { breakfast: '08:30', lunch: '13:00', dinner: '20:30' }, wp2: { on: true }, todos: TODOS, todoDaily: [{ id: 'd1', text: 'read 5 pages', time: '21:30' }], bottle: { size: 750 }, checkinCards: false }, o || {});
+
+async function open(b, o) {
+  o = o || {};
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const pg = await ctx.newPage(); pg.on('dialog', d => d.dismiss());
+  await pg.clock.setFixedTime(o.when || new Date(2026, 11, 11, 10, 0));
+  await pg.addInitScript(([d, s, th]) => {
+    localStorage.setItem('daily_log_data_v1', JSON.stringify(d)); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s));
+    localStorage.setItem('daily_log_theme_v1', th); localStorage.setItem('dl_wp2_ci_skip', '2026-12-11');
+  }, [DATA, SET(o.set), o.theme || 'forest']);
+  await pg.goto(FILE); await pg.addStyleTag({ content: '#auth-gate{display:none!important} .toast{display:none!important}' });
+  await pg.waitForTimeout(2500);
+  return pg;
+}
+async function shot(name, fn) {
+  try { await fn(); console.log('ok   ' + name); } catch (e) { console.log('skip ' + name + ': ' + String(e).split('\n')[0]); }
+}
+const snap = (pg, name) => pg.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 82 });
+
+(async () => {
+  const b = await chromium.launch();
+  for (const [th, h] of [['forest', 7], ['himalaya', 11], ['volcano', 19]]) {
+    await shot('home-' + th, async () => { const pg = await open(b, { theme: th, when: new Date(2026, 11, 11, h, 5) }); await snap(pg, 'home-' + th + '-' + h); await pg.context().close(); });
+  }
+  await shot('plus-sheet', async () => { const pg = await open(b); await pg.evaluate(() => window.__qa.open()); await pg.waitForTimeout(500); await snap(pg, 'plus-sheet'); await pg.context().close(); });
+  await shot('checkin', async () => {
+    const pg = await open(b, { when: new Date(2026, 11, 11, 7, 0), set: { checkinCards: true } });
+    await pg.evaluate(() => { localStorage.removeItem('dl_wp2_ci_skip'); window.__checkin && window.__checkin.open && window.__checkin.open(true, 'wake'); }); await pg.waitForTimeout(700);
+    await snap(pg, 'checkin-1');
+    for (let i = 0; i < 3; i++) { await pg.evaluate(() => { const s = document.querySelector('#ck [data-ck="skip"]'); s && s.click(); }); await pg.waitForTimeout(450); }
+    await snap(pg, 'checkin-2'); await pg.context().close();
+  });
+  await shot('ai', async () => {
+    const pg = await open(b);
+    await pg.evaluate(() => document.getElementById('open-chat-btn').click()); await pg.waitForTimeout(800); await snap(pg, 'ai-page');
+    await pg.evaluate(() => { document.getElementById('chat-close-btn').click(); document.getElementById('ai-modal').classList.add('open'); window.__aiV2.drawSettings(); }); await pg.waitForTimeout(400);
+    await pg.evaluate(() => { const m = document.getElementById('ai-more'); m && m.scrollIntoView({ block: 'start' }); }); await pg.waitForTimeout(200);
+    await snap(pg, 'ai-settings'); await pg.context().close();
+  });
+  await shot('bottle', async () => {
+    const pg = await open(b);
+    await pg.evaluate(() => { window.__bottle.start(); window.__hx.setMode('water'); window.__bottlePace.draw(); }); await pg.waitForTimeout(600);
+    await pg.evaluate(() => { const e = document.getElementById('bt-pace'); e && e.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(300);
+    await snap(pg, 'bottle-plan');
+    await pg.evaluate(() => { window.__hx.setMode('home'); window.__hx.draw(); window.scrollTo(0, 0); }); await pg.waitForTimeout(400);
+    await snap(pg, 'bottle-home'); await pg.context().close();
+  });
+  await shot('signal', async () => {
+    const pg = await open(b);
+    await pg.evaluate(() => window.__signal.open()); await pg.waitForTimeout(500);
+    for (const s of ['#ts-body .ts-drop[data-v="5"]', '#ts-body [data-ts="headache"][data-v="1"]', '#ts-body [data-ts="tired"][data-v="2"]', '#ts-body [data-ts="mood"][data-v="2"]', '#ts-body [data-ts="sweet"][data-v="2"]']) await pg.evaluate(q => { const e = document.querySelector(q); e && e.click(); }, s);
+    await snap(pg, 'signal-page');
+    await pg.evaluate(() => document.querySelector('#ts-bar .ts-save').click()); await pg.waitForTimeout(700);
+    await snap(pg, 'signal-tips'); await pg.context().close();
+  });
+  await b.close();
+})();
