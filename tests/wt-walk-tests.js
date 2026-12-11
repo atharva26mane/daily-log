@@ -89,6 +89,7 @@ const shot = (pg, name) => pg.locator('#wt-card').screenshot({ path: path.join(S
   await pg.clock.setFixedTime(at(10, 0));
   await pg.addInitScript(([d, s]) => { localStorage.setItem('daily_log_data_v1', JSON.stringify(d)); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s)); localStorage.setItem('dl_wp2_ci_skip', '2026-03-10'); }, [{ [DAY]: L700 }, BASE]);
   await pg.goto('file://' + path.resolve(__dirname, '../index.html')); await pg.addStyleTag({ content: '#auth-gate{display:none!important}' }); await pg.waitForTimeout(1500);
+  await pg.evaluate(() => { if (window.__tabs && window.__tabs.go) window.__tabs.go('water'); }); await pg.waitForTimeout(300);
   const h1 = await pg.innerHTML('#wt-scene'); await pg.waitForTimeout(700); const h2 = await pg.innerHTML('#wt-scene');
   T('5 reduced motion: the picture stays still', await vis(pg, '#wt-card') && h1 === h2 && pg.errs.length === 0);
   await ctx.close();
