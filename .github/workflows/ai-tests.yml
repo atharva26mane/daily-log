@@ -62,3 +62,6 @@ jobs:
 
       - name: Badges, weekly summary, app lock (Phase 5, part 2)
         run: node tests/rewards-lock-tests.js
+
+      - name: Home tab bar (Home redesign, phase 1)
+        run: node tests/home-tabs-tests.js

@@ -2287,6 +2287,106 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- ===================== HOME REDESIGN, PHASE 1: BOTTOM TABS =====================
+     Only adds a tab bar. Every tab presses a button that already exists, so no feature changes:
+     Home = back to today, Water = jump to the water card (a Water page comes in phase 3),
+     + = the Add sheet, History = the History screen, Friends = the Leaderboard.
+     The Copy today / Last 3 days buttons move from the bottom edge into Home, under Talk to AI and Add. -->
+<style id="home-tabs-css">
+  body.has-tabs .edge-blur { height: calc(118px + var(--safe-bottom)); }
+  body.has-tabs #main-screen, body.has-tabs #history-screen { padding-bottom: calc(96px + var(--safe-bottom)); }
+  body.has-tabs .bottom-bar.in-flow { position: relative; z-index: 2; left: auto; right: auto; bottom: auto; padding: 0 0 14px; }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 0 14px calc(10px + var(--safe-bottom)); pointer-events: none; }
+  .tabbar-in { max-width: 528px; margin: 0 auto; height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; pointer-events: auto;
+    background: rgba(44,56,40,0.94); border-radius: 24px; box-shadow: 0 10px 30px rgba(26,38,24,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .tab { appearance: none; border: 0; background: none; color: rgba(254,250,224,0.62); height: 64px; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font: 600 11px/1 inherit; letter-spacing: .01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 200ms ease; }
+  .tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 250ms cubic-bezier(.34,1.56,.64,1); }
+  .tab.on { color: var(--cream, #fefae0); }
+  .tab.on svg { transform: translateY(-1px) scale(1.06); }
+  .tab:active svg { transform: scale(.9); }
+  .tab:focus-visible { outline: 2px solid var(--cream, #fefae0); outline-offset: -6px; border-radius: 16px; }
+  .tab-add { justify-self: center; width: 52px; height: 52px; min-width: 52px; border-radius: 50%; background: var(--cream, #fefae0); color: #2c3828; gap: 0; box-shadow: 0 6px 16px rgba(0,0,0,0.25); }
+  .tab-add svg { width: 26px; height: 26px; stroke-width: 2.2; }
+  .tab-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  body.theme-volcano .tabbar-in { background: rgba(26,16,12,0.92); box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--edge, rgba(255,140,80,.25)); }
+  body.theme-volcano .tab { color: rgba(246,235,224,0.6); }
+  body.theme-volcano .tab.on { color: #ffe3c8; }
+  body.theme-volcano .tab-add { background: linear-gradient(180deg, #ff8f45, #e8590c); color: #1f120c; }
+  body.kb-open .tabbar { display: none; }
+  @media (prefers-reduced-motion: reduce) { .tab, .tab svg { transition: none; } .tab.on svg, .tab:active svg { transform: none; } }
+</style>
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <div class="tabbar-in">
+    <button type="button" class="tab on" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button type="button" class="tab" data-tab="water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s-6 6.6-6 10.9A6 6 0 0 0 18 14.4C18 10.1 12 3.5 12 3.5z"/></svg><span>Water</span></button>
+    <button type="button" class="tab tab-add" data-tab="add" aria-label="Add entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+    <button type="button" class="tab" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4.5V9H8"/><path d="M12 7.5V12l3 2"/></svg><span>History</span></button>
+    <button type="button" class="tab" data-tab="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.5"/><path d="M15.5 14.2c2.6-.4 4.6 1.2 5 4.3"/></svg><span>Friends</span></button>
+  </div>
+</nav>
+<script id="home-tabs">
+(function () {
+  var bar = document.getElementById('tabbar'); if (!bar) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var press = function (id) { var b = $(id); if (b) b.click(); return !!b; };
+  var onMain = function () { var m = $('main-screen'); return !!(m && m.classList.contains('active')); };
+  var onHistory = function () { var h = $('history-screen'); return !!(h && h.classList.contains('active')); };
+  var pastDay = function () { var p = $('past-bottom-bar'); return !!(p && p.style.display === 'block'); };
+  var reduce = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  document.body.classList.add('has-tabs');
+
+  // Copy today / Last 3 days / Copy this day: from the bottom edge into Home, under Talk to AI and Add.
+  var acts = document.querySelector('#main-screen .actions');
+  ['past-bottom-bar', 'today-bottom-bar'].forEach(function (id) {
+    var d = $(id); if (d && acts && acts.parentNode) { d.classList.add('in-flow'); acts.parentNode.insertBefore(d, acts.nextSibling); }
+  });
+
+  // Back to today's Home, the same way the "Today" buttons do it.
+  function toToday() {
+    if (onHistory()) press('close-history-btn');
+    else if (pastDay()) press('back-to-today-btn');
+  }
+  var lock = 0;
+  function mark(name) {
+    Array.prototype.forEach.call(bar.querySelectorAll('.tab[data-tab]'), function (t) {
+      var on = t.dataset.tab === name; t.classList.toggle('on', on);
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+  }
+  bar.addEventListener('click', function (e) {
+    var t = e.target.closest('.tab'); if (!t) return;
+    var name = t.dataset.tab;
+    if (name === 'home') { toToday(); mark('home'); window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); }
+    else if (name === 'water') {
+      toToday(); mark('water'); lock = Date.now();
+      var tank = $('tank');
+      if (tank) { var y = tank.getBoundingClientRect().top + window.pageYOffset - 16; window.scrollTo({ top: Math.max(0, y), behavior: reduce() ? 'auto' : 'smooth' }); }
+    }
+    else if (name === 'add') { if (onHistory()) toToday(); press('big-add-btn'); }
+    else if (name === 'history') { press('open-history-btn'); mark('history'); }
+    else if (name === 'friends') { press('open-lb-btn'); }
+  });
+
+  // Keep the lit tab true: History while History shows; on Home, Water while the water card fills the middle of the screen.
+  function sync() {
+    if (onHistory()) { mark('history'); return; }
+    if (!onMain() || Date.now() - lock < 900) return;
+    var tank = $('tank'), last = $('wt-open') || $('wp-tl') || tank;
+    if (!tank || pastDay()) { mark('home'); return; }
+    var mid = window.innerHeight / 2, a = tank.getBoundingClientRect().top, z = last.getBoundingClientRect().bottom;
+    mark(a < mid && z > mid * 0.4 ? 'water' : 'home');
+  }
+  var h = $('history-screen'), m = $('main-screen');
+  if (window.MutationObserver) { var mo = new MutationObserver(sync); if (h) mo.observe(h, { attributes: true, attributeFilter: ['class'] }); if (m) mo.observe(m, { attributes: true, attributeFilter: ['class'] }); }
+  var tick = 0; window.addEventListener('scroll', function () { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; sync(); }); }, { passive: true });
+
+  // Hide the bar while the keyboard is up on a page field (not in sheets: they cover the bar anyway).
+  document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('#history-screen input, #main-screen input, #main-screen textarea')) document.body.classList.add('kb-open'); });
+  document.addEventListener('focusout', function () { document.body.classList.remove('kb-open'); });
+  window.__tabs = { mark: mark, sync: sync };
+})();
+</script>
 
   <!-- SIGN-IN GATE -->
   <div id="auth-gate" class="auth-gate" data-st="loading">

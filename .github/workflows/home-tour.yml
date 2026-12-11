@@ -29,6 +29,13 @@ jobs:
       - name: Take the pictures and tap every Home control
         run: node scripts/home-tour.js tour
 
+      - name: Compare with the safety check from before the redesign
+        if: github.ref_name != 'home/phase0-baseline'
+        run: |
+          git fetch -q origin tour-results/home-phase0-baseline
+          git show FETCH_HEAD:controls.json > baseline-controls.json
+          node scripts/home-tour-compare.js baseline-controls.json tour/controls.json | tee tour/compare.txt
+
       - name: Save the result on the results branch
         if: always()
         run: |
