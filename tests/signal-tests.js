@@ -1,72 +1,59 @@
 // Run: node tests/signal-tests.js   (needs playwright)
-// Body signals and check-in answers live in SETTINGS.wp2, never in the diary. These tests prove that
-// signals change nothing in: Home timeline, History, Copy Today, Copy Last 3 days, AI chat context,
-// Backup export/import, the widget summary, and streaks/insights. Same data, with and without signals.
+// Track signal: a full page from the + sheet. Water signals reach the plan, one Symptoms entry is saved, tips show at once.
 const { chromium } = require('playwright');
 const path = require('path');
-const NOW = new Date(2026, 2, 10, 15, 0, 0);
-const DAY = '2026-03-10', Y = '2026-03-09', Y2 = '2026-03-08';
-const e = (id, text, cat, time) => ({ id, text, cat, time, createdAt: 1 });
-const DATA = {
-  [DAY]: [e('a1', 'water 400ml', 'water', '07:00'), e('a2', 'water 300ml', 'water', '10:00'), e('a3', 'idli 3', 'food', '08:40'), e('a4', 'headache mild', 'symptoms', '11:00')],
-  [Y]: [e('b1', 'water 2600ml', 'water', '09:00'), e('b2', 'dosa', 'food', '09:30')],
-  [Y2]: [e('c1', 'water 2600ml', 'water', '09:00')]
-};
-const NOSIG = { onboarded: 'done', profile: { wake: '06:30', bed: '23:00', goals: [] }, waterTarget: 2500 };
-const WITHSIG = JSON.parse(JSON.stringify(NOSIG));
-WITHSIG.wp2 = { sig: [{ kind: 'urine', v: 3, at: NOW.getTime() - 600000 }, { kind: 'lips', v: 1, at: NOW.getTime() - 300000 }, { kind: 'sweat', v: 2, at: NOW.getTime() - 100000 }, { kind: 'headache', v: 1, at: NOW.getTime() - 100000 }], ci: { [DAY]: { sleep: 2, urine: 3, thirst: 2, activity: 2, at: NOW.getTime() - 7000000 }, [Y]: { sleep: 0, urine: 0, thirst: 0, activity: 0, at: 1 } } };
-// the same settings, but WP2 switched off: the plan must not touch the diary either
-const stub = () => {
-  window.__bridge = [];
-  window.Capacitor = { isNativePlatform: () => true, Plugins: { WidgetBridge: { update: o => { window.__bridge.push(o.json); return Promise.resolve(); }, takePending: async () => ({ ml: 0, list: '[]' }), info: async () => ({ level: 3 }), secure: () => {} } } };
-  URL.createObjectURL = b => { window.__blob = b; return 'blob:x'; };
-  HTMLAnchorElement.prototype.click = function () {};
-};
-async function snap(b, settings) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', x => errs.push(String(x)));
-  await pg.clock.setFixedTime(NOW);
-  await pg.addInitScript(([d, s]) => { localStorage.setItem('daily_log_data_v1', JSON.stringify(d)); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s)); }, [DATA, settings]);
-  await pg.addInitScript(stub);
-  await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
-  await pg.waitForTimeout(2500);
-  const out = await pg.evaluate(async () => {
-    const o = {}; renderMain();
-    o.home = document.getElementById('cards-container').innerText + '|' + document.getElementById('tank-ml').textContent;
-    o.homeHtml = document.getElementById('cards-container').innerHTML;
-    o.today = formatDayForCopy(getTodayKey());
-    const tk = getTodayKey(); o.three = [-2, -1, 0].map(i => shiftDateKey(tk, i)).map(formatDayForCopy).join('\n');
-    o.chat = buildChatSystem();
-    renderHistory(); o.history = document.getElementById('history-list').innerText;
-    document.getElementById('open-insights-btn').click(); o.streaks = document.getElementById('ins-stats').innerText + document.getElementById('ins-chart').innerHTML;
-    document.getElementById('open-insights-btn').click();
-    exportJson(); o.export = await window.__blob.text(); o.exportData = JSON.parse(o.export).data;
-    const before = JSON.stringify(allData); await new Promise(r => { importJsonFile(new File([o.export], 'b.json')); setTimeout(r, 300); }); o.importSame = JSON.stringify(allData) === before; o.afterImport = Object.keys(allData).sort().join(',');
-    await new Promise(r => setTimeout(r, 1200)); renderMain(); await new Promise(r => setTimeout(r, 1200));
-    const w = window.__bridge.length ? JSON.parse(window.__bridge[window.__bridge.length - 1]) : null;
-    o.widget = w ? { day: w.day, waterMl: w.waterMl, goal: w.goal, done: w.done, total: w.total, todos: w.todos } : null;
-    o.water = getWaterTotal(getDayEntries(getTodayKey())); o.entries = getDayEntries(getTodayKey()).length; o.allKeys = Object.keys(allData).sort().join(',');
-    o.hasSignalCat = JSON.stringify(allData).indexOf('"signal"') >= 0;
-    return o;
-  });
-  out.errs = errs; await ctx.close(); return out;
+const FILE = 'file://' + path.resolve(__dirname, '../index.html');
+let bad = 0; const T = (n, ok, extra) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + (extra === undefined ? '' : (typeof extra === 'string' ? extra : JSON.stringify(extra))))); };
+const SET = { onboarded: 'done', waterTarget: 2500, profile: { wake: '06:30', bed: '23:00', goals: [] }, mealTimes: { breakfast: '08:30', lunch: '13:00', dinner: '20:30' }, wp2: { on: true }, todos: [], checkinCards: false };
+async function open(b, w) {
+  const ctx = await b.newContext({ viewport: { width: w || 390, height: 844 }, deviceScaleFactor: 1 });
+  const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', x => pg.errs.push(String(x))); pg.on('dialog', d => d.dismiss());
+  await pg.clock.setFixedTime(new Date(2026, 11, 11, 15, 0));
+  await pg.addInitScript(s => { localStorage.setItem('daily_log_data_v1', '{}'); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s)); localStorage.setItem('daily_log_theme_v1', 'forest'); localStorage.setItem('dl_wp2_ci_skip', '2026-12-11'); }, SET);
+  await pg.goto(FILE); await pg.addStyleTag({ content: '#auth-gate{display:none!important}' }); await pg.waitForTimeout(1500);
+  await pg.evaluate(() => { window.__aiOn = () => true; window.__aiServer = async () => ({ why: 'busy' }); });
+  return pg;
 }
 (async () => {
-  const b = await chromium.launch(); let bad = 0;
-  const A = await snap(b, NOSIG), B = await snap(b, WITHSIG);
-  const W2off = JSON.parse(JSON.stringify(WITHSIG)); W2off.wp2.on = false; const C = await snap(b, W2off);
-  const same = (k) => JSON.stringify(A[k]) === JSON.stringify(B[k]) && JSON.stringify(A[k]) === JSON.stringify(C[k]);
-  const T = (name, ok) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + name); };
-  T('1 Home timeline: same lines, no signal line, water total unchanged (' + B.home.split('|')[1] + ' ml)', same('home') && same('homeHtml') && !/signal|urine colour|Body signals/i.test(B.homeHtml));
-  T('2 History: same list', same('history') && A.history.length > 10);
-  T('3 Copy Today: same text, no signal words', same('today') && !/signal|sweat|lips/i.test(B.today));
-  T('4 Copy Last 3 days: same text', same('three'));
-  T('5 AI chat context: same', same('chat') && !/"signal"|body signal/i.test(B.chat));
-  T('6a Backup export: same data, no signal entries', same('exportData') && !B.hasSignalCat);
-  T('6b Backup import: round trip leaves the diary unchanged, no new days', B.importSame && A.afterImport === B.afterImport && B.afterImport === Object.keys(DATA).sort().join(','));
-  T('7 Widget summary: same water, goal, done, todos', A.widget !== null && same('widget') && B.widget.waterMl === 700);
-  T('8 Streaks / insights: same numbers and bars', same('streaks') && A.streaks.length > 20);
-  T('9 water total and entry count unchanged', same('water') && same('entries') && B.water === 700 && B.entries === 4 && same('allKeys'));
-  T('10 no page errors', !A.errs.length && !B.errs.length && !C.errs.length);
-  await b.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
+  const b = await chromium.launch();
+  {
+    const pg = await open(b);
+    await pg.evaluate(() => window.__qa.open()); await pg.waitForTimeout(300);
+    const card = await pg.evaluate(() => { const c = document.getElementById('qa-sig'), ai = document.querySelector('#qa-modal .qa-ai'); return c && { after: ai.nextElementSibling === c, h: c.getBoundingClientRect().height }; });
+    T('the + sheet has a Track signal card right under Ask AI', card && card.after && card.h >= 44, card);
+    await pg.click('#qa-sig'); await pg.waitForTimeout(500);
+    const pageOpen = await pg.evaluate(() => { const o = document.getElementById('ts-modal'), r = o.querySelector('.ts-page').getBoundingClientRect(); return { open: o.classList.contains('open'), qa: document.getElementById('qa-modal').classList.contains('open'), w: Math.round(r.width), h: Math.round(r.height) }; });
+    T('it opens a full page and closes the + sheet', pageOpen.open && !pageOpen.qa && pageOpen.w === 390 && pageOpen.h === 844, pageOpen);
+    T('Save is off until something is tapped', await pg.evaluate(() => document.querySelector('#ts-bar .ts-save').disabled));
+    await pg.click('#ts-body .ts-drop[data-v="5"]');
+    await pg.click('#ts-body [data-ts="headache"][data-v="1"]');
+    await pg.click('#ts-body [data-ts="sweet"][data-v="2"]');
+    await pg.click('#ts-body [data-ts="mood"][data-v="2"]');
+    await pg.click('#ts-body [data-ts="thirst"][data-v="2"]'); await pg.click('#ts-body [data-ts="thirst"][data-v="2"]');
+    const s1 = await pg.evaluate(() => ({ btn: document.querySelector('#ts-bar .ts-save').textContent, thirst: window.__signal.state().A.thirst, on: document.querySelectorAll('#ts-body .on').length }));
+    T('tapping a level picks it, tapping it again clears it', s1.thirst === null && s1.on === 4, s1);
+    T('the Save button counts what is picked', s1.btn === 'Save 4 signals', s1.btn);
+    const small = await pg.evaluate(() => [...document.querySelectorAll('#ts-modal button')].filter(x => { const r = x.getBoundingClientRect(); return r.width && (r.height < 44 || (r.width < 44 && !x.classList.contains('ts-drop'))); }).map(x => x.textContent || x.className));
+    T('every button on the page is at least 44 px', small.length === 0, small);
+    await pg.click('#ts-bar .ts-save'); await pg.waitForTimeout(400);
+    const res = await pg.evaluate(() => ({ view: window.__signal.state().view, sig: (SETTINGS.wp2.sig || []).map(x => x.kind + x.v).sort().join(','), entry: (allData['2026-12-11'] || []).filter(e => e.cat === 'symptoms').map(e => e.text), tips: document.querySelectorAll('#ts-body .ts-tips li').length, plan: !!document.querySelector('#ts-body .ts-plan') }));
+    T('dark urine and the headache reach the water plan', res.sig === 'headache1,urine3', res.sig);
+    T('one Symptoms entry is saved with everything in words', res.entry.length === 1 && /amber/.test(res.entry[0]) && /mild headache/.test(res.entry[0]) && /strong sweet craving/.test(res.entry[0]) && /mood okay/.test(res.entry[0]), res.entry);
+    T('tips show at once (urine, headache, sweet craving) and the next water step', res.view === 'done' && res.tips === 3 && res.plan, res);
+    await pg.click('#ts-bar [data-tsa="ai"]'); await pg.waitForTimeout(900);
+    const ai = await pg.evaluate(() => ({ chat: document.getElementById('chat-modal').classList.contains('open'), ts: document.getElementById('ts-modal').classList.contains('open'), msg: (chatHistory.filter(m => m.role === 'user').pop() || {}).text }));
+    T('Ask AI opens the AI page with a message about the signal', ai.chat && !ai.ts && /^Track signal right now: urine amber, mild headache/.test(ai.msg || ''), ai);
+    T('no page errors', pg.errs.length === 0, pg.errs.join(' | '));
+    await pg.context().close();
+  }
+  {
+    const pg = await open(b, 320);
+    await pg.evaluate(() => window.__signal.open()); await pg.waitForTimeout(300);
+    T('320 px: the page has no side scroll', await pg.evaluate(() => { const b = document.getElementById('ts-body'); return b.scrollWidth <= b.clientWidth && document.documentElement.scrollWidth <= 320; }));
+    await pg.evaluate(() => window.__signal.close());
+    T('clear urine alone gives the "well hydrated" tip', await pg.evaluate(() => { window.__signal.open(); document.querySelector('#ts-body .ts-drop[data-v="0"]').click(); return /well hydrated/.test(window.__signal.tips()[0][1]); }));
+    T('320 px: no page errors', pg.errs.length === 0, pg.errs.join(' | '));
+    await pg.context().close();
+  }
+  await b.close(); process.exit(bad ? 1 : 0);
 })();

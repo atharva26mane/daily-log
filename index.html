@@ -12444,6 +12444,239 @@
   window.__bottlePace = { state: state, steps: steps, tick: tick, setBy: setBy, alerts: alerts, homeItems: homeItems, label: label, draw: draw };
 })();
 </script>
+<style id="track-signal-css">
+  /* Track signal: a full page to log how he feels right now (urine colour, body, mind and cravings).
+     Water signals go to the water plan; everything is saved as one Symptoms entry; tips come right away, and the AI can say more. */
+  #ts-modal { align-items: stretch; background: #f6f6f4; z-index: 9050; }
+  #ts-modal .sheet.ts-page { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; margin: 0; padding: 0; background: #f6f6f4; color: #111; display: flex; flex-direction: column; overflow: hidden; box-shadow: none; position: relative; }
+  #ts-modal .sheet.ts-page::before { display: none; }
+  .ts-head { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px; }
+  .ts-head h2 { flex: 1; margin: 0; font: 800 22px/1.2 var(--body); letter-spacing: -0.01em; color: #111; }
+  .ts-x { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #e9e9e6; color: #111; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .ts-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .ts-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 14px 120px; }
+  .ts-lead { margin: 0 2px 14px; font-size: 15px; color: #55565a; line-height: 1.4; }
+  .ts-card { background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04); }
+  .ts-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 800 13px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; color: #6b6c70; }
+  .ts-card h3 i { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--tc, #eef0ef); color: var(--ti, #111); }
+  .ts-card h3 svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ts-sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .ts-drop { aspect-ratio: 3 / 4; min-height: 44px; border: 0; padding: 0; background: none; cursor: pointer; position: relative; }
+  .ts-drop svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)); transition: transform 240ms cubic-bezier(.2,.9,.25,1.5); }
+  .ts-drop.on svg { transform: translateY(-6px) scale(1.12); }
+  .ts-drop.on::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #111; }
+  .ts-scale { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: #8a8a8f; }
+  .ts-note { margin: 8px 0 0; min-height: 20px; font-size: 14px; color: #3a3b3f; line-height: 1.4; }
+  .ts-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #f0f0ee; }
+  .ts-row:first-of-type { border-top: 0; }
+  .ts-row > span { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .ts-seg { flex: none; display: flex; gap: 4px; padding: 3px; border-radius: 14px; background: #f1f1ef; }
+  .ts-seg button { min-width: 58px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 11px; background: none; font: 700 14px var(--body); color: #3a3b3f; cursor: pointer; transition: background 160ms, color 160ms, transform 140ms; }
+  .ts-seg button:active { transform: scale(.95); }
+  .ts-seg button.on { background: #111; color: #fff; }
+  .ts-seg button.on.warm { background: #e07a2c; }
+  .ts-faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .ts-face { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 72px; padding: 8px 2px; border-radius: 16px; border: 0; background: #f6f6f4; cursor: pointer; font: 700 12px var(--body); color: #3a3b3f; transition: transform 160ms; }
+  .ts-face b { font-size: 28px; line-height: 1; filter: grayscale(.2); }
+  .ts-face.on { background: #111; color: #fff; transform: translateY(-2px); }
+  .ts-text { width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; border-radius: 14px; border: 1px solid #e3e3df; background: #fafaf8; font: 500 16px var(--body); color: #111; resize: none; }
+  .ts-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + var(--safe-bottom, 0px)); background: linear-gradient(to top, #f6f6f4 70%, rgba(246,246,244,0)); display: flex; gap: 10px; }
+  .ts-save { flex: 1; min-height: 54px; border-radius: 18px; border: 0; background: #111; color: #fff; font: 800 17px var(--body); cursor: pointer; transition: transform 150ms, opacity 150ms; }
+  .ts-save:disabled { opacity: .35; cursor: default; }
+  .ts-save:not(:disabled):active { transform: scale(.97); }
+  .ts-ai { min-height: 54px; padding: 0 18px; border-radius: 18px; border: 1px solid #d9d9d5; background: #fff; color: #111; font: 800 16px var(--body); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .ts-ai .ai-mark { width: 24px; height: 24px; }
+  /* result */
+  .ts-done { text-align: center; padding: 18px 10px 6px; }
+  .ts-done .ts-big { width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: #e6f4ea; color: #1d6a33; display: grid; place-items: center; animation: tsPop 600ms cubic-bezier(.2,.9,.25,1.5); }
+  .ts-done .ts-big svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ts-done h3 { margin: 0 0 4px; font: 800 20px var(--body); color: #111; text-transform: none; letter-spacing: 0; display: block; }
+  .ts-done p { margin: 0; font-size: 14px; color: #55565a; }
+  .ts-tips { list-style: none; margin: 0; padding: 0; }
+  .ts-tips li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #f0f0ee; font-size: 15px; line-height: 1.45; color: #222; }
+  .ts-tips li:first-child { border-top: 0; padding-top: 2px; }
+  .ts-tips li i { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--dot, #1d6a33); }
+  .ts-plan { display: flex; align-items: center; gap: 12px; }
+  .ts-plan b { font-size: 18px; }
+  .ts-plan small { display: block; color: #6b6c70; font-size: 13px; margin-top: 2px; }
+  @keyframes tsPop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @media (max-width: 360px) { .ts-seg button { min-width: 48px; padding: 0 6px; font-size: 13px; } .ts-row > span { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .ts-done .ts-big, .ts-drop svg { animation: none; transition: none; } }
+  /* the Track signal card on the + sheet */
+  .qa-sig { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 14px; border-radius: 22px; border: 1px solid rgba(0,0,0,.08); background: linear-gradient(120deg, #fff4e8, #f3ecff); color: #111; text-align: left; cursor: pointer; font: inherit; transition: transform 150ms cubic-bezier(.23,1,.32,1); }
+  .qa-sig:active { transform: scale(.98); }
+  .qa-sig > i { flex: none; width: 44px; height: 44px; border-radius: 14px; background: #111; color: #fff; display: grid; place-items: center; }
+  .qa-sig > i svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .qa-sig span { flex: 1; min-width: 0; }
+  .qa-sig b { display: block; font-size: 16px; font-weight: 800; }
+  .qa-sig small { display: block; font-size: 13px; color: #55565a; line-height: 1.35; margin-top: 2px; }
+  .qa-sig em { flex: none; font-style: normal; font-size: 22px; color: #6b6c70; }
+</style>
+<script id="track-signal">
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return typeof escapeHtml === 'function' ? escapeHtml(String(s)) : String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  var SV = {
+    pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', drop: '<path d="M12 3.5s-6 6.6-6 10.9A6 6 0 0 0 18 14.4C18 10.1 12 3.5 12 3.5z"/>',
+    body: '<circle cx="12" cy="5" r="2.5"/><path d="M6 21l2-7-3-4 7-2 7 2-3 4 2 7"/>', mind: '<path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z"/><path d="M8.5 14.5s1.2 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+    note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>'
+  };
+  function ic(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + SV[n] + '</svg>'; }
+  function dropSvg(c) { return '<svg viewBox="0 0 30 40" aria-hidden="true"><path d="M15 2C20 10 27 17 27 25.5A12 12 0 0 1 3 25.5C3 17 10 10 15 2z" fill="' + c + '" stroke="rgba(0,0,0,.14)" stroke-width="1"/><ellipse cx="10.5" cy="25" rx="2.6" ry="4.6" fill="rgba(255,255,255,.55)"/></svg>'; }
+  var URINE = [['#f4f6f1', 'Clear'], ['#f6f0c4', 'Pale straw'], ['#f1e38a', 'Light yellow'], ['#ecd25a', 'Yellow'], ['#e2b93a', 'Dark yellow'], ['#d39a24', 'Amber'], ['#b8761d', 'Honey'], ['#8a5418', 'Brown']];
+  var URINE_TO_PLAN = [0, 0, 1, 1, 2, 3, 3, 3];
+  // each row: id, label, choices (index = level), words used in the saved entry
+  var BODY = [
+    ['thirst', 'Thirst', ['No', 'A bit', 'Very'], ['', 'a bit thirsty', 'very thirsty']],
+    ['headache', 'Headache', ['No', 'Mild', 'Strong'], ['', 'mild headache', 'strong headache']],
+    ['tired', 'Tired, fatigue', ['No', 'A bit', 'Very'], ['', 'a bit tired', 'very tired']],
+    ['weak', 'Weakness', ['No', 'A bit', 'Very'], ['', 'a bit weak', 'very weak']],
+    ['lips', 'Dry lips or mouth', ['No', 'Yes'], ['', 'dry lips']],
+    ['sweat', 'Sweating', ['Little', 'Some', 'A lot'], ['', 'some sweating', 'sweating a lot']],
+    ['dizzy', 'Dizzy', ['No', 'Yes'], ['', 'dizzy']],
+    ['cramps', 'Muscle cramps', ['No', 'Yes'], ['', 'muscle cramps']]
+  ];
+  var MIND = [
+    ['stress', 'Stress', ['Low', 'Some', 'High'], ['', 'some stress', 'high stress']],
+    ['sweet', 'Sweet craving', ['No', 'A bit', 'Strong'], ['', 'a bit of a sweet craving', 'strong sweet craving']],
+    ['salty', 'Salty craving', ['No', 'Yes'], ['', 'salty craving']],
+    ['hunger', 'Hunger', ['No', 'A bit', 'Very'], ['', 'a bit hungry', 'very hungry']]
+  ];
+  var MOODS = [['😞', 'Low'], ['😕', 'Meh'], ['🙂', 'Okay'], ['😊', 'Good'], ['😄', 'Great']];
+  var A = {}, view = 'form', last = null;
+
+  function rowHtml(r) {
+    return '<div class="ts-row"><span id="ts-l-' + r[0] + '">' + r[1] + '</span><div class="ts-seg" role="radiogroup" aria-labelledby="ts-l-' + r[0] + '">' + r[2].map(function (c, i) {
+      var on = A[r[0]] === i; return '<button type="button" role="radio" aria-checked="' + on + '" data-ts="' + r[0] + '" data-v="' + i + '" class="' + (on ? 'on' + (i > 0 && r[0] !== 'sweat' ? ' warm' : '') : '') + '">' + c + '</button>'; }).join('') + '</div></div>';
+  }
+  function count() { return Object.keys(A).filter(function (k) { return k !== 'note' && A[k] != null; }).length + (A.note ? 1 : 0); }
+  function form() {
+    var u = A.urine, h = '<p class="ts-lead">How are you right now? Tap only what you notice. The water plan changes with it, and you get tips straight away.</p>';
+    h += '<section class="ts-card" style="--tc:#e3f0f7;--ti:#1f5f80"><h3><i>' + ic('drop') + '</i>Urine colour</h3><div class="ts-sw" role="radiogroup" aria-label="Urine colour">' +
+      URINE.map(function (x, i) { return '<button type="button" class="ts-drop' + (u === i ? ' on' : '') + '" role="radio" aria-checked="' + (u === i) + '" aria-label="' + x[1] + '" data-ts="urine" data-v="' + i + '">' + dropSvg(x[0]) + '</button>'; }).join('') +
+      '</div><div class="ts-scale"><span>Clear</span><span>Dark</span></div><p class="ts-note" aria-live="polite">' + (u != null ? '<b>' + URINE[u][1] + '.</b>' : 'Skip it if you have not been since the last time.') + '</p></section>';
+    h += '<section class="ts-card" style="--tc:#f8ecdf;--ti:#8e3d1c"><h3><i>' + ic('body') + '</i>Body</h3>' + BODY.map(rowHtml).join('') + '</section>';
+    h += '<section class="ts-card" style="--tc:#ece9f7;--ti:#4b3d8f"><h3><i>' + ic('mind') + '</i>Mood and cravings</h3><div class="ts-faces" role="radiogroup" aria-label="Mood">' +
+      MOODS.map(function (m, i) { var on = A.mood === i; return '<button type="button" class="ts-face' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-ts="mood" data-v="' + i + '"><b aria-hidden="true">' + m[0] + '</b>' + m[1] + '</button>'; }).join('') + '</div>' +
+      MIND.map(rowHtml).join('') + '</section>';
+    h += '<section class="ts-card"><h3><i>' + ic('note') + '</i>Anything else</h3><textarea class="ts-text" id="ts-note" rows="2" maxlength="300" placeholder="For example: ate late, long screen day">' + esc(A.note || '') + '</textarea></section>';
+    return h;
+  }
+  function words() {
+    var w = [];
+    if (A.urine != null) w.push('urine ' + URINE[A.urine][1].toLowerCase());
+    BODY.concat(MIND).forEach(function (r) { var v = A[r[0]]; if (v != null && r[3][v]) w.push(r[3][v]); });
+    if (A.mood != null) w.push('mood ' + MOODS[A.mood][1].toLowerCase());
+    return w;
+  }
+  // quick tips from simple rules; the AI can say more
+  function tips() {
+    var t = [], u = A.urine, g = function (k) { return A[k] || 0; };
+    if (u != null && u <= 1) t.push(['#4f9db8', 'Your urine is clear, so you are well hydrated. The water plan eases off a little.']);
+    else if (u === 7) t.push(['#b4552d', 'Your urine is very dark. Drink water now and keep sipping. If it stays this dark, check with a doctor.']);
+    else if (u != null && u >= 4) t.push(['#e07a2c', 'Your urine is dark. Drink a glass of water now; the plan adds water for the next few hours.']);
+    else if (g('thirst') === 2 || g('lips')) t.push(['#e07a2c', 'Have a glass of water now. The plan adds a little to the next sips.']);
+    if (g('headache')) t.push(['#b4552d', 'A headache often comes with low water, little sleep or a long screen stretch. Drink water and rest your eyes for a few minutes.' + (g('headache') === 2 ? ' If it is strong or keeps coming back, check with a doctor.' : '')]);
+    if (g('dizzy')) t.push(['#b4552d', 'Sit or lie down until the dizziness passes, then sip water. If it keeps happening, check with a doctor.']);
+    if (g('tired') || g('weak')) t.push(['#4b3d8f', 'For tiredness: water first, then a small snack with some protein, like nuts, curd or an egg. A 10 minute walk in daylight helps too.']);
+    if (g('sweat') === 2) t.push(['#1f5f80', 'You lost water by sweating. The plan adds some water; a pinch of salt or an electrolyte drink helps you hold it.']);
+    if (g('cramps')) t.push(['#1f5f80', 'Cramps can come with low water or salt after sweating. Stretch gently and drink water with a pinch of salt.']);
+    if (g('sweet')) t.push(['#8a2d50', 'Sweet cravings often come with tiredness or a long gap since the last meal. Try fruit, dates, curd or nuts first.']);
+    if (g('salty') && g('sweat') < 2) t.push(['#1f5f80', 'A salty craving can mean you need water. Have a glass first.']);
+    if (g('hunger') === 2) t.push(['#2d6a3e', 'Have a proper meal or a snack with protein soon.']);
+    if (g('stress') === 2) t.push(['#4b3d8f', 'Take five slow breaths, out longer than in, or step outside for a few minutes.']);
+    if (A.mood != null && A.mood <= 1) t.push(['#4b3d8f', 'Low days happen. A short walk outside or a message to a friend can lift it a little.']);
+    if (!t.length) t.push(['#1d6a33', 'All looks fine. Keep going as planned.']);
+    return t;
+  }
+  function planLine() {
+    try {
+      var P = window.__wp2ui && window.__wp2ui.plan && window.__wp2ui.plan(); if (!P || !P.next) return '';
+      var d = new Date(P.next.at || Date.now()), at = P.next.now ? 'now' : 'at ' + ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (d.getHours() < 12 ? ' am' : ' pm');
+      return '<section class="ts-card" style="--tc:#e3f0f7;--ti:#1f5f80"><h3><i>' + ic('drop') + '</i>Water plan</h3><div class="ts-plan"><div><b>Next: ' + P.next.ml + ' ml ' + at + '</b><small>The plan now uses what you just tracked.</small></div></div></section>';
+    } catch (e) { return ''; }
+  }
+  function result() {
+    var w = words();
+    return '<div class="ts-done"><div class="ts-big">' + ic('ok') + '</div><h3>Saved</h3><p>' + esc(w.length ? w.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) : 'Your note') + '</p></div>' +
+      '<section class="ts-card" style="--tc:#fff3d6;--ti:#8a5a00"><h3><i>' + ic('bulb') + '</i>What helps now</h3><ul class="ts-tips">' + tips().map(function (x) { return '<li style="--dot:' + x[0] + '"><i></i><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul></section>' + planLine();
+  }
+  function bar() {
+    var n = count();
+    if (view === 'done') return '<button type="button" class="ts-ai" data-tsa="ai">' + (window.__aiMark ? window.__aiMark() : '') + 'Ask AI</button><button type="button" class="ts-save" data-tsa="close">Done</button>';
+    return '<button type="button" class="ts-save" data-tsa="save"' + (n ? '' : ' disabled') + '>' + (n ? 'Save ' + n + (n === 1 ? ' signal' : ' signals') : 'Tap what you notice') + '</button>';
+  }
+  function paint() {
+    var b = $('ts-body'), st = b ? b.scrollTop : 0;
+    b.innerHTML = view === 'done' ? result() : form();
+    $('ts-bar').innerHTML = bar();
+    if (view === 'form') b.scrollTop = st;
+  }
+  function build() {
+    if ($('ts-modal')) return;
+    var o = document.createElement('div'); o.id = 'ts-modal'; o.className = 'overlay';
+    o.innerHTML = '<div class="sheet ts-page" role="dialog" aria-modal="true" aria-labelledby="ts-title"><div class="ts-head"><h2 id="ts-title">Track signal</h2><button type="button" class="ts-x" data-tsa="close" aria-label="Close">' + ic('x') + '</button></div><div class="ts-body" id="ts-body"></div><div class="ts-bar" id="ts-bar"></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-ts]');
+      if (t) {
+        var k = t.dataset.ts, v = +t.dataset.v; A[k] = A[k] === v ? null : v;
+        if (navigator.vibrate) try { navigator.vibrate(6); } catch (x) {}
+        paint(); return;
+      }
+      var a = e.target.closest('[data-tsa]'); if (!a) return;
+      if (a.dataset.tsa === 'close') close();
+      else if (a.dataset.tsa === 'save') save();
+      else if (a.dataset.tsa === 'ai') askAi();
+    });
+    o.addEventListener('input', function (e) { if (e.target.id === 'ts-note') { A.note = e.target.value.trim(); $('ts-bar').innerHTML = bar(); } });
+  }
+  function save() {
+    if (!count()) return;
+    var ui = window.__wp2ui, sig = function (k, v) { try { if (ui && ui.setSignal) ui.setSignal(k, v); } catch (e) {} };
+    // water plan signals
+    if (A.urine != null) sig('urine', URINE_TO_PLAN[A.urine]);
+    if (A.thirst != null) sig('thirst', A.thirst);
+    if (A.headache != null) sig('headache', A.headache ? 1 : 0);
+    if (A.tired != null || A.weak != null) sig('tired', (A.tired || A.weak) ? 1 : 0);
+    if (A.lips != null) sig('lips', A.lips);
+    if (A.sweat != null) sig('sweat', A.sweat);
+    // one diary entry with everything
+    var w = words(), text = 'Signal: ' + (w.length ? w.join(', ') : '') + (A.note ? (w.length ? '. ' : '') + A.note : '');
+    try {
+      var key = getTodayKey(), d = new Date();
+      if (!Array.isArray(allData[key])) allData[key] = [];
+      allData[key].push({ id: Date.now() + '-sig' + Math.random().toString(36).slice(2, 5), text: text, cat: 'symptoms', time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), createdAt: Date.now(), signal: true });
+      saveData(); renderMain();
+    } catch (e) {}
+    last = { words: w, note: A.note || '' };
+    view = 'done'; paint(); $('ts-body').scrollTop = 0;
+    var big = document.querySelector('#ts-body .ts-big');
+    if (big && window.__glimmer) { var r = big.getBoundingClientRect(); window.__glimmer(r.left + r.width / 2, r.top + r.height / 2, { n: 16, colors: ['#7ee0c3', '#6aa8ff', '#ffd27a'] }); }
+    if (window.__schedSoon) window.__schedSoon();
+  }
+  function askAi() {
+    var L = last || { words: words(), note: A.note || '' };
+    var msg = 'Track signal right now: ' + (L.words.length ? L.words.join(', ') : 'nothing marked') + (L.note ? '. Note: ' + L.note : '') + '. What should I do in the next hour? Keep it short.';
+    close();
+    setTimeout(function () {
+      var b = $('open-chat-btn'); if (b) b.click();
+      setTimeout(function () { var i = $('chat-input'), s = $('chat-send-btn'); if (!i || !s) return; i.value = msg; i.dispatchEvent(new Event('input', { bubbles: true })); s.click(); }, 180);
+    }, 160);
+  }
+  function open() { build(); A = {}; view = 'form'; last = null; paint(); $('ts-modal').classList.add('open'); $('ts-body').scrollTop = 0; }
+  function close() { var o = $('ts-modal'); if (o) o.classList.remove('open'); }
+  // the card on the + sheet, right under Ask AI
+  function addToSheet() {
+    var ai = document.querySelector('#qa-modal .qa-ai'); if (!ai || $('qa-sig')) return;
+    ai.insertAdjacentHTML('afterend', '<button type="button" class="qa-sig" id="qa-sig"><i>' + ic('pulse') + '</i><span><b>Track signal</b><small>Urine, headache, tiredness, mood, cravings. Get tips right away.</small></span><em aria-hidden="true">›</em></button>');
+    $('qa-sig').addEventListener('click', function () { if (window.__qa) window.__qa.close(); setTimeout(open, 140); });
+  }
+  function boot() { addToSheet(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.__signal = { open: open, close: close, state: function () { return { A: A, view: view }; }, tips: tips, words: words };
+})();
+</script>
 <script id="wt-walk">
 /* Water walk (WT). Reads the plan from WP2 (window.__wp2ui.plan) and changes nothing in it.
    Adds one card under the Water plan card and one sheet (the full day). Own CSS (wt-), own ids, own timer. */

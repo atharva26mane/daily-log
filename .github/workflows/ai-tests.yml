@@ -74,3 +74,6 @@ jobs:
 
       - name: Bottle plan (sips and ml to finish a bottle)
         run: node tests/bottle-pace-tests.js
+
+      - name: Track signal page
+        run: node tests/signal-tests.js
