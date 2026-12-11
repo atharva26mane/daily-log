@@ -177,6 +177,20 @@ const WRITES = /^(log|done|mark done|\+\d|add \d|\d+ ?ml|undo)|tick|delete|remov
     A.errors.push(...pg.errs.map(e => tag + ': ' + e));
     await pg.context().close();
   }
+  // 3. Pictures of the places that keep their theme: History, a past day, and a sheet opened from Home
+  for (const th of THEMES) {
+    const pg = await open(b, th);
+    await pg.evaluate(() => document.querySelector('#tabbar .tab[data-tab="history"]').click()); await pg.waitForTimeout(700);
+    await pg.screenshot({ path: path.join(OUT, 'shots', th + '-history.jpg'), type: 'jpeg', quality: 70 });
+    const opened = await pg.evaluate(() => { const it = document.querySelector('#history-list .history-item[data-date="2026-12-10"]'); if (!it) return false; it.click(); return true; });
+    await pg.waitForTimeout(800);
+    if (opened) await pg.screenshot({ path: path.join(OUT, 'shots', th + '-past-day.jpg'), type: 'jpeg', quality: 70 });
+    await pg.evaluate(() => document.querySelector('#tabbar .tab[data-tab="home"]').click()); await pg.waitForTimeout(600);
+    await pg.evaluate(() => document.querySelector('#tabbar .tab[data-tab="add"]').click()); await pg.waitForTimeout(600);
+    await pg.screenshot({ path: path.join(OUT, 'shots', th + '-add-sheet.jpg'), type: 'jpeg', quality: 70 });
+    A.errors.push(...pg.errs.map(e => th + ' history: ' + e));
+    await pg.context().close();
+  }
   // 2. Taps (forest): each control on a fresh page
   for (const md of ['home', 'water']) {
     let pg = await open(b, 'forest'); await go(pg, md); await pg.waitForTimeout(500); await scrollThrough(pg);
