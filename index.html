@@ -2440,6 +2440,7 @@
   .hx { color: var(--sx-ink); padding: 0 0 6px; }
   .hx-lab { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 0 0 8px; }
   .hx-prov { margin: -46px 56px 22px 0; }
+  #hx .hx-prov .hx-lab { font: 700 11px/1.2 inherit; font-style: normal; letter-spacing: .14em; color: var(--sx-sub); margin: 0 0 6px; }
   .hx-prov p { margin: 0; font-family: var(--display, Georgia, serif); font-style: italic; font-size: 19px; line-height: 1.35; color: var(--sx-ink); }
   .hx-hi { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 0 0 16px; }
   .hx-urg { display: flex; align-items: center; gap: 12px; background: var(--sx-warm-bg); color: var(--sx-warm); border-radius: 22px; padding: 12px 14px 12px 16px; margin: 0 0 10px; }
@@ -2570,9 +2571,11 @@
     if (first) h += nextCard(first);
     else h += '<section class="hx-card hx-set" aria-label="Next up"><p class="hx-lab">next up.</p><div class="hx-what">all set.</div><div class="hx-sub">Nothing else is planned for today.</div></section>';
     var rest = I.timed.concat(I.open).filter(function (x) { return x !== first; });
-    if (rest.length) {
-      h += '<section class="hx-card hx-later" aria-label="Later today"><p class="hx-lab">later today.</p><ul class="hx-list">' + rest.slice(0, 6).map(row).join('') + '</ul>' +
-        (rest.length > 6 ? '<button type="button" class="hx-more" data-hx="day">See all ' + rest.length + '</button>' : '') + '</section>';
+    // Water lives on the Water tab, so here only the next two sips show; every to-do and reminder still to come shows
+    var sips = 0, show = rest.filter(function (x) { return x.kind !== 'water' || ++sips <= 2; });
+    if (show.length) {
+      h += '<section class="hx-card hx-later" aria-label="Later today"><p class="hx-lab">later today.</p><ul class="hx-list">' + show.slice(0, 8).map(row).join('') + '</ul>' +
+        (rest.length > Math.min(show.length, 8) ? '<button type="button" class="hx-more" data-hx="day">See the whole day</button>' : '') + '</section>';
     }
     if (h !== last) { root.innerHTML = h; last = h; }
   }

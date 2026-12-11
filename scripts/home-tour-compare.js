@@ -12,8 +12,8 @@ const ACCEPTED = {
 let missing = 0;
 A.controls.forEach(c => {
   const k = key(c), i = pool.indexOf(k);
-  if (i >= 0) { pool.splice(i, 1); console.log('SAME    ' + k); }
-  else if (ACCEPTED[c.sel]) console.log('CHANGED ' + k + '  (on purpose: ' + ACCEPTED[c.sel] + ')');
+  if (ACCEPTED[c.sel]) console.log('CHANGED ' + k + '  (on purpose: ' + ACCEPTED[c.sel] + ')');
+  else if (i >= 0) { pool.splice(i, 1); console.log('SAME    ' + k); }
   else { missing++; console.log('MISSING ' + k); }
 });
 pool.forEach(k => console.log('NEW     ' + k));
