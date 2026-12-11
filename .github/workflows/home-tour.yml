@@ -1,14 +1,15 @@
 name: Home safety check
 
 # Pictures of Home and a list of every Home control with what it opens.
-# Runs on the Home redesign branches only. Nothing is deployed; the result is a download on the run page.
+# Runs on the Home redesign branches only. Nothing is deployed.
+# The result is saved on a separate results branch, tour-results/<branch>, so it can be read without a download.
 on:
   push:
     branches: ['home/**']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   tour:
@@ -28,9 +29,16 @@ jobs:
       - name: Take the pictures and tap every Home control
         run: node scripts/home-tour.js tour
 
-      - uses: actions/upload-artifact@v4
+      - name: Save the result on the results branch
         if: always()
-        with:
-          name: home-tour
-          path: tour
-          retention-days: 30
+        run: |
+          set -e
+          B="tour-results/${GITHUB_REF_NAME//\//-}"
+          cd tour
+          git init -q -b results
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          echo "From ${GITHUB_SHA} on ${GITHUB_REF_NAME}" > SOURCE.txt
+          git add -A
+          git commit -q -m "Home safety check result for ${GITHUB_REF_NAME} at ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "results:refs/heads/${B}"

@@ -80,8 +80,10 @@ const STATE = () => {
   const overlays = Array.from(document.querySelectorAll('.overlay.open, [role=dialog][open], dialog[open]')).map(e => e.id || e.className).sort();
   const screens = Array.from(document.querySelectorAll('[id$="-screen"]')).filter(vis).map(e => e.id).sort();
   const extra = Array.from(document.querySelectorAll('body > *')).filter(e => e.id && !/screen|auth-gate/.test(e.id) && !e.classList.contains('overlay') && vis(e) && getComputedStyle(e).position === 'fixed').map(e => e.id).sort();
-  const toast = Array.from(document.querySelectorAll('[class*=toast], #toast')).filter(vis).map(e => e.textContent.trim().slice(0, 80));
-  return { overlays, screens, fixed: extra, toast, hash: location.hash };
+  const toast = Array.from(document.querySelectorAll('[class*=toast], #toast')).filter(vis).map(e => e.textContent.trim().slice(0, 80)).filter(Boolean);
+  // ids inside Home that are showing (to see what a menu button reveals in place)
+  const shown = Array.from(document.querySelectorAll('#main-screen [id]')).filter(vis).map(e => e.id).sort();
+  return { overlays, screens, fixed: extra, toast, shown, hash: location.hash };
 };
 
 (async () => {
@@ -123,7 +125,9 @@ const STATE = () => {
     const opened = {
       overlays: after.overlays.filter(x => !before.overlays.includes(x)),
       screens: after.screens.filter(x => !before.screens.includes(x)),
-      fixed: after.fixed.filter(x => !before.fixed.includes(x)),
+      fixed: after.fixed.filter(x => !before.fixed.includes(x) && x !== 'scroll-water'),
+      revealed: after.shown.filter(x => !before.shown.includes(x)),
+      hidden: before.shown.filter(x => !after.shown.includes(x)),
       toast: after.toast, hash: after.hash !== before.hash ? after.hash : ''
     };
     report.controls.push(Object.assign({}, c, { ok, err, opened, dialogs: pg.dialogs || [], errors: pg.errs.slice(), shot }));
@@ -135,7 +139,7 @@ const STATE = () => {
   const md = ['# Home safety check', '', 'Time on the page: ' + report.when, '', '## Errors when Home loads', '', report.loadErrors.length ? report.loadErrors.map(e => '- ' + e).join('\n') : 'None.', '',
     '## Every control on Home and what it opens', '', '| # | Control | Label | Opens | Problems |', '|---|---|---|---|---|'];
   report.controls.forEach((c, k) => {
-    const o = c.opened; const what = [].concat(o.overlays, o.screens, o.fixed, o.toast.map(t => 'toast: ' + t), o.hash ? ['hash ' + o.hash] : [], c.dialogs.map(d => 'dialog: ' + d)).join(', ') || '(nothing new showed)';
+    const o = c.opened; const what = [].concat(o.overlays, o.screens, o.fixed, o.revealed.length ? ['shows ' + o.revealed.join(' ')] : [], o.toast.map(t => 'toast: ' + t), o.hash ? ['hash ' + o.hash] : [], c.dialogs.map(d => 'dialog: ' + d)).join(', ') || '(nothing new showed)';
     md.push('| ' + (k + 1) + ' | `' + c.sel + '` | ' + c.label.replace(/\|/g, '/') + ' | ' + what.replace(/\|/g, '/') + ' | ' + ([c.err].concat(c.errors).filter(Boolean).join('; ').replace(/\|/g, '/').slice(0, 160) || '') + ' |');
   });
   fs.writeFileSync(path.join(OUT, 'report.md'), md.join('\n') + '\n');
