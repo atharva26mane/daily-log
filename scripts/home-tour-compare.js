@@ -7,7 +7,13 @@ const key = c => [c.label, [].concat(c.opened.overlays, c.opened.screens, c.open
 const pool = B.controls.map(key);
 // Changes that were made on purpose, with the reason. Matched by the selector in the list taken before the redesign.
 const ACCEPTED = {
-  '#main-screen > div:nth-of-type(3) > div:nth-of-type(3)': 'the tree picture at the top of Home (tap for a gust of wind, hold to view it) is not part of the new clean Home; it still shows on past days'
+  '#main-screen > div:nth-of-type(3) > div:nth-of-type(3)': 'the tree picture at the top of Home (tap for a gust of wind, hold to view it) is not part of the new clean Home; it still shows on past days',
+  // He asked for a Settings tab in place of the three-dot menu (Dec 11). Each of these still opens from the new Home:
+  '#open-history-btn': 'History is now its own tab in the bottom bar',
+  '#open-insights-btn': 'Insights is now a tile at the top of the Settings tab',
+  '#open-lb-btn': 'the leaderboard now opens from the Friends card on Home and the Friends tile in Settings',
+  '#open-settings-btn': 'Settings is now its own tab in the bottom bar',
+  '#tray-btn': 'the three-dot menu is gone; its items moved to the Settings tab'
 };
 let missing = 0;
 A.controls.forEach(c => {
