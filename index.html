@@ -2798,6 +2798,9 @@
   function items() {
     var out = [], now = nowMin(), key = today(), P = null;
     try { P = window.__wp2ui && window.__wp2ui.plan ? window.__wp2ui.plan() : null; } catch (e) { P = null; }
+    // an open bottle with a plan takes the place of the water plan's sips until it is finished
+    var BP = null; try { BP = window.__bottlePace && window.__bottlePace.homeItems(); } catch (e) { BP = null; }
+    if (BP && BP.length) { out = out.concat(BP); P = null; }
     if (P && P.next) out.push({ kind: 'water', at: P.next.now ? now : P.next.at, ml: P.next.ml, due: !!P.next.now, first: true });
     if (P && P.slots) P.slots.filter(function (s) { return s.state !== 'past' && s.planned > 0 && !(P.next && P.next.i === s.i); })
       .forEach(function (s) { out.push({ kind: 'water', at: s.start, ml: s.planned }); });
@@ -2818,13 +2821,17 @@
   }
 
   function greet() { var h = new Date().getHours(); return h < 4 ? 'good night.' : h < 12 ? 'good morning.' : h < 17 ? 'good afternoon.' : h < 21 ? 'good evening.' : 'good night.'; }
-  function what(x) { return x.kind === 'water' ? 'drink ' + x.ml + ' ml' : x.kind === 'todo' ? x.text : x.text; }
+  function what(x) { return x.kind === 'water' ? 'drink ' + x.ml + ' ml' : x.kind === 'bottle' ? (window.__bottlePace ? window.__bottlePace.label(x.ml) : x.ml + ' ml') : x.kind === 'todo' ? x.text : x.text; }
 
   function nextCard(x) {
     var now = nowMin(), h = '<section class="hx-card hx-next" aria-label="Next up"><p class="hx-lab">next up.</p>';
     h += '<div class="hx-when"><span class="hx-time">' + (x.due ? 'Due now' : clock(x.at)) + '</span>' + (x.due ? '' : '<span class="hx-in">' + inWords(x.at - now) + '</span>') + '</div>';
     h += '<div class="hx-what">' + esc(what(x)) + '</div>';
-    if (x.kind === 'water') {
+    if (x.kind === 'bottle') {
+      h += '<div class="hx-sub">From your ' + esc(x.size) + ' ml bottle. Finish by ' + esc(x.by) + '</div>';
+      h += '<div class="hx-acts"><button type="button" class="hx-pill" data-hx="bstep">' + IC.drop.replace('<svg', '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"') + 'Done</button>' +
+        '<button type="button" class="hx-pill ghost" data-hx="water">Bottle plan</button></div>';
+    } else if (x.kind === 'water') {
       var c = cup(x.ml); h += '<div class="hx-sub">' + esc(c ? c.charAt(0).toUpperCase() + c.slice(1) : 'From your water plan') + '</div>';
       h += '<div class="hx-acts"><button type="button" class="hx-pill" data-hx="log" data-ml="' + x.ml + '">' + IC.drop.replace('<svg', '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"') + 'Log ' + x.ml + ' ml</button>' +
         '<button type="button" class="hx-pill ghost" data-hx="water">Water plan</button></div>';
@@ -2837,7 +2844,7 @@
   function row(x) {
     var t = x.at === null ? 'any time' : clock(x.at);
     if (x.kind === 'todo') return '<li class="hx-row" data-id="' + esc(x.id) + '"><span class="hx-rt">' + t + '</span><span class="hx-rx">' + esc(x.text) + '<small>To-do</small></span><button class="td-check" type="button" aria-label="Mark done: ' + esc(x.text) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>';
-    return '<li class="hx-row"><span class="hx-rt">' + t + '</span><span class="hx-rx">' + esc(what(x)) + '<small>' + (x.kind === 'water' ? 'Water plan' : 'Reminder') + '</small></span><span class="hx-ic">' + (x.kind === 'water' ? IC.drop : IC.bell) + '</span></li>';
+    return '<li class="hx-row"><span class="hx-rt">' + t + '</span><span class="hx-rx">' + esc(what(x)) + '<small>' + (x.kind === 'water' ? 'Water plan' : x.kind === 'bottle' ? 'Bottle' : 'Reminder') + '</small></span><span class="hx-ic">' + (x.kind === 'water' || x.kind === 'bottle' ? IC.drop : IC.bell) + '</span></li>';
   }
 
   var last = '';
@@ -2854,7 +2861,7 @@
     else h += '<section class="hx-card hx-set" aria-label="Next up"><p class="hx-lab">next up.</p><div class="hx-what">all set.</div><div class="hx-sub">Nothing else is planned for today.</div></section>';
     var rest = I.timed.concat(I.open).filter(function (x) { return x !== first; });
     // Water lives on the Water tab, so here only the next two sips show; every to-do and reminder still to come shows
-    var sips = 0, show = rest.filter(function (x) { return x.kind !== 'water' || ++sips <= 2; });
+    var sips = 0, show = rest.filter(function (x) { return (x.kind !== 'water' && x.kind !== 'bottle') || ++sips <= 2; });
     if (show.length) {
       h += '<section class="hx-card hx-later" aria-label="Later today"><p class="hx-lab">later today.</p><ul class="hx-list">' + show.slice(0, 8).map(row).join('') + '</ul>' +
         (rest.length > Math.min(show.length, 8) ? '<button type="button" class="hx-more" data-hx="day">See the whole day</button>' : '') + '</section>';
@@ -2910,6 +2917,7 @@
     var b = e.target.closest('#hx [data-hx]'); if (!b) return;
     var a = b.dataset.hx;
     if (a === 'log') { b.classList.remove('hx-pop'); void b.offsetWidth; b.classList.add('hx-pop'); var ml = +b.dataset.ml; if (ml > 0 && typeof addQuickWater === 'function') addQuickWater(ml); }
+    else if (a === 'bstep') { b.classList.remove('hx-pop'); void b.offsetWidth; b.classList.add('hx-pop'); if (window.__bottlePace) window.__bottlePace.tick(); setTimeout(draw, 300); }
     else if (a === 'water') { if (window.__tabs && window.__tabs.go) window.__tabs.go('water'); else setMode('water'); }
     else if (a === 'todos') { if (window.__todoOpen) window.__todoOpen(); else { var s = $('todo-strip'); if (s) s.click(); } }
     else if (a === 'done') {
@@ -6594,6 +6602,8 @@
     // an open bottle: one nudge to log it, and no water reminders while you are drinking it
     var bo = SETTINGS.bottleOpen, bottleOn = !!(bo && bo.start && nowMs - bo.start < 6 * 3600000);
     if (bottleOn) { var nb = bo.start + 3 * 3600000; if (nb > nowMs + 60000 && nb <= horizon) out.push({ at: nb, title: 'Your water bottle', body: 'Finished it? Tap to log it.', tag: 'bottle' }); }
+    // the bottle plan: one alert per step ("2 to 3 sips / 60 ml now")
+    if (bottleOn) { try { if (window.__bottlePace) out = out.concat(window.__bottlePace.alerts(horizon)); } catch (e) {} }
     // water plan (when it is on) or the older smart water reminders
     var wp2On = !!(window.__wp2ui && window.__wp2ui.on());
     var wpOn = !!(window.__wp && window.__wp.on()) || wp2On;
@@ -12289,6 +12299,149 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.__aiV2 = { decorate: decorate, drawSettings: drawSettings, look: look };
+})();
+</script>
+<style id="bottle-pace-css">
+  /* Bottle pace: when a bottle is open, a plan to finish it in small steps ("2 to 3 sips / 60 ml") by a set time. */
+  .bp { margin-top: 10px; padding: 14px; border-radius: 20px; background: #fff; border: 1px solid rgba(64,81,59,0.14); box-shadow: 0 8px 24px rgba(30,40,30,0.06); }
+  .bp-top { display: flex; gap: 14px; align-items: center; }
+  .bp-bottle { flex: none; width: 34px; height: 64px; position: relative; }
+  .bp-bottle svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bp-bottle .bp-fill { transition: y 500ms cubic-bezier(.2,.9,.25,1), height 500ms cubic-bezier(.2,.9,.25,1); }
+  .bp-main { flex: 1; min-width: 0; }
+  .bp-lab { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); }
+  .bp-now { margin: 4px 0 2px; font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .bp-sub { margin: 0; font-size: 14px; color: var(--moss); line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .bp-sub b { color: var(--ink); }
+  .bp-go { flex: none; min-height: 48px; min-width: 76px; padding: 0 18px; border-radius: 16px; border: 0; background: var(--forest); color: var(--cream); font: 800 16px var(--body); cursor: pointer; transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+  .bp-go:active { transform: scale(.95); }
+  .bp-go.due { box-shadow: 0 0 0 0 rgba(64,81,59,.45); animation: bpPulse 1.8s ease-out infinite; }
+  @keyframes bpPulse { 0% { box-shadow: 0 0 0 0 rgba(64,81,59,.45); } 100% { box-shadow: 0 0 0 14px rgba(64,81,59,0); } }
+  .bp-dots { display: flex; gap: 5px; margin: 12px 0 2px; }
+  .bp-dots i { flex: 1; height: 6px; border-radius: 3px; background: rgba(64,81,59,0.14); transition: background 300ms; }
+  .bp-dots i.on { background: var(--forest); }
+  .bp-dots i.due { background: #e9a23b; }
+  .bp-by { display: flex; align-items: center; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+  .bp-by::-webkit-scrollbar { display: none; }
+  .bp-by span { flex: none; font-size: 13px; font-weight: 700; color: var(--moss); margin-right: 2px; }
+  .bp-by button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(64,81,59,0.25); background: none; color: var(--ink); font: 700 14px var(--body); cursor: pointer; }
+  .bp-by button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bp-done { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: var(--forest); }
+  @media (prefers-reduced-motion: reduce) { .bp-go.due { animation: none; } }
+</style>
+<script id="bottle-pace">
+/* Bottle pace. Reads SETTINGS.bottleOpen (started by the bottle strip) and adds:
+   - a finish-by time (from the water plan, or one he picks),
+   - steps of "2 to 3 sips / 60 ml" spread from the start to that time, ticked off with Done,
+   - one alert per step (see the reminder schedule), and the next step on Home.
+   Logging is unchanged: Finish on the bottle strip logs the bottle once, as before. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function clock(ms) { var d = new Date(ms), h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ':' + pad(m) + ' ' + (h < 12 ? 'am' : 'pm'); }
+  function bo() { var o = SETTINGS.bottleOpen; return o && o.start && Date.now() - o.start < 8 * 3600000 ? o : null; }
+  function sips(ml) { var lo = Math.max(1, Math.round(ml / 30)); return ml <= 25 ? '1 to 2 sips' : lo + ' to ' + (lo + 1) + ' sips'; }
+  function label(ml) { return sips(ml) + ' / ' + ml + ' ml'; }
+  // how fast the water plan wants water right now, in ml per minute
+  function planRate() {
+    try {
+      var P = window.__wp2ui && window.__wp2ui.plan && window.__wp2ui.plan();
+      if (P && P.goal && P.stop > P.now) { var left = P.goal - P.drunk; return left > 0 ? left / (P.stop - P.now) : 0; }
+    } catch (e) {}
+    try {
+      var goal = (typeof WATER_TARGET_ML !== 'undefined' && WATER_TARGET_ML) || 2500, got = 0;
+      (getDayEntries(getTodayKey()) || []).forEach(function (e) { if (e.cat === 'water') got += extractWaterMl(e.text) || 0; });
+      var d = new Date(), now = d.getHours() * 60 + d.getMinutes(), bed = 22 * 60;
+      return goal > got && bed > now ? (goal - got) / (bed - now) : 0;
+    } catch (e) { return 0; }
+  }
+  function autoMinutes(size) { var r = planRate(); var m = r > 0 ? size / r : 120; return Math.min(240, Math.max(45, Math.round(m / 15) * 15)); }
+  function ensure() {
+    var o = bo(); if (!o) return null;
+    if (!o.by || o.by <= o.start) { o.by = o.start + autoMinutes(o.size || 500) * 60000; o.byAuto = true; o.done = 0; saveSettings(); }
+    return o;
+  }
+  // steps: first one at the start, last one at the finish-by time, about every 15 to 20 minutes
+  function steps() {
+    var o = ensure(); if (!o) return [];
+    var size = o.size || 500, span = o.by - o.start, n = Math.max(2, Math.min(16, Math.round(span / 60000 / (span > 100 * 60000 ? 20 : 15)) + 1));
+    var base = Math.floor(size / n / 5) * 5, used = 0, out = [];
+    for (var i = 0; i < n; i++) { var ml = i === n - 1 ? size - used : base; used += ml; out.push({ i: i, at: Math.round((o.start + i * span / (n - 1)) / 60000) * 60000, ml: ml, done: i < (o.done || 0) }); }
+    return out;
+  }
+  function state() {
+    var o = ensure(); if (!o) return null;
+    var st = steps(), d = o.done || 0, now = Date.now(), next = st[d] || null;
+    var dueN = st.filter(function (s) { return !s.done && s.at <= now + 60000; }).length;
+    var left = st.slice(d).reduce(function (a, s) { return a + s.ml; }, 0);
+    return { o: o, st: st, next: next, dueN: dueN, left: left, all: !next };
+  }
+  function tick() {
+    var o = ensure(); if (!o) return;
+    var s = state(); if (!s || s.all) return;
+    // when more than one step is due, Done covers them all (up to the next one still to come)
+    o.done = Math.min(s.st.length, (o.done || 0) + Math.max(1, s.dueN)); saveSettings();
+    if (navigator.vibrate) navigator.vibrate(12);
+    var b = document.querySelector('#bt-pace .bp-go'); if (b && window.__glimmer) { var r = b.getBoundingClientRect(); window.__glimmer(r.left + r.width / 2, r.top + r.height / 2, { n: 10, spread: 40 }); }
+    if (o.done >= s.st.length) { try { showToast('Bottle finished. Tap Finish to log it.'); } catch (e) {} }
+    draw(); if (window.__schedSoon) window.__schedSoon(); if (window.__hx && window.__hx.draw) window.__hx.draw();
+  }
+  function setBy(min) {
+    var o = ensure(); if (!o) return;
+    if (min === 'auto') { o.by = o.start + autoMinutes(o.size || 500) * 60000; o.byAuto = true; }
+    else { o.by = Math.max(Date.now() + 15 * 60000, o.start + min * 60000); o.byAuto = false; }
+    var st = steps(), now = Date.now(); o.done = Math.min(o.done || 0, st.length - 1);
+    saveSettings(); draw(); if (window.__schedSoon) window.__schedSoon(); if (window.__hx && window.__hx.draw) window.__hx.draw();
+  }
+  function bottleSvg(frac) {
+    var h = 50 * Math.max(0, Math.min(1, frac)), y = 60 - h;
+    return '<svg viewBox="0 0 34 64" aria-hidden="true"><defs><clipPath id="bpClip"><path d="M12 2h10v6l5 5v47a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V13l5-5z"/></clipPath></defs>' +
+      '<g clip-path="url(#bpClip)"><rect x="0" y="0" width="34" height="64" fill="rgba(79,157,184,0.10)"/><rect class="bp-fill" x="0" y="' + y.toFixed(1) + '" width="34" height="' + (h + 4).toFixed(1) + '" fill="#4f9db8"/></g>' +
+      '<path d="M12 2h10v6l5 5v47a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V13l5-5z" fill="none" stroke="#2f3e2f" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  }
+  var BY = [['auto', 'Plan'], [60, '1 h'], [90, '1.5 h'], [120, '2 h'], [180, '3 h']];
+  function html() {
+    var s = state(); if (!s) return '';
+    var o = s.o, size = o.size || 500, now = Date.now(), h = '<div class="bp" role="region" aria-label="Bottle plan">';
+    var span = Math.round((o.by - o.start) / 60000), pick = o.byAuto ? 'auto' : span;
+    h += '<div class="bp-top"><div class="bp-bottle">' + bottleSvg(s.left / size) + '</div><div class="bp-main">';
+    if (s.all) h += '<p class="bp-lab">bottle plan</p><p class="bp-now">All sips done</p><p class="bp-sub">Tap <b>Finish</b> above to log your ' + size + ' ml.</p></div></div>';
+    else {
+      var n = s.next, due = n.at <= now + 60000;
+      h += '<p class="bp-lab">' + (due ? 'now' : 'next at ' + clock(n.at)) + '</p><p class="bp-now">' + label(s.dueN > 1 ? s.st.slice(o.done, o.done + s.dueN).reduce(function (a, x) { return a + x.ml; }, 0) : n.ml) + '</p>' +
+        '<p class="bp-sub">Finish by <b>' + clock(o.by) + '</b> · ' + s.left + ' ml left</p></div>' +
+        '<button type="button" class="bp-go' + (due ? ' due' : '') + '" data-bp="tick" aria-label="Done: ' + label(n.ml) + '">Done</button></div>';
+    }
+    h += '<div class="bp-dots" aria-hidden="true">' + s.st.map(function (x) { return '<i class="' + (x.done ? 'on' : x.at <= now + 60000 ? 'due' : '') + '"></i>'; }).join('') + '</div>';
+    if (!s.all) h += '<div class="bp-by" role="radiogroup" aria-label="Finish the bottle in"><span>Finish in</span>' + BY.map(function (b) { return '<button type="button" role="radio" data-bp-by="' + b[0] + '" class="' + (String(pick) === String(b[0]) ? 'on' : '') + '" aria-checked="' + (String(pick) === String(b[0])) + '">' + b[1] + '</button>'; }).join('') + '</div>';
+    return h + '</div>';
+  }
+  function draw() {
+    var tb = $('tank-bottle'); if (!tb) return;
+    var el = $('bt-pace'); if (!el) { el = document.createElement('div'); el.id = 'bt-pace'; tb.insertAdjacentElement('afterend', el); }
+    var h = (typeof viewingPastDay !== 'undefined' && viewingPastDay) ? '' : html();
+    if (el.dataset.sig !== h) { el.dataset.sig = h; el.innerHTML = h; }
+  }
+  // for the reminder schedule: one alert per step still to come
+  function alerts(horizon) {
+    var s = state(); if (!s) return []; var now = Date.now();
+    return s.st.filter(function (x) { return !x.done && x.at > now + 60000 && x.at <= horizon; }).map(function (x) { return { at: x.at, title: 'Your water bottle', body: label(x.ml) + ' now. Finish by ' + clock(s.o.by) + '.', tag: 'bp' + x.i }; });
+  }
+  // for Home: the steps still to come, in Home's minute scale (times before 4 am count as late night)
+  function homeItems() {
+    var s = state(); if (!s || s.all) return null; var now = Date.now();
+    var toM = function (ms) { var d = new Date(ms), m = d.getHours() * 60 + d.getMinutes(); return m < 240 ? m + 1440 : m; };
+    return s.st.filter(function (x) { return !x.done; }).map(function (x, k) { var due = k === 0 && x.at <= now + 60000; return { kind: 'bottle', at: due ? toM(now) : toM(x.at), ml: k === 0 && s.dueN > 1 ? s.st.slice(s.o.done, s.o.done + s.dueN).reduce(function (a, y) { return a + y.ml; }, 0) : x.ml, due: due, by: clock(s.o.by), size: s.o.size }; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t.closest) return;
+    if (t.closest('#bt-pace [data-bp="tick"]')) { tick(); return; }
+    var b = t.closest('#bt-pace [data-bp-by]'); if (b) { var v = b.dataset.bpBy; setBy(v === 'auto' ? 'auto' : +v); }
+  });
+  if (typeof renderMain === 'function') { var _r = renderMain; renderMain = function () { var x = _r.apply(this, arguments); try { draw(); } catch (e) {} return x; }; }
+  setInterval(function () { if (bo()) draw(); }, 30000);
+  setTimeout(function () { try { draw(); } catch (e) {} }, 400);
+  window.__bottlePace = { state: state, steps: steps, tick: tick, setBy: setBy, alerts: alerts, homeItems: homeItems, label: label, draw: draw };
 })();
 </script>
 <script id="wt-walk">

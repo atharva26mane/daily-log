@@ -71,3 +71,6 @@ jobs:
 
       - name: Check-in cards (wake up, meals, sleep)
         run: node tests/checkin-tests.js
+
+      - name: Bottle plan (sips and ml to finish a bottle)
+        run: node tests/bottle-pace-tests.js
