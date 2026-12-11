@@ -232,7 +232,7 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
   }
   {
     const pg = await open(b, { when: new Date(2026, 11, 11, 22, 30) });
-    T('at night the forest scene has stars and fireflies', await pg.evaluate(() => document.querySelectorAll('#hx .hx-scene .tw').length > 20 && document.querySelectorAll('#hx .hx-scene .ff').length > 0));
+    T('at night the forest scene has stars and fireflies', await pg.evaluate(() => document.querySelectorAll('#hx .hx-scene .hs-tw').length > 20 && document.querySelectorAll('#hx .hx-scene .hs-ff').length > 0));
     await pg.context().close();
   }
   // Ticking a to-do: sparkles; the last one of the day also shows a cheer
