@@ -2480,10 +2480,12 @@
   body.hx-home #cards-container .card, body.hx-home #cards-container .more, body.hx-water #shore .shore-title, body.hx-water #shore .shore-sub, body.hx-water #shells .shell { opacity: 1 !important; transform: none !important; }
   body.hx-water #main-screen .wp2-card .k { color: #2b5a70; }
   /* the header is see-through here and sits over the proverb: only its buttons take taps */
-  body.hx-home #main-screen .top, body.hx-water #main-screen .top { pointer-events: none; }
+  body.hx-home #main-screen .sky, body.hx-water #main-screen .sky, body.hx-home #main-screen .top, body.hx-water #main-screen .top { pointer-events: none; }
   body.hx-home #main-screen .top button, body.hx-home #main-screen .top a, body.hx-home #main-screen .top #today-actions,
   body.hx-water #main-screen .top button, body.hx-water #main-screen .top a, body.hx-water #main-screen .top #today-actions { pointer-events: auto; }
   body.hx-home #main-screen .top #today-actions:not(.x), body.hx-water #main-screen .top #today-actions:not(.x) { position: relative; z-index: 7; }
+  /* the icon row stops before the ... button, so the last icon (Settings) is never under it */
+  body.hx-home #main-screen .top #today-actions, body.hx-water #main-screen .top #today-actions { padding-right: 56px; box-sizing: border-box; }
   body:not(.tray-open).hx-home #main-screen .top #today-actions, body:not(.tray-open).hx-water #main-screen .top #today-actions { pointer-events: none; }
   /* the ... menu opens a row of icons under the header: the proverb and the Water title move down under it */
   body.tray-open .hx-prov, body.tray-open #hx-wtitle { margin-top: 10px; transition: margin 260ms cubic-bezier(.23,1,.32,1); }

@@ -162,6 +162,8 @@ const WRITES = /^(log|done|mark done|\+\d|add \d|\d+ ?ml|undo)|tick|delete|remov
     if (tray) {
       await pg.evaluate(() => { const t = document.getElementById('tray-btn'); if (t) t.click(); }); await pg.waitForTimeout(450);
       A.text.push(...(await pg.evaluate(TEXT_CHECK)).map(x => Object.assign(x, { where: tag, at: 'top' })));
+      const hid = await pg.evaluate(() => Array.from(document.querySelectorAll('#today-actions .icon-btn')).filter(b => { const r = b.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (t === b || b.contains(t))); }).map(b => b.getAttribute('aria-label') || b.id));
+      hid.forEach(h => A.text.push({ kind: 'covered', el: 'menu icon', text: h, by: 'something on top', where: tag, at: 'top' }));
       await pg.screenshot({ path: path.join(OUT, 'shots', tag + '-top.jpg'), type: 'jpeg', quality: 75 });
     } else {
       await scrollThrough(pg);
