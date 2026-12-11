@@ -112,6 +112,18 @@ const STATE = () => {
     if (hasModes) {
       await pg.screenshot({ path: path.join(OUT, 'shots', 'view-' + md + '-top.jpg'), type: 'jpeg', quality: 80 });
       await pg.screenshot({ path: path.join(OUT, 'shots', 'view-' + md + '-full.jpg'), type: 'jpeg', quality: 70, fullPage: true });
+      // What makes the page as tall as it is: the tallest things near the bottom, so empty space can be traced
+      const lay = await pg.evaluate(() => {
+        const H = document.documentElement.scrollHeight, out = [];
+        document.querySelectorAll('body *').forEach(e => {
+          const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+          if (cs.display === 'none' || r.height < 40) return;
+          const bot = r.bottom + scrollY;
+          if (bot > H - 400) out.push({ el: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : ''), top: Math.round(r.top + scrollY), h: Math.round(r.height), minH: cs.minHeight, pb: cs.paddingBottom, mb: cs.marginBottom });
+        });
+        return { scrollHeight: H, inner: innerHeight, near: out.slice(-40) };
+      });
+      fs.writeFileSync(path.join(OUT, 'layout-' + md + '.json'), JSON.stringify(lay, null, 1));
     }
     const found = await pg.evaluate(FIND);
     found.forEach(c => { if (!controls.some(x => x.sel === c.sel)) controls.push(Object.assign(c, { mode: hasModes ? md : '' })); });

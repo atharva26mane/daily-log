@@ -2300,7 +2300,7 @@
   .tabbar-in { max-width: 528px; margin: 0 auto; height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; pointer-events: auto;
     background: rgba(44,56,40,0.94); border-radius: 24px; box-shadow: 0 10px 30px rgba(26,38,24,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .tab { appearance: none; border: 0; background: none; color: rgba(254,250,224,0.62); height: 64px; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    font: 600 11px/1 inherit; letter-spacing: .01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 200ms ease; }
+    font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: .01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 200ms ease; }
   .tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 250ms cubic-bezier(.34,1.56,.64,1); }
   .tab.on { color: var(--cream, #fefae0); }
   .tab.on svg { transform: translateY(-1px) scale(1.06); }
@@ -2440,7 +2440,7 @@
   .hx { color: var(--sx-ink); padding: 0 0 6px; }
   .hx-lab { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 0 0 8px; }
   .hx-prov { margin: -46px 56px 22px 0; }
-  #hx .hx-prov .hx-lab { font: 700 11px/1.2 inherit; font-style: normal; letter-spacing: .14em; color: var(--sx-sub); margin: 0 0 6px; }
+  #hx .hx-prov .hx-lab { font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.2; font-style: normal; letter-spacing: .14em; color: var(--sx-sub); margin: 0 0 6px; }
   .hx-prov p { margin: 0; font-family: var(--display, Georgia, serif); font-style: italic; font-size: 19px; line-height: 1.35; color: var(--sx-ink); }
   .hx-hi { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 0 0 16px; }
   .hx-urg { display: flex; align-items: center; gap: 12px; background: var(--sx-warm-bg); color: var(--sx-warm); border-radius: 22px; padding: 12px 14px 12px 16px; margin: 0 0 10px; }
@@ -2453,7 +2453,7 @@
   .hx-next .hx-in { font-size: 13px; color: var(--sx-sub); }
   .hx-next .hx-what { font-size: 26px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; margin: 0 0 4px; }
   .hx-next .hx-sub { font-size: 14px; color: var(--sx-sub); margin: 0 0 16px; }
-  .hx-pill { appearance: none; border: 0; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--sx-ink); color: #fff; font: 700 15px/1 inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 160ms ease; }
+  .hx-pill { appearance: none; border: 0; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--sx-ink); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 160ms ease; }
   .hx-pill:active { transform: scale(.97); }
   .hx-pill.ghost { background: transparent; color: var(--sx-ink); border: 1px solid var(--sx-line); }
   .hx-acts { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -2469,7 +2469,7 @@
   .hx-row .td-check svg { stroke: #fff; }
   .hx-row .hx-ic { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--sx-sub); }
   .hx-row .hx-ic svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .hx-more { appearance: none; border: 0; background: none; color: var(--sx-ink); font: 600 14px/1 inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 2px; cursor: pointer; }
+  .hx-more { appearance: none; border: 0; background: none; color: var(--sx-ink); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 2px; cursor: pointer; }
   .hx-set { text-align: left; }
   .hx-set .hx-what { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
   .hx-sec { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 22px 2px 10px; }
