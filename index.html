@@ -2474,7 +2474,24 @@
   .hx-sec { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 22px 2px 10px; }
   #hx-wtitle { color: var(--sx-ink); margin: -46px 56px 18px 0; }
   #hx-wtitle .hx-hi { margin: 0; }
-  @media (prefers-reduced-motion: reduce) { .hx-pill { transition: none; } }
+  /* ---- motion: cards rise in when a tab opens, a finished item slides away, a logged drink pops ---- */
+  @keyframes hxIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes hxPop { 0% { transform: scale(1); } 40% { transform: scale(.94); } 75% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  body.hx-anim.hx-home #hx > *, body.hx-anim.hx-water #hx-wtitle, body.hx-anim.hx-water #main-screen .hx-water-only { animation: hxIn 280ms cubic-bezier(.2,.7,.2,1) both; }
+  body.hx-anim.hx-home #hx > :nth-child(2) { animation-delay: 40ms; }
+  body.hx-anim.hx-home #hx > :nth-child(3), body.hx-anim.hx-water #main-screen .hx-water-only:nth-child(3) { animation-delay: 80ms; }
+  body.hx-anim.hx-home #hx > :nth-child(4), body.hx-anim.hx-water #main-screen .hx-water-only:nth-child(4) { animation-delay: 120ms; }
+  body.hx-anim.hx-home #hx > :nth-child(n+5), body.hx-anim.hx-water #main-screen .hx-water-only:nth-child(n+5) { animation-delay: 160ms; }
+  .hx-urg, .hx-next, .hx-row { transition: opacity 220ms ease, transform 220ms ease; }
+  .hx-out { opacity: 0 !important; transform: translateX(14px) scale(.98) !important; pointer-events: none; }
+  .hx-pop { animation: hxPop 360ms cubic-bezier(.3,.7,.3,1.3); }
+  .tab svg { transition: transform 220ms cubic-bezier(.3,.7,.3,1.3); }
+  .tab.on svg { transform: translateY(-1px) scale(1.06); }
+  @media (prefers-reduced-motion: reduce) {
+    .hx-pill, .hx-urg, .hx-next, .hx-row, .tab svg { transition: none; }
+    body.hx-anim #hx > *, body.hx-anim #hx-wtitle, body.hx-anim #main-screen .hx-water-only, .hx-pop { animation: none !important; }
+    .tab.on svg { transform: none; }
+  }
 </style>
 <script id="home-next">
 (function () {
@@ -2571,9 +2588,17 @@
   function setMode(m) {
     var was = mode; mode = m === 'water' ? 'water' : 'home'; apply(); draw();
     if (was !== mode) {
+      enter();
       try { window.dispatchEvent(new Event('resize')); } catch (e) {}
       try { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); } catch (e) {}
     }
+  }
+
+  // The cards of the tab that just opened rise in, once. The 30-second refresh does not replay it.
+  var enterT = 0;
+  function enter() {
+    B.classList.remove('hx-anim'); void B.offsetWidth; B.classList.add('hx-anim');
+    clearTimeout(enterT); enterT = setTimeout(function () { B.classList.remove('hx-anim'); }, 800);
   }
 
   // Mark the water things so they show under Water. Some cards are added later by other parts of the app.
@@ -2587,17 +2612,18 @@
     var hx = document.createElement('div'); hx.id = 'hx'; hx.className = 'hx';
     var wt = document.createElement('div'); wt.id = 'hx-wtitle'; wt.innerHTML = '<p class="hx-lab">water</p><h2 class="hx-hi">today’s water.</h2>';
     box.insertBefore(wt, box.firstChild); box.insertBefore(hx, box.firstChild);
-    tag(); apply(); draw();
+    tag(); apply(); draw(); enter();
   }
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#hx [data-hx]'); if (!b) return;
     var a = b.dataset.hx;
-    if (a === 'log') { var ml = +b.dataset.ml; if (ml > 0 && typeof addQuickWater === 'function') addQuickWater(ml); }
+    if (a === 'log') { b.classList.remove('hx-pop'); void b.offsetWidth; b.classList.add('hx-pop'); var ml = +b.dataset.ml; if (ml > 0 && typeof addQuickWater === 'function') addQuickWater(ml); }
     else if (a === 'water') { if (window.__tabs && window.__tabs.go) window.__tabs.go('water'); else setMode('water'); }
     else if (a === 'todos') { if (window.__todoOpen) window.__todoOpen(); else { var s = $('todo-strip'); if (s) s.click(); } }
     else if (a === 'done') {
       // tick it the way the to-do list does: its own handler finds .td-check inside [data-id]
+      var gone = b.closest('.hx-urg, .hx-next, .hx-row'); if (gone) gone.classList.add('hx-out');
       var id = b.dataset.id, host = document.createElement('div'); host.setAttribute('data-id', id); host.hidden = true;
       var ck = document.createElement('button'); ck.className = 'td-check'; ck.type = 'button'; host.appendChild(ck); document.body.appendChild(host);
       ck.click(); setTimeout(function () { host.remove(); }, 50);

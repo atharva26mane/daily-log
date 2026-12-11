@@ -134,6 +134,26 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
     await pg.context().close();
   }
 
+  // Motion: cards rise in when a tab opens, then settle; nothing is left hidden
+  {
+    const pg = await open(b);
+    await tab(pg, 'water'); await pg.waitForTimeout(60);
+    T('opening Water plays the rise-in once', await pg.evaluate(() => document.body.classList.contains('hx-anim')));
+    await pg.waitForTimeout(1000);
+    const r = await pg.evaluate(() => ({ on: document.body.classList.contains('hx-anim'), op: getComputedStyle(document.getElementById('tank')).opacity }));
+    T('after it the cards are fully shown', !r.on && +r.op === 1, r);
+    await tab(pg, 'home'); await pg.waitForTimeout(1000);
+    T('Home cards fully shown after the rise-in', await pg.evaluate(() => [...document.querySelectorAll('#hx > *')].every(e => +getComputedStyle(e).opacity === 1)));
+    await pg.context().close();
+  }
+  {
+    const pg = await open(b);
+    await pg.emulateMedia({ reducedMotion: 'reduce' });
+    await tab(pg, 'water'); await pg.waitForTimeout(60);
+    T('reduced motion: no rise-in animation', await pg.evaluate(() => getComputedStyle(document.getElementById('tank')).animationName === 'none'));
+    await pg.context().close();
+  }
+
   // Small phone
   {
     const pg = await open(b, { w: 320 });
