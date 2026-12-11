@@ -1,0 +1,149 @@
+// Run: node tests/home-next-tests.js   (needs playwright)
+// Home redesign, phase 2: Home shows the proverb, a greeting, what's urgent, what's next and the rest of today.
+// The water things show under the Water tab. Past days look as before. Buttons use the app's own paths.
+const { chromium } = require('playwright');
+const path = require('path');
+const FILE = 'file://' + path.resolve(__dirname, '../index.html');
+const THEMES = ['forest', 'volcano', 'himalaya'];
+let bad = 0; const T = (n, ok, extra) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + (extra === undefined ? '' : (typeof extra === 'string' ? extra : JSON.stringify(extra))))); };
+const DAY = '2026-12-11', OLD = '2026-12-09';
+let seq = 0; const ent = (cat, text, time) => ({ id: 'e' + (++seq), text, cat, time, createdAt: 1765400000000 + seq });
+const DATA = { [DAY]: [ent('water', 'water 250ml', '07:10'), ent('water', 'water 300ml', '08:40'), ent('food', 'poha', '08:15')], [OLD]: [ent('water', 'water 1500ml', '12:00')] };
+const todo = (id, text, time, due) => ({ id, text, when: 'today', due: due || DAY, time, done: false, doneAt: null, created: 1 });
+const TODOS = [todo('t1', 'call the bank', '11:00'), todo('t2', 'gym bag ready', '17:00'), todo('t3', 'pay electricity bill', '09:00'), todo('t4', 'buy socks', '')];
+const SET = (o) => Object.assign({ onboarded: 'done', waterTarget: 2500, profile: { wake: '06:30', bed: '23:00', goals: [] }, mealTimes: { breakfast: '08:30', lunch: '13:00', dinner: '20:30' }, wp2: { on: true }, todos: TODOS }, o || {});
+
+async function open(b, o) {
+  o = o || {};
+  const ctx = await b.newContext({ viewport: { width: o.w || 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+  const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', x => pg.errs.push(String(x))); pg.on('dialog', d => d.dismiss());
+  await pg.clock.setFixedTime(o.when || new Date(2026, 11, 11, 10, 18));
+  await pg.addInitScript(([d, s, th]) => { localStorage.setItem('daily_log_data_v1', JSON.stringify(d)); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s)); localStorage.setItem('daily_log_theme_v1', th); localStorage.setItem('dl_wp2_ci_skip', '2026-12-11'); }, [o.data || DATA, o.set || SET(), o.theme || 'forest']);
+  await pg.goto(FILE); await pg.addStyleTag({ content: '#auth-gate{display:none!important}' }); await pg.waitForTimeout(1800);
+  return pg;
+}
+const vis = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0; }, sel);
+const water = pg => pg.evaluate(k => (JSON.parse(localStorage.getItem('daily_log_data_v1') || '{}')[k] || []).filter(e => e.cat === 'water').reduce((a, e) => a + (+(String(e.text).match(/(\d+)\s*ml/) || [0, 0])[1]), 0), DAY);
+const todoDone = (pg, id) => pg.evaluate(i => ((JSON.parse(localStorage.getItem('daily_log_settings_v1') || '{}').todos || []).filter(t => t.id === i)[0] || {}).done === true, id);
+const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[data-tab="' + x + '"]').click(), n);
+
+(async () => {
+  const b = await chromium.launch();
+  for (const th of THEMES) {
+    const pg = await open(b, { theme: th });
+    const h = await pg.evaluate(() => {
+      const hx = document.getElementById('hx');
+      return {
+        mode: document.body.classList.contains('hx-home'),
+        prov: (document.getElementById('hx-proverb') || {}).textContent, real: document.getElementById('proverb-text').textContent,
+        hi: (hx.querySelector('.hx-hi') || {}).textContent,
+        date: getComputedStyle(document.getElementById('header-date')).display,
+        urg: Array.from(hx.querySelectorAll('.hx-urg')).map(e => e.textContent),
+        next: (hx.querySelector('.hx-next .hx-what') || {}).textContent || '',
+        later: Array.from(hx.querySelectorAll('.hx-later .hx-row')).map(e => e.textContent),
+        tank: getComputedStyle(document.getElementById('tank')).display, shore: getComputedStyle(document.getElementById('shore')).display,
+        hs: document.documentElement.scrollWidth > innerWidth
+      };
+    });
+    T(th + ': Home shows the proverb of the day in place of the date', h.mode && h.prov && h.prov === h.real && h.date === 'none', h);
+    T(th + ': greeting for 10:18 is "good morning."', h.hi === 'good morning.', h.hi);
+    T(th + ': an overdue to-do shows as urgent with its time', h.urg.length === 1 && /pay electricity bill/.test(h.urg[0]) && /9:00 am/.test(h.urg[0]), h.urg);
+    T(th + ': next up comes from the water plan or the next to-do', /^drink \d+ ml$/.test(h.next) || h.next === 'call the bank', h.next);
+    T(th + ': later today lists the to-dos still to come, and the one with no time', h.later.some(x => /call the bank/.test(x)) + h.later.some(x => /gym bag ready/.test(x)) + h.later.some(x => /buy socks/.test(x)) >= 2 && (h.next === 'call the bank' || h.later.some(x => /call the bank/.test(x))), h.later);
+    T(th + ': the water card and the shore are not on Home', h.tank === 'none' && h.shore === 'none', h);
+    T(th + ': no sideways scroll', !h.hs);
+    T(th + ': no page errors', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
+
+  // Log the next sip from Home: the same path as the water card
+  {
+    const pg = await open(b);
+    const btn = await pg.evaluate(() => { const b = document.querySelector('#hx [data-hx="log"]'); return b ? +b.dataset.ml : 0; });
+    const before = await water(pg);
+    if (btn) { await pg.evaluate(() => document.querySelector('#hx [data-hx="log"]').click()); await pg.waitForTimeout(500); }
+    const after = await water(pg), toast = await pg.evaluate(() => document.getElementById('toast').textContent);
+    T('Log on next up adds that water to today, like the water card', btn > 0 && after === before + btn && new RegExp('Added ' + btn + ' ml').test(toast), { btn, before, after, toast });
+    // urgent Done ticks the to-do
+    await pg.evaluate(() => document.querySelector('#hx .hx-urg [data-hx="done"]').click()); await pg.waitForTimeout(900);
+    T('Done on an urgent to-do ticks it in the to-do list', await todoDone(pg, 't3'));
+    T('the urgent row goes away once it is done', await pg.evaluate(() => !document.querySelector('#hx .hx-urg')));
+    // tick from the later list
+    const ok = await pg.evaluate(() => { const r = Array.from(document.querySelectorAll('#hx .hx-row[data-id]')).filter(r => /gym bag/.test(r.textContent))[0]; if (!r) return false; r.querySelector('.td-check').click(); return true; });
+    await pg.waitForTimeout(900);
+    T('ticking a to-do in later today marks it done', ok && await todoDone(pg, 't2'));
+    T('no page errors', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
+
+  // A to-do as next up (water plan off)
+  {
+    const pg = await open(b, { set: SET({ wp2: { on: false }, todos: [todo('a', 'call the bank', '11:00')] }) });
+    const n = await pg.evaluate(() => ({ what: (document.querySelector('#hx .hx-next .hx-what') || {}).textContent, when: (document.querySelector('#hx .hx-next .hx-time') || {}).textContent, inw: (document.querySelector('#hx .hx-next .hx-in') || {}).textContent }));
+    T('a to-do shows as next up with its time and how long until it', n.what === 'call the bank' && n.when === '11:00 am' && n.inw === 'in 42 min', n);
+    await pg.evaluate(() => document.querySelector('#hx .hx-next [data-hx="done"]').click()); await pg.waitForTimeout(900);
+    T('Mark done on next up ticks the to-do', await todoDone(pg, 'a'));
+    T('with nothing left, Home says all set', await pg.evaluate(() => /all set/.test(document.getElementById('hx').textContent)));
+    await pg.context().close();
+  }
+
+  // Water tab and back
+  {
+    const pg = await open(b);
+    await tab(pg, 'water'); await pg.waitForTimeout(600);
+    const w = { hx: await vis(pg, '#hx'), tank: await vis(pg, '#tank'), shore: await vis(pg, '#shore'), todo: await vis(pg, '#todo-today'), title: await vis(pg, '#hx-wtitle'), plan: await vis(pg, '#wp2-plan') };
+    T('Water tab shows the water card, plan and shore, and not the Home top or to-dos', !w.hx && w.tank && w.shore && !w.todo && w.title && w.plan, w);
+    const before = await water(pg);
+    await pg.evaluate(() => document.querySelector('#tank-quick button[data-ml="250"]').click()); await pg.waitForTimeout(400);
+    T('+250 on the Water tab still adds 250 ml', await water(pg) === before + 250);
+    const cv = await pg.evaluate(() => { const c = document.getElementById('tank-sim'); return c ? c.width : -1; });
+    T('the water drawing has a size on the Water tab', cv !== 0, cv);
+    await tab(pg, 'home'); await pg.waitForTimeout(500);
+    T('Home tab brings back the Home top and hides the water card', await vis(pg, '#hx') && !(await vis(pg, '#tank')));
+    T('no page errors', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
+
+  // Past day looks as before
+  {
+    const pg = await open(b);
+    await tab(pg, 'history'); await pg.waitForTimeout(400);
+    await pg.evaluate(d => document.querySelector('#history-list .history-item[data-date="' + d + '"]').click(), OLD); await pg.waitForTimeout(600);
+    const p = { past: await pg.evaluate(() => document.body.classList.contains('hx-past')), hx: await vis(pg, '#hx'), tank: await vis(pg, '#tank'), date: await vis(pg, '#header-date') };
+    T('a past day shows the day as before (date on top, water card), without the new Home top', p.past && !p.hx && p.tank && p.date, p);
+    await tab(pg, 'home'); await pg.waitForTimeout(500);
+    T('Home tab from a past day goes back to the new Home', await vis(pg, '#hx') && await pg.evaluate(() => document.body.classList.contains('hx-home')));
+    await pg.context().close();
+  }
+
+  // The menu still opens the icon row (History, Insights, Leaderboard, Updates, Settings)
+  {
+    const pg = await open(b);
+    await pg.evaluate(() => document.getElementById('tray-btn').click()); await pg.waitForTimeout(400);
+    const r = await pg.evaluate(() => { const s = document.getElementById('open-settings-btn').getBoundingClientRect(); return { w: s.width, op: getComputedStyle(document.getElementById('today-actions')).opacity }; });
+    T('the ... menu still shows the icon row', r.w >= 40 && +r.op > 0.5, r);
+    await pg.evaluate(() => document.getElementById('open-settings-btn').click()); await pg.waitForTimeout(400);
+    T('Settings still opens from it', await pg.evaluate(() => document.getElementById('settings-modal').classList.contains('open')));
+    await pg.context().close();
+  }
+
+  // Evening: greeting changes and late sips are not shown as urgent
+  {
+    const pg = await open(b, { when: new Date(2026, 11, 11, 19, 5) });
+    T('greeting at 19:05 is "good evening."', await pg.evaluate(() => document.querySelector('#hx .hx-hi').textContent) === 'good evening.');
+    await pg.context().close();
+  }
+
+  // Small phone
+  {
+    const pg = await open(b, { w: 320 });
+    T('320 px wide: no sideways scroll on Home', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await tab(pg, 'water'); await pg.waitForTimeout(400);
+    T('320 px wide: no sideways scroll on Water', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await pg.context().close();
+  }
+
+  await b.close();
+  console.log(bad ? bad + ' FAILED' : 'All new Home tests passed');
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

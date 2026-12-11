@@ -100,11 +100,23 @@ const STATE = () => {
     await pg.context().close();
   }
 
-  // 2. Every control on Home
-  let pg = await open(b, 'forest');
-  const base = await pg.evaluate(STATE);
-  const controls = await pg.evaluate(FIND);
-  await pg.context().close();
+  // 2. Every control on Home (and, once it exists, on the Water tab, which is the same page in another view)
+  const MODES = ['home', 'water'];
+  const controls = [];
+  let pg;
+  for (const md of MODES) {
+    pg = await open(b, 'forest');
+    const hasModes = await pg.evaluate(() => !!(window.__tabs && window.__tabs.go && window.__hx));
+    if (md === 'water' && !hasModes) { await pg.context().close(); continue; }
+    if (hasModes) { await pg.evaluate(m => window.__tabs.go(m), md); await pg.waitForTimeout(600); }
+    if (hasModes) {
+      await pg.screenshot({ path: path.join(OUT, 'shots', 'view-' + md + '-top.jpg'), type: 'jpeg', quality: 80 });
+      await pg.screenshot({ path: path.join(OUT, 'shots', 'view-' + md + '-full.jpg'), type: 'jpeg', quality: 70, fullPage: true });
+    }
+    const found = await pg.evaluate(FIND);
+    found.forEach(c => { if (!controls.some(x => x.sel === c.sel)) controls.push(Object.assign(c, { mode: hasModes ? md : '' })); });
+    await pg.context().close();
+  }
   console.log('controls found: ' + controls.length);
 
   // 3. Tap each one on a fresh page and see what it opens
@@ -112,6 +124,7 @@ const STATE = () => {
   for (const c of controls) {
     i++;
     pg = await open(b, 'forest');
+    if (c.mode) { await pg.evaluate(m => window.__tabs.go(m), c.mode); await pg.waitForTimeout(400); }
     const before = await pg.evaluate(STATE);
     let ok = true, err = '';
     try {
@@ -120,7 +133,7 @@ const STATE = () => {
     } catch (e) { ok = false; err = String(e).slice(0, 200); }
     await pg.waitForTimeout(700);
     const after = await pg.evaluate(STATE);
-    const shot = 'tap-' + String(i).padStart(2, '0') + '-' + (c.id || c.tag).replace(/[^a-z0-9-]/gi, '_') + '.jpg';
+    const shot = 'tap-' + String(i).padStart(2, '0') + '-' + (c.mode ? c.mode + '-' : '') + (c.id || c.tag).replace(/[^a-z0-9-]/gi, '_') + '.jpg';
     await pg.screenshot({ path: path.join(OUT, 'shots', shot), type: 'jpeg', quality: 70 });
     const opened = {
       overlays: after.overlays.filter(x => !before.overlays.includes(x)),

@@ -65,3 +65,6 @@ jobs:
 
       - name: Home tab bar (Home redesign, phase 1)
         run: node tests/home-tabs-tests.js
+
+      - name: New Home and Water view (Home redesign, phase 2)
+        run: node tests/home-next-tests.js

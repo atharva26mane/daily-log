@@ -41,12 +41,13 @@ const active = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.sc
     T(th + ': no sideways scroll', !g.hscroll);
     T(th + ': Home is the lit tab when the app opens', await on(pg) === 'home');
 
-    await tap(pg, 'water'); await pg.waitForTimeout(1100);
-    const w = await pg.evaluate(() => { const r = document.getElementById('tank').getBoundingClientRect(); return { top: r.top, y: scrollY }; });
-    T(th + ': Water scrolls to the water card and lights Water', w.y > 100 && w.top > -5 && w.top < 140 && await on(pg) === 'water', w);
+    await tap(pg, 'water'); await pg.waitForTimeout(700);
+    const w = await pg.evaluate(() => { const r = document.getElementById('tank').getBoundingClientRect(); return { top: r.top, y: scrollY, water: document.body.classList.contains('hx-water') }; });
+    T(th + ': Water shows the water card at the top and lights Water', w.water && w.top > -5 && w.top < 260 && await on(pg) === 'water', w);
 
-    await tap(pg, 'home'); await pg.waitForTimeout(1100);
-    T(th + ': Home goes back to the top', await pg.evaluate(() => scrollY) < 5 && await on(pg) === 'home');
+    await pg.evaluate(() => window.scrollTo(0, 400));
+    await tap(pg, 'home'); await pg.waitForTimeout(700);
+    T(th + ': Home goes back to the top of Home', await pg.evaluate(() => scrollY) < 5 && await on(pg) === 'home' && await pg.evaluate(() => document.body.classList.contains('hx-home')));
 
     await tap(pg, 'add'); await pg.waitForTimeout(500);
     T(th + ': + opens the Add entry sheet', (await openSheets(pg)).includes('entry-modal'), await openSheets(pg));
@@ -100,7 +101,7 @@ const active = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.sc
     const g = await pg.evaluate(() => ({ hs: document.documentElement.scrollWidth > innerWidth, tabs: Array.from(document.querySelectorAll('#tabbar .tab')).every(t => t.getBoundingClientRect().width >= 44) }));
     T('320 px wide: no sideways scroll, tabs still 44 px', !g.hs && g.tabs, g);
     await tap(pg, 'water'); await pg.waitForTimeout(150);
-    T('reduced motion: Water jumps straight to the water card', await pg.evaluate(() => { const r = document.getElementById('tank').getBoundingClientRect(); return r.top > -5 && r.top < 140; }));
+    T('reduced motion: Water shows the water card straight away', await pg.evaluate(() => { const r = document.getElementById('tank').getBoundingClientRect(); return r.top > -5 && r.top < 260; }));
     await pg.context().close();
   }
 

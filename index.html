@@ -2357,34 +2357,267 @@
   bar.addEventListener('click', function (e) {
     var t = e.target.closest('.tab'); if (!t) return;
     var name = t.dataset.tab;
-    if (name === 'home') { toToday(); mark('home'); window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); }
-    else if (name === 'water') {
-      toToday(); mark('water'); lock = Date.now();
-      var tank = $('tank');
-      if (tank) { var y = tank.getBoundingClientRect().top + window.pageYOffset - 16; window.scrollTo({ top: Math.max(0, y), behavior: reduce() ? 'auto' : 'smooth' }); }
-    }
+    if (name === 'home' || name === 'water') go(name);
     else if (name === 'add') { if (onHistory()) toToday(); press('big-add-btn'); }
     else if (name === 'history') { press('open-history-btn'); mark('history'); }
     else if (name === 'friends') { press('open-lb-btn'); }
   });
 
   // Keep the lit tab true: History while History shows; on Home, Water while the water card fills the middle of the screen.
+  // Home and Water are two views of today's page (see the phase 2 block): switch the view, then go to the top.
+  function go(name) {
+    toToday();
+    if (window.__hx && window.__hx.setMode) window.__hx.setMode(name);
+    mark(name); lock = Date.now();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
   function sync() {
     if (onHistory()) { mark('history'); return; }
-    if (!onMain() || Date.now() - lock < 900) return;
-    var tank = $('tank'), last = $('wt-open') || $('wp-tl') || tank;
-    if (!tank || pastDay()) { mark('home'); return; }
-    var mid = window.innerHeight / 2, a = tank.getBoundingClientRect().top, z = last.getBoundingClientRect().bottom;
-    mark(a < mid && z > mid * 0.4 ? 'water' : 'home');
+    if (!onMain()) return;
+    mark(pastDay() ? 'home' : (window.__hx ? window.__hx.mode() : 'home'));
   }
   var h = $('history-screen'), m = $('main-screen');
   if (window.MutationObserver) { var mo = new MutationObserver(sync); if (h) mo.observe(h, { attributes: true, attributeFilter: ['class'] }); if (m) mo.observe(m, { attributes: true, attributeFilter: ['class'] }); }
-  var tick = 0; window.addEventListener('scroll', function () { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; sync(); }); }, { passive: true });
 
   // Hide the bar while the keyboard is up on a page field (not in sheets: they cover the bar anyway).
   document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('#history-screen input, #main-screen input, #main-screen textarea')) document.body.classList.add('kb-open'); });
   document.addEventListener('focusout', function () { document.body.classList.remove('kb-open'); });
-  window.__tabs = { mark: mark, sync: sync };
+  window.__tabs = { mark: mark, sync: sync, go: go };
+})();
+</script>
+<!-- ===================== HOME REDESIGN, PHASE 2: NEW HOME (Stoic look, proverb on top, what's next) =====================
+     Home (today) shows only what is coming up: the proverb of the day, a greeting, anything urgent, the next thing to do,
+     and the rest of today. The water card, plan, timeline, water walk and the shore stay on the page but show under the
+     Water tab (body.hx-water). Nothing is removed: on a past day everything shows as before (body.hx-past).
+     Buttons here use the app's own paths: water is logged with addQuickWater, a to-do is ticked by the to-do list's own
+     .td-check handler, and the rest open the same sheets. -->
+<style id="home-next-css">
+  body.hx-home, body.hx-water { --sx-bg: #ecedee; --sx-card: #ffffff; --sx-ink: #111111; --sx-sub: #6e6f73; --sx-line: rgba(17,17,17,0.08); --sx-warm: #b4552d; --sx-warm-bg: #f6e6dc; }
+  body.hx-home, body.hx-water { background: var(--sx-bg); }
+  /* the scenery steps back on Home and Water; History keeps it */
+  body.hx-home #main-screen, body.hx-water #main-screen { min-height: 0; background: var(--sx-bg); --cream: #ffffff; --forest: #111111; --ink: #111111; --moss: #6e6f73; --mist: rgba(17,17,17,0.06); --head: #111111; --head-sub: #6e6f73; --head-bg: #ffffff; --head-line: rgba(17,17,17,0.1); }
+  body.hx-home #main-screen > .hm-bg, body.hx-home #main-screen > .theme-bg, body.hx-home #main-screen > .theme-end,
+  body.hx-water #main-screen > .hm-bg, body.hx-water #main-screen > .theme-bg, body.hx-water #main-screen > .theme-end { display: none !important; }
+  body.hx-home #main-screen .sky, body.hx-water #main-screen .sky { background: none !important; min-height: 0 !important; }
+  body.hx-home #main-screen .sky::before, body.hx-water #main-screen .sky::before { display: none; }
+  body.hx-home #main-screen .sky > .forest, body.hx-water #main-screen .sky > .forest, body.hx-home #main-screen .sky-fx, body.hx-water #main-screen .sky-fx { display: none !important; }
+  body.hx-home #main-screen .top h1, body.hx-home #main-screen .top .top-sub, body.hx-home #main-screen .top .clock,
+  body.hx-water #main-screen .top h1, body.hx-water #main-screen .top .top-sub, body.hx-water #main-screen .top .clock { display: none; }
+  body.hx-home #main-screen .top, body.hx-water #main-screen .top { min-height: 58px; padding: 14px 0 0; }
+  body.hx-home #main-screen .tray-btn, body.hx-water #main-screen .tray-btn { background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.hx-home #main-screen .tray-btn svg, body.hx-water #main-screen .tray-btn svg { fill: var(--sx-ink); stroke: var(--sx-ink); }
+  body.hx-home #main-screen .icon-btn, body.hx-water #main-screen .icon-btn { background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.hx-home #main-screen .icon-btn svg, body.hx-water #main-screen .icon-btn svg { stroke: var(--sx-ink); }
+  body.hx-home #main-screen .ground, body.hx-water #main-screen .ground { background: none !important; padding-top: 0; }
+  body.hx-home #main-screen .ground-fx, body.hx-water #main-screen .ground-fx { display: none; }
+  body.hx-home .edge-blur, body.hx-water .edge-blur { --eb-tint: rgba(236,237,238,0.92); }
+  /* what shows where */
+  body.hx-home #main-screen .hx-water-only, body.hx-home #shore { display: none !important; }
+  body.hx-water #main-screen .ground .container > :not(.hx-water-only):not(#hx-wtitle) { display: none !important; }
+  #hx, #hx-wtitle { display: none; }
+  body.hx-home #hx { display: block; }
+  body.hx-water #hx-wtitle { display: block; }
+  body.hx-home #main-screen #proverb { display: none !important; }
+  /* cards on Home and Water: white, soft, round */
+  body.hx-home #main-screen .todo-card, body.hx-home #main-screen .morning, body.hx-home #main-screen .todo-strip, body.hx-home #main-screen .nudge,
+  body.hx-home #main-screen .card, body.hx-home #main-screen .wk-card, body.hx-water #main-screen .wp2-card, body.hx-water #main-screen .wp-tl, body.hx-water #main-screen .wt-card {
+    background: var(--sx-card) !important; color: var(--sx-ink); border: 0 !important; border-radius: 28px !important; box-shadow: 0 1px 2px rgba(17,17,17,0.04) !important; }
+  body.hx-home #main-screen .act { border-radius: 999px; background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); box-shadow: none; }
+  body.hx-home #main-screen .act.primary { background: var(--sx-ink); color: #fff; border-color: var(--sx-ink); }
+  body.hx-home #main-screen .act svg { stroke: currentColor; }
+  body.hx-home .bottom-bar.in-flow .bottom-inner { background: transparent; box-shadow: none; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.hx-home .bottom-bar.in-flow .btn-primary { background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); border-radius: 999px; }
+  body.hx-home .bottom-bar.in-flow .btn-secondary { background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); border-radius: 999px; }
+  body.hx-home .bottom-bar.in-flow svg { stroke: currentColor; }
+  /* the tab bar in the same look */
+  body.hx-home .tabbar-in, body.hx-water .tabbar-in { background: rgba(255,255,255,0.96) !important; border: 1px solid var(--sx-line) !important; box-shadow: 0 8px 26px rgba(17,17,17,0.10) !important; }
+  body.hx-home .tab, body.hx-water .tab { color: #9a9b9f !important; }
+  body.hx-home .tab.on, body.hx-water .tab.on { color: var(--sx-ink) !important; }
+  body.hx-home .tab-add, body.hx-water .tab-add { background: var(--sx-ink) !important; color: #fff !important; }
+  body.hx-home .tab:focus-visible, body.hx-water .tab:focus-visible { outline-color: var(--sx-ink); }
+
+  /* ---- the new top of Home ---- */
+  .hx { color: var(--sx-ink); padding: 0 0 6px; }
+  .hx-lab { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 0 0 8px; }
+  .hx-prov { margin: -46px 56px 22px 0; }
+  .hx-prov p { margin: 0; font-family: var(--display, Georgia, serif); font-style: italic; font-size: 19px; line-height: 1.35; color: var(--sx-ink); }
+  .hx-hi { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 0 0 16px; }
+  .hx-urg { display: flex; align-items: center; gap: 12px; background: var(--sx-warm-bg); color: var(--sx-warm); border-radius: 22px; padding: 12px 14px 12px 16px; margin: 0 0 10px; }
+  .hx-urg .hx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sx-warm); flex: none; }
+  .hx-urg .hx-t { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .hx-urg .hx-t small { display: block; font-weight: 500; opacity: .8; }
+  .hx-card { background: var(--sx-card); border-radius: 28px; padding: 20px 20px 18px; margin: 0 0 14px; box-shadow: 0 1px 2px rgba(17,17,17,0.04); }
+  .hx-next .hx-when { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; }
+  .hx-next .hx-time { font-size: 15px; font-weight: 700; }
+  .hx-next .hx-in { font-size: 13px; color: var(--sx-sub); }
+  .hx-next .hx-what { font-size: 26px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; margin: 0 0 4px; }
+  .hx-next .hx-sub { font-size: 14px; color: var(--sx-sub); margin: 0 0 16px; }
+  .hx-pill { appearance: none; border: 0; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--sx-ink); color: #fff; font: 700 15px/1 inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 160ms ease; }
+  .hx-pill:active { transform: scale(.97); }
+  .hx-pill.ghost { background: transparent; color: var(--sx-ink); border: 1px solid var(--sx-line); }
+  .hx-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hx-later { padding: 16px 8px 8px 18px; }
+  .hx-later .hx-lab { margin-left: 2px; }
+  .hx-list { list-style: none; margin: 0; padding: 0; }
+  .hx-row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--sx-line); padding-right: 6px; }
+  .hx-row:first-child { border-top: 0; }
+  .hx-row .hx-rt { width: 64px; flex: none; font-size: 13px; font-weight: 700; color: var(--sx-sub); }
+  .hx-row .hx-rx { flex: 1; font-size: 15px; line-height: 1.3; }
+  .hx-row .hx-rx small { display: block; font-size: 12px; color: var(--sx-sub); }
+  .hx-row .td-check::before { border-color: rgba(17,17,17,0.35); }
+  .hx-row .td-check svg { stroke: #fff; }
+  .hx-row .hx-ic { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--sx-sub); }
+  .hx-row .hx-ic svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hx-more { appearance: none; border: 0; background: none; color: var(--sx-ink); font: 600 14px/1 inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 2px; cursor: pointer; }
+  .hx-set { text-align: left; }
+  .hx-set .hx-what { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
+  .hx-sec { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 22px 2px 10px; }
+  #hx-wtitle { color: var(--sx-ink); margin: -46px 56px 18px 0; }
+  #hx-wtitle .hx-hi { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .hx-pill { transition: none; } }
+</style>
+<script id="home-next">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var B = document.body;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var mode = 'home';
+  var nowMin = function () { var d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return m < 240 ? m + 1440 : m; };
+  var toMin = function (t) { if (!/^\d{1,2}:\d{2}$/.test(t || '')) return null; var p = t.split(':'), m = +p[0] * 60 + +p[1]; return m < 240 ? m + 1440 : m; };
+  var clock = function (m) { m = Math.round(m) % 1440; var h = Math.floor(m / 60), mi = m % 60; return (h % 12 || 12) + ':' + String(mi).padStart(2, '0') + ' ' + (h < 12 ? 'am' : 'pm'); };
+  var inWords = function (d) { d = Math.round(d); if (d <= 0) return 'now'; if (d < 60) return 'in ' + d + ' min'; var h = Math.floor(d / 60), r = d % 60; return 'in ' + h + ' h' + (r ? ' ' + r + ' min' : ''); };
+  var today = function () { return typeof getTodayKey === 'function' ? getTodayKey() : ''; };
+  var past = function () { return typeof viewingPastDay !== 'undefined' && !!viewingPastDay; };
+  var cup = function (ml) { try { return window.__wp && window.__wp.sipText ? window.__wp.sipText(ml) : ''; } catch (e) { return ''; } };
+  var IC = {
+    drop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s-6 6.6-6 10.9A6 6 0 0 0 18 14.4C18 10.1 12 3.5 12 3.5z"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'
+  };
+
+  // Everything that is still to come today, in time order. Water comes from the water plan, to-dos and reminders from settings.
+  function items() {
+    var out = [], now = nowMin(), key = today(), P = null;
+    try { P = window.__wp2ui && window.__wp2ui.plan ? window.__wp2ui.plan() : null; } catch (e) { P = null; }
+    if (P && P.next) out.push({ kind: 'water', at: P.next.now ? now : P.next.at, ml: P.next.ml, due: !!P.next.now, first: true });
+    if (P && P.slots) P.slots.filter(function (s) { return s.state !== 'past' && s.planned > 0 && !(P.next && P.next.i === s.i); })
+      .forEach(function (s) { out.push({ kind: 'water', at: s.start, ml: s.planned }); });
+    var late = [];
+    try {
+      (SETTINGS.todos || []).filter(function (t) { return t && !t.done && t.due && t.due <= key; }).forEach(function (t) {
+        var m = toMin(t.time);
+        if (t.due < key) late.push({ kind: 'todo', id: t.id, text: t.text, why: 'from an earlier day' });
+        else if (m === null) out.push({ kind: 'todo', id: t.id, text: t.text, at: null });
+        else if (m < now) late.push({ kind: 'todo', id: t.id, text: t.text, why: 'was due at ' + clock(m) });
+        else out.push({ kind: 'todo', id: t.id, text: t.text, at: m });
+      });
+    } catch (e) {}
+    try { ((SETTINGS.reminders && SETTINGS.reminders.custom) || []).filter(function (r) { return r && r.on !== false; }).forEach(function (r) { var m = toMin(r.time); if (m !== null && m >= now) out.push({ kind: 'rem', text: r.label || 'Reminder', at: m }); }); } catch (e) {}
+    var timed = out.filter(function (x) { return x.at !== null; }).sort(function (a, b) { return a.at - b.at || (a.kind === 'water' ? -1 : 1); });
+    var open = out.filter(function (x) { return x.at === null; });
+    return { timed: timed, open: open, late: late, P: P };
+  }
+
+  function greet() { var h = new Date().getHours(); return h < 4 ? 'good night.' : h < 12 ? 'good morning.' : h < 17 ? 'good afternoon.' : h < 21 ? 'good evening.' : 'good night.'; }
+  function what(x) { return x.kind === 'water' ? 'drink ' + x.ml + ' ml' : x.kind === 'todo' ? x.text : x.text; }
+
+  function nextCard(x) {
+    var now = nowMin(), h = '<section class="hx-card hx-next" aria-label="Next up"><p class="hx-lab">next up.</p>';
+    h += '<div class="hx-when"><span class="hx-time">' + (x.due ? 'Due now' : clock(x.at)) + '</span>' + (x.due ? '' : '<span class="hx-in">' + inWords(x.at - now) + '</span>') + '</div>';
+    h += '<div class="hx-what">' + esc(what(x)) + '</div>';
+    if (x.kind === 'water') {
+      var c = cup(x.ml); h += '<div class="hx-sub">' + esc(c ? c.charAt(0).toUpperCase() + c.slice(1) : 'From your water plan') + '</div>';
+      h += '<div class="hx-acts"><button type="button" class="hx-pill" data-hx="log" data-ml="' + x.ml + '">' + IC.drop.replace('<svg', '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"') + 'Log ' + x.ml + ' ml</button>' +
+        '<button type="button" class="hx-pill ghost" data-hx="water">Water plan</button></div>';
+    } else if (x.kind === 'todo') {
+      h += '<div class="hx-sub">To-do</div><div class="hx-acts" data-id="' + esc(x.id) + '"><button type="button" class="hx-pill td-check-like" data-hx="done" data-id="' + esc(x.id) + '">Mark done</button>' +
+        '<button type="button" class="hx-pill ghost" data-hx="todos">To-do list</button></div>';
+    } else h += '<div class="hx-sub">Reminder</div>';
+    return h + '</section>';
+  }
+  function row(x) {
+    var t = x.at === null ? 'any time' : clock(x.at);
+    if (x.kind === 'todo') return '<li class="hx-row" data-id="' + esc(x.id) + '"><span class="hx-rt">' + t + '</span><span class="hx-rx">' + esc(x.text) + '<small>To-do</small></span><button class="td-check" type="button" aria-label="Mark done: ' + esc(x.text) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>';
+    return '<li class="hx-row"><span class="hx-rt">' + t + '</span><span class="hx-rx">' + esc(what(x)) + '<small>' + (x.kind === 'water' ? 'Water plan' : 'Reminder') + '</small></span><span class="hx-ic">' + (x.kind === 'water' ? IC.drop : IC.bell) + '</span></li>';
+  }
+
+  var last = '';
+  function draw() {
+    var root = $('hx'); if (!root) return;
+    if (mode !== 'home' || past()) return;
+    var I = items(), h = '';
+    var pv = $('proverb-text'), prov = pv ? pv.textContent.trim() : '';
+    h += '<div class="hx-prov"><p class="hx-lab">proverb of the day</p><p id="hx-proverb">' + esc(prov) + '</p></div>';
+    h += '<h2 class="hx-hi">' + greet() + '</h2>';
+    I.late.forEach(function (x) { h += '<div class="hx-urg" role="status" data-id="' + esc(x.id) + '"><i class="hx-dot"></i><span class="hx-t">' + esc(x.text) + '<small>' + esc(x.why) + '</small></span><button type="button" class="hx-pill ghost" data-hx="done" data-id="' + esc(x.id) + '" style="min-height:40px;padding:0 14px;border-color:rgba(180,85,45,.35);color:inherit">Done</button></div>'; });
+    var first = I.timed[0] || I.open[0] || null;
+    if (first) h += nextCard(first);
+    else h += '<section class="hx-card hx-set" aria-label="Next up"><p class="hx-lab">next up.</p><div class="hx-what">all set.</div><div class="hx-sub">Nothing else is planned for today.</div></section>';
+    var rest = I.timed.concat(I.open).filter(function (x) { return x !== first; });
+    if (rest.length) {
+      h += '<section class="hx-card hx-later" aria-label="Later today"><p class="hx-lab">later today.</p><ul class="hx-list">' + rest.slice(0, 6).map(row).join('') + '</ul>' +
+        (rest.length > 6 ? '<button type="button" class="hx-more" data-hx="day">See all ' + rest.length + '</button>' : '') + '</section>';
+    }
+    if (h !== last) { root.innerHTML = h; last = h; }
+  }
+
+  // Which tab shows on the page. Past days show everything as before.
+  function apply() {
+    var p = past();
+    B.classList.toggle('hx-past', p);
+    B.classList.toggle('hx-home', !p && mode === 'home');
+    B.classList.toggle('hx-water', !p && mode === 'water');
+    if (window.__tabs && window.__tabs.mark && !(document.getElementById('history-screen') || {}).classList.contains('active')) window.__tabs.mark(p ? 'home' : mode);
+  }
+  function setMode(m) {
+    var was = mode; mode = m === 'water' ? 'water' : 'home'; apply(); draw();
+    if (was !== mode) {
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+      try { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); } catch (e) {}
+    }
+  }
+
+  // Mark the water things so they show under Water. Some cards are added later by other parts of the app.
+  function tag() {
+    ['tank', 'wp-tl', 'wp2-plan', 'wp2-sig'].forEach(function (id) { var e = $(id); if (e) e.classList.add('hx-water-only'); });
+    var w = $('wt-open'); if (w) { var c = w; while (c.parentElement && !c.parentElement.classList.contains('container')) c = c.parentElement; if (c.parentElement) c.classList.add('hx-water-only'); }
+  }
+
+  function mount() {
+    var box = document.querySelector('#main-screen .ground > .container'); if (!box || $('hx')) return;
+    var hx = document.createElement('div'); hx.id = 'hx'; hx.className = 'hx';
+    var wt = document.createElement('div'); wt.id = 'hx-wtitle'; wt.innerHTML = '<p class="hx-lab">water</p><h2 class="hx-hi">today’s water.</h2>';
+    box.insertBefore(wt, box.firstChild); box.insertBefore(hx, box.firstChild);
+    tag(); apply(); draw();
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#hx [data-hx]'); if (!b) return;
+    var a = b.dataset.hx;
+    if (a === 'log') { var ml = +b.dataset.ml; if (ml > 0 && typeof addQuickWater === 'function') addQuickWater(ml); }
+    else if (a === 'water') { if (window.__tabs && window.__tabs.go) window.__tabs.go('water'); else setMode('water'); }
+    else if (a === 'todos') { if (window.__todoOpen) window.__todoOpen(); else { var s = $('todo-strip'); if (s) s.click(); } }
+    else if (a === 'done') {
+      // tick it the way the to-do list does: its own handler finds .td-check inside [data-id]
+      var id = b.dataset.id, host = document.createElement('div'); host.setAttribute('data-id', id); host.hidden = true;
+      var ck = document.createElement('button'); ck.className = 'td-check'; ck.type = 'button'; host.appendChild(ck); document.body.appendChild(host);
+      ck.click(); setTimeout(function () { host.remove(); }, 50);
+      setTimeout(draw, 700);
+    }
+    else if (a === 'day') { var w2 = $('wp-tl'); if (w2) w2.click(); }
+  });
+
+  window.__hx = { mode: function () { return mode; }, setMode: setMode, draw: draw, items: items, apply: apply };
+  function boot() {
+    mount();
+    var rm = window.renderMain;
+    if (typeof rm === 'function' && !rm.__hx) { var w = function () { var r = rm.apply(this, arguments); try { tag(); apply(); draw(); } catch (e) {} return r; }; w.__hx = true; window.renderMain = w; }
+    if (window.MutationObserver) { var box = document.querySelector('#main-screen .ground > .container'); if (box) new MutationObserver(function () { tag(); }).observe(box, { childList: true }); }
+    setInterval(function () { try { apply(); draw(); } catch (e) {} }, 30000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { apply(); draw(); } });
+    var _t = window.__todoRender; if (typeof _t === 'function') window.__todoRender = function () { var r = _t.apply(this, arguments); try { draw(); } catch (e) {} return r; };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); }); else setTimeout(boot, 0);
+  window.addEventListener('load', function () { setTimeout(function () { tag(); apply(); draw(); }, 400); });
 })();
 </script>
 
