@@ -69,13 +69,13 @@ async function scrollThrough(pg) {
 }
 
 // Text checks on what is in the window right now.
-const TEXT_CHECK = () => {
+const TEXT_CHECK = (rootIds) => {
   const out = [];
   const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   const mix = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
   const name = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
-  const roots = [document.getElementById('main-screen'), document.getElementById('tabbar')].filter(Boolean);
+  const roots = (rootIds || ['main-screen', 'tabbar']).map(id => document.getElementById(id)).filter(Boolean);
   const els = [];
   roots.forEach(r => r.querySelectorAll('*').forEach(e => { if (Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.trim().length > 1)) els.push(e); }));
   els.forEach(e => {
@@ -161,8 +161,8 @@ const WRITES = /^(log|done|mark done|\+\d|add \d|\d+ ?ml|undo)|tick|delete|remov
     A.scoped[th] = await pg.evaluate(() => window.__hx && window.__hx.scoped ? window.__hx.scoped() : -1);
     if (tray) {
       await pg.evaluate(() => document.querySelector('#tabbar .tab[data-tab="settings"]').click()); await pg.waitForTimeout(500);
-      A.text.push(...(await pg.evaluate(TEXT_CHECK)).map(x => Object.assign(x, { where: tag, at: 'top' })));
-      const hid = await pg.evaluate(() => Array.from(document.querySelectorAll('#set-quick .sq-tile, #hx-bell')).filter(b => { const r = b.getBoundingClientRect(); if (r.width < 2 || getComputedStyle(b).display === 'none' || r.top > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (t === b || b.contains(t))); }).map(b => b.textContent.trim() || b.id));
+      A.text.push(...(await pg.evaluate(TEXT_CHECK, ['settings-modal', 'tabbar'])).map(x => Object.assign(x, { where: tag, at: 'top' }))); // the page covers Home on purpose, so check the page itself
+      const hid = await pg.evaluate(() => Array.from(document.querySelectorAll('#set-quick .sq-tile')).filter(b => { const r = b.getBoundingClientRect(); if (r.width < 2 || getComputedStyle(b).display === 'none' || r.top > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(t && (t === b || b.contains(t))); }).map(b => b.textContent.trim() || b.id));
       hid.forEach(h => A.text.push({ kind: 'covered', el: 'settings tile', text: h, by: 'something on top', where: tag, at: 'top' }));
       await pg.screenshot({ path: path.join(OUT, 'shots', tag + '-top.jpg'), type: 'jpeg', quality: 75 });
     } else {

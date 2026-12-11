@@ -31,19 +31,15 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
 (async () => {
   const b = await chromium.launch();
 
-  // ---- mascot drawing ----
+  // ---- the AI mark (replaces the water drop) ----
   {
     const pg = await open(b, 'forest');
-    const m = await pg.evaluate(() => ({ svg: window.__ai4.mascot, len: new Blob([window.__ai4.mascot]).size, home: !!document.querySelector('#open-chat-btn .mini-mascot svg'), old: !!document.querySelector('#open-chat-btn svg path[d^="M4.5 5.5"]') }));
-    ok(m.len < 3000, 'mascot SVG is under 3 KB (' + m.len + ' bytes)', String(m.len));
-    ['#4F9DB8', '#A9D4E3', '#2F3E2F', '#EF9F27'].forEach(c => ok(m.svg.indexOf(c) >= 0, 'mascot uses colour ' + c));
-    const cx = [...m.svg.matchAll(/class="ms-eye" cx="(\d+)"/g)].map(x => +x[1]);
-    ok(cx.length === 2 && cx[0] + cx[1] === 100, 'eyes are symmetric around the centre line', cx.join());
-    ok(m.svg.indexOf('M50 8C50 8 22 40 22 62a28 28 0 0 0 56 0C78 40 50 8 50 8z') >= 0 && !/<(image|use)\b/.test(m.svg) && !/href=/.test(m.svg), 'body is a symmetric drawn path, no image files');
-    ok(m.home && !m.old, 'Home "Talk to AI" button has the mascot icon');
+    const m = await pg.evaluate(() => ({ home: !!document.querySelector('#open-chat-btn .ai-mark.mini'), old: !!document.querySelector('#open-chat-btn .mascot'), page: !!document.querySelector('#ai-mascot-wrap .ai-mark'), img: !!document.querySelector('.ai-mark img, .ai-mark use') }));
+    ok(m.home && !m.old, 'Home "Talk to AI" button has the new AI mark, not the water drop', JSON.stringify(m));
+    ok(m.page && !m.img, 'the AI page has the new mark, drawn in code with no image files', JSON.stringify(m));
     const sz = await pg.$eval('#home-mascot', e => e.getBoundingClientRect().width);
-    ok(sz <= 28, 'the Home mascot icon is small (' + sz + ' px)');
-    ok(await pg.evaluate(() => !document.querySelector('#open-chat-btn .mascot').parentElement.classList.contains('m-happy') && getComputedStyle(document.querySelector('#open-chat-btn .ms-breath')).animationName === 'none'), 'the Home mascot is still');
+    ok(sz <= 28, 'the Home mark is small (' + sz + ' px)');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#home-mascot .am-ring')).animationName === 'none'), 'the Home mark is still');
     await pg.context().close();
   }
 
@@ -66,7 +62,17 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
       ok(c !== null && c >= 4.5, th + ': contrast of ' + name + ' is ' + (c && c.toFixed(1)) + ' (need 4.5)', String(c));
     }
     const bubbleBg = await pg.evaluate(() => [getComputedStyle(document.querySelector('.bubble.ai')).backgroundColor, getComputedStyle(document.querySelector('.bubble.user')).backgroundColor]);
-    if (th === 'forest') ok(bubbleBg[0] === 'rgb(255, 255, 255)' && bubbleBg[1] === 'rgb(64, 81, 59)', 'forest: assistant bubbles white, user bubbles dark green', bubbleBg.join(' / '));
+    ok(bubbleBg[0] === 'rgb(28, 29, 34)' && bubbleBg[1] === 'rgb(255, 255, 255)', th + ': dark look, assistant bubbles dark, user bubbles white', bubbleBg.join(' / '));
+    if (th === 'forest') {
+      await pg.evaluate(() => { SETTINGS.aiLook = 'light'; window.__aiV2.look(); });
+      const lb = await pg.evaluate(() => [getComputedStyle(document.querySelector('.bubble.ai')).backgroundColor, getComputedStyle(document.querySelector('.bubble.user')).backgroundColor]);
+      ok(lb[0] === 'rgb(255, 255, 255)' && lb[1] === 'rgb(64, 81, 59)', 'forest light look: assistant bubbles white, user bubbles dark green', lb.join(' / '));
+      for (const [sel, name] of [['.bubble.ai', 'assistant bubble'], ['.bubble.user', 'user bubble'], ['.ai-chip', 'suggested chip']]) {
+        const c = await pg.evaluate('(' + CONTRAST + ')(' + JSON.stringify(sel) + ')');
+        ok(c !== null && c >= 4.5, 'forest light look: contrast of ' + name + ' is ' + (c && c.toFixed(1)), String(c));
+      }
+      await pg.evaluate(() => { SETTINGS.aiLook = 'dark'; window.__aiV2.look(); });
+    }
     ok(pg.errs.length === 0, th + ': no page errors', pg.errs.join('|'));
     await pg.context().close();
   }
@@ -119,24 +125,42 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
     const pg = await open(b, 'forest'); await openChat(pg);
     const cls = () => pg.$eval('#ai-mascot-wrap', e => e.className);
     ok(/m-idle/.test(await cls()), 'mascot starts idle');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-breath')).animationName) === 'msBreath', 'idle: breathing animation runs');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-eye')).animationName) === 'msBlink', 'idle: blink animation runs');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .am-ring')).animationName) === 'amSpin', 'idle: the ring turns slowly');
     await pg.evaluate(() => { window.__aiServer = () => new Promise(r => setTimeout(() => r({ text: JSON.stringify({ reply: 'ok', action: 'propose', entries: [{ text: 'poha', category: 'food', time: '08:00', day: 'today' }], todos: [], reminders: [] }) }), 1200)); const i = document.getElementById('chat-input'); i.value = 'had a long walk this morning and then felt great'; sendChat(); });
     await pg.waitForTimeout(300);
     ok(/m-think/.test(await cls()), 'thinking: mascot shows the thinking mood while waiting for the server');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-sway')).animationName) === 'msSway' && await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-dots circle')).animationName) === 'msDot', 'thinking: sway and dot pulse run');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .am-ring')).animationDuration) === '1.1s', 'thinking: the ring turns fast');
     ok(await pg.$eval('#ai-status-line', e => e.textContent) === 'Thinking...', 'thinking: status line says so');
     await pg.waitForTimeout(1500);
     ok(/m-idle/.test(await cls()), 'back to idle when the answer arrives');
     await pg.click('#chat-log .prop-btn.add'); await pg.waitForTimeout(250);
     ok(/m-happy/.test(await cls()), 'happy: after Add');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-jump')).animationName) === 'msJump' && await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .spk')).animationName) === 'msSpark', 'happy: one jump and the sparkles run');
-    ok(await pg.evaluate(() => document.querySelectorAll('#ai-mascot-wrap .spk').length) === 3, 'happy: three sparkles');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ai-mark')).animationName) === 'amPop', 'happy: the mark pops');
+    ok(await pg.evaluate(() => document.querySelectorAll('.glim').length) > 0, 'happy: sparkles fly out');
     await pg.waitForTimeout(1800);
     ok(/m-idle/.test(await cls()), 'happy goes back to idle by itself');
     // re-opening the page must not replay the happy mood for old cards
     await pg.evaluate(() => { document.getElementById('chat-close-btn').click(); document.getElementById('open-chat-btn').click(); });
     await pg.waitForTimeout(300); ok(/m-idle/.test(await cls()), 'reopening does not replay happy');
+    await pg.context().close();
+  }
+
+  // ---- starter ideas and AI settings ----
+  {
+    const pg = await open(b, 'forest'); await openChat(pg);
+    const st = await pg.$$eval('#chat-log .ai-start button', a => a.map(x => { const r = x.getBoundingClientRect(); return [x.textContent, Math.round(r.width), Math.round(r.height)]; }));
+    ok(st.length === 4 && st.every(x => x[1] >= 44 && x[2] >= 44), 'empty chat shows 4 starter ideas, each at least 44 px', JSON.stringify(st));
+    await pg.evaluate(() => { window.__aiServer = async () => ({ text: JSON.stringify({ reply: 'ok', action: 'propose', entries: [], todos: [{ text: 'Drink water every day', when: 'today' }], reminders: [] }) }); });
+    await pg.click('#chat-log .ai-start button[data-start="1"]'); await pg.waitForTimeout(500);
+    ok(await pg.evaluate(() => chatHistory.some(m => m.role === 'user' && /daily routine/i.test(m.text))) && !(await pg.$('#chat-log .ai-start')), 'Daily routine sends a message and the ideas go away');
+    await pg.evaluate(() => { document.getElementById('chat-close-btn').click(); document.getElementById('ai-modal').classList.add('open'); window.__aiV2.drawSettings(); });
+    const s = await pg.evaluate(() => ({ look: document.querySelectorAll('#ai-more [data-ai-look]').length, sw: document.querySelectorAll('#ai-more input[type=checkbox]').length }));
+    ok(s.look === 2 && s.sw === 6, 'AI settings: Look (Dark, Light) and 6 switches', JSON.stringify(s));
+    await pg.click('#ai-more [data-ai-look="light"]');
+    ok(await pg.evaluate(() => SETTINGS.aiLook === 'light' && document.body.classList.contains('ai-light')), 'Look: Light switches the AI page to the light look');
+    await pg.click('#ai-more label:has(#ai-set-ck-sleep)');
+    ok(await pg.evaluate(() => SETTINGS.checkinSlots.sleep === false), 'turning off the before-sleep check-in is saved');
+    ok(pg.errs.length === 0, 'starter ideas and settings: no page errors', pg.errs.join('|'));
     await pg.context().close();
   }
 
@@ -199,7 +223,7 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
     await pg.waitForTimeout(300);
     const an = await pg.evaluate(() => [...document.querySelectorAll('#ai-mascot-wrap *')].map(e => getComputedStyle(e).animationName).filter(n => n !== 'none'));
     ok(an.length === 0, 'reduced motion: no mascot animation while thinking', an.join());
-    ok(/m-think/.test(await pg.$eval('#ai-mascot-wrap', e => e.className)) && await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-dots circle')).opacity) === '1', 'reduced motion: thinking is shown with still dots');
+    ok(/m-think/.test(await pg.$eval('#ai-mascot-wrap', e => e.className)) && await pg.$eval('#ai-status-line', e => e.textContent) === 'Thinking...', 'reduced motion: thinking is still shown, in words');
     await pg.waitForTimeout(1700);
     await pg.evaluate(() => { const w = SETTINGS.wp2 = SETTINGS.wp2 || {}; w.on = true; SETTINGS.profile = Object.assign({ wake: '06:30', bed: '22:30' }, SETTINGS.profile || {}); saveSettings(); window.__wp2ui.openCheckin(); });
     await pg.waitForTimeout(300); await pg.click('#wp2-ci .wp2-cards button[data-v="1"]'); await pg.waitForTimeout(260);
