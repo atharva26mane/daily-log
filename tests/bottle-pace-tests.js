@@ -40,7 +40,7 @@ async function open(b, w) {
     T('Done ticks the step off', d1 === 1, d1);
     T('Done does not log water by itself', await pg.evaluate(() => (allData['2026-12-11'] || []).filter(e => e.cat === 'water').length === 0));
     // fall behind: 50 minutes later several steps are due, Done covers them
-    await pg.clock.runFor(50 * 60000);
+    await pg.clock.fastForward(50 * 60000); await pg.clock.runFor(500);
     const due = await pg.evaluate(() => window.__bottlePace.state().dueN);
     T('after 50 minutes more than one step is due', due >= 2, due);
     await pg.evaluate(() => window.__bottlePace.tick());
