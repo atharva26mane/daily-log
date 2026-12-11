@@ -34,7 +34,8 @@ async function open(b, w) {
     const sch = await pg.evaluate(() => window.__buildSchedule().filter(x => /^bp/.test(x.tag)).length);
     T('each step still to come gets its own alert', sch === s.n - 1, sch);
     T('water plan alerts pause while the bottle is open', await pg.evaluate(() => window.__buildSchedule().every(x => !/^water|^wp/.test(x.tag))));
-    await pg.click('#bt-pace [data-bp="tick"]');
+    await pg.click('#hx [data-hx="bstep"]'); // Done on Home's next-up card
+
     const d1 = await pg.evaluate(() => window.__bottlePace.state().o.done);
     T('Done ticks the step off', d1 === 1, d1);
     T('Done does not log water by itself', await pg.evaluate(() => (allData['2026-12-11'] || []).filter(e => e.cat === 'water').length === 0));
@@ -46,6 +47,7 @@ async function open(b, w) {
     T('one Done catches up all the due steps', await pg.evaluate(() => window.__bottlePace.state().dueN === 0));
     // pick a finish-in time
     await pg.evaluate(() => window.__bottlePace.draw());
+    await pg.evaluate(() => window.__hx.setMode('water'));
     await pg.click('#bt-pace [data-bp-by="180"]');
     const s3 = await pg.evaluate(() => { const x = window.__bottlePace.state(); return { mins: (x.o.by - x.o.start) / 60000, auto: x.o.byAuto, on: document.querySelector('#bt-pace [data-bp-by].on').dataset.bpBy, sum: x.st.reduce((a, y) => a + y.ml, 0) }; });
     T('Finish in 3 h moves the finish-by time and still adds up to 750 ml', s3.mins === 180 && !s3.auto && s3.on === '180' && s3.sum === 750, s3);
