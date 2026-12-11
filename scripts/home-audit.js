@@ -151,13 +151,14 @@ const WRITES = /^(log|done|mark done|\+\d|add \d|\d+ ?ml|undo)|tick|delete|remov
 
 (async () => {
   const b = await chromium.launch();
-  const A = { when: WHEN.toString(), text: [], taps: [], errors: [] };
+  const A = { when: WHEN.toString(), text: [], taps: [], errors: [], scoped: {} };
   let n = 0;
   // 1. Text: every theme, Home and Water, menu shut and open
   for (const th of THEMES) for (const md of ['home', 'water']) for (const tray of [false, true]) {
     const pg = await open(b, th);
     await go(pg, md); await pg.waitForTimeout(500);
     const tag = th + '-' + md + (tray ? '-menu' : '');
+    A.scoped[th] = await pg.evaluate(() => window.__hx && window.__hx.scoped ? window.__hx.scoped() : -1);
     if (tray) {
       await pg.evaluate(() => { const t = document.getElementById('tray-btn'); if (t) t.click(); }); await pg.waitForTimeout(450);
       A.text.push(...(await pg.evaluate(TEXT_CHECK)).map(x => Object.assign(x, { where: tag, at: 'top' })));
@@ -182,19 +183,33 @@ const WRITES = /^(log|done|mark done|\+\d|add \d|\d+ ?ml|undo)|tick|delete|remov
       pg = await open(b, 'forest'); await go(pg, md); await pg.waitForTimeout(400);
       const before = await pg.evaluate(SNAP);
       let err = '';
+      // the icon row lives under the ... menu: open it first, the way a person would
+      const inTray = await pg.evaluate(q => { const e = document.querySelector(q); return !!(e && e.closest('#today-actions')); }, c.sel);
+      if (inTray) { await pg.evaluate(() => document.getElementById('tray-btn').click()); await pg.waitForTimeout(450); }
       try {
         const h = pg.locator(c.sel).first();
         await h.scrollIntoViewIfNeeded({ timeout: 2000 });
         await pg.waitForTimeout(250);
         await h.click({ timeout: 2500 });
-      } catch (e) { err = String(e.message || e).split('\n')[0]; }
+      } catch (e) {
+        err = String(e.message || e).split('\n')[0];
+        // something that keeps moving (the crab) is never "still" for the robot: a plain tap is fine for it
+        if (/not stable|scrollIntoViewIfNeeded/.test(err)) { const ok = await pg.evaluate(q => { const e = document.querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); e.click(); return true; }, c.sel); if (ok) err = ''; }
+      }
       await pg.waitForTimeout(700);
       const after = await pg.evaluate(SNAP);
       const data = Object.keys(Object.assign({}, before.ls, after.ls)).filter(k => before.ls[k] !== after.ls[k]);
+      // which to-dos changed and how many entries were added or removed: one tap must touch one thing
+      const td = k => { try { return (JSON.parse(k || '{}').todos || []).reduce((m, t) => (m[t.id] = !!t.done, m), {}); } catch (e) { return {}; } };
+      const t0 = td(before.ls.daily_log_settings_v1), t1 = td(after.ls.daily_log_settings_v1);
+      const todosChanged = Object.keys(Object.assign({}, t0, t1)).filter(i => t0[i] !== t1[i]);
+      const cnt = k => { try { return Object.values(JSON.parse(k || '{}')).reduce((a, d) => a + (Array.isArray(d) ? d.length : 0), 0); } catch (e) { return 0; } };
+      const entriesDelta = cnt(after.ls.daily_log_data_v1) - cnt(before.ls.daily_log_data_v1);
       const cardsGone = before.cards.filter(x => !after.cards.includes(x)), cardsNew = after.cards.filter(x => !before.cards.includes(x));
       const t = { mode: md, sel: c.sel, label: c.label, err, opened: after.overlays.filter(x => !before.overlays.includes(x)), screens: after.screens, toast: after.toast, data, cardsGone, cardsNew, errors: pg.errs.slice() };
+      t.todosChanged = todosChanged; t.entriesDelta = entriesDelta;
       t.writesExpected = WRITES.test(c.label);
-      t.problem = (t.errors.length ? 'page error' : '') || (data.length && !t.writesExpected && !t.opened.length ? 'changed saved data without saying so' : '') || (err && !/intercepts pointer|outside of the viewport/.test(err) ? 'could not tap: ' + err : '') || (err ? 'something lies on top of it' : '');
+      t.problem = (t.errors.length ? 'page error' : '') || (data.length && !t.writesExpected && !t.opened.length ? 'changed saved data without saying so' : '') || (todosChanged.length > 1 ? 'one tap changed ' + todosChanged.length + ' to-dos' : '') || (Math.abs(entriesDelta) > 1 ? 'one tap changed ' + entriesDelta + ' entries' : '') || (err && !/intercepts pointer|outside of the viewport/.test(err) ? 'could not tap: ' + err : '') || (err ? 'something lies on top of it' : '');
       A.taps.push(t);
       if (++n % 10 === 0) console.log('tapped ' + n);
       await pg.context().close();
@@ -203,10 +218,10 @@ const WRITES = /^(log|done|mark done|\+\d|add \d|\d+ ?ml|undo)|tick|delete|remov
   await b.close();
   fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify(A, null, 1));
   const uniq = {}; A.text.forEach(x => { const k = x.kind + ' ' + x.el + ' ' + x.text; (uniq[k] = uniq[k] || Object.assign({ places: [] }, x)).places.push(x.where + '@' + x.at); });
-  const md = ['# Home and Water audit', '', 'Text problems: ' + Object.keys(uniq).length, ''];
+  const md = ['# Home and Water audit', '', 'Theme rules kept off Home and Water: ' + JSON.stringify(A.scoped), 'Text problems: ' + Object.keys(uniq).length, ''];
   Object.values(uniq).forEach(x => md.push('- ' + x.kind + ' | ' + x.el + ' | "' + x.text + '" | ' + (x.ratio ? x.ratio + ' (need ' + x.need + ') ' + x.fg + ' on ' + x.bg : x.by ? 'under ' + x.by : 'opacity ' + x.opacity) + ' | ' + x.places.slice(0, 6).join(', ') + (x.places.length > 6 ? ' +' + (x.places.length - 6) : '')));
   md.push('', 'Taps: ' + A.taps.length + ', problems: ' + A.taps.filter(t => t.problem).length, '');
-  A.taps.forEach(t => md.push((t.problem ? 'PROBLEM ' : 'ok      ') + t.mode + ' | ' + t.label + ' | opened ' + (t.opened.join('+') || '-') + ' | data ' + (t.data.join('+') || '-') + ' | cards -' + (t.cardsGone.join(',') || '') + ' +' + (t.cardsNew.join(',') || '') + (t.toast.length ? ' | toast ' + t.toast.join(' ') : '') + (t.problem ? ' | ' + t.problem : '')));
+  A.taps.forEach(t => md.push((t.problem ? 'PROBLEM ' : 'ok      ') + t.mode + ' | ' + t.label + ' | opened ' + (t.opened.join('+') || '-') + ' | data ' + (t.data.join('+') || '-') + (t.todosChanged.length ? ' todos ' + t.todosChanged.join(',') : '') + (t.entriesDelta ? ' entries ' + (t.entriesDelta > 0 ? '+' : '') + t.entriesDelta : '') + ' | cards -' + (t.cardsGone.join(',') || '') + ' +' + (t.cardsNew.join(',') || '') + (t.toast.length ? ' | toast ' + t.toast.join(' ') : '') + (t.problem ? ' | ' + t.problem : '')));
   md.push('', 'Page errors: ' + A.errors.length); A.errors.forEach(e => md.push('- ' + e));
   fs.writeFileSync(path.join(OUT, 'audit.md'), md.join('\n') + '\n');
   console.log(md.slice(0, 4).join('\n'));

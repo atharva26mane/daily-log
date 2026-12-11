@@ -2392,10 +2392,10 @@
      Buttons here use the app's own paths: water is logged with addQuickWater, a to-do is ticked by the to-do list's own
      .td-check handler, and the rest open the same sheets. -->
 <style id="home-next-css">
-  body.hx-home, body.hx-water { --sx-bg: #ecedee; --sx-card: #ffffff; --sx-ink: #111111; --sx-sub: #6e6f73; --sx-line: rgba(17,17,17,0.08); --sx-warm: #b4552d; --sx-warm-bg: #f6e6dc; }
+  body.hx-home, body.hx-water { --sx-bg: #ecedee; --sx-card: #ffffff; --sx-ink: #111111; --sx-sub: #5b5c60; --sx-line: rgba(17,17,17,0.08); --sx-warm: #8e3d1c; --sx-warm-bg: #f6e6dc; }
   body.hx-home, body.hx-water { background: var(--sx-bg); }
   /* the scenery steps back on Home and Water; History keeps it */
-  body.hx-home #main-screen, body.hx-water #main-screen { min-height: 0; background: var(--sx-bg); --cream: #ffffff; --forest: #111111; --ink: #111111; --moss: #6e6f73; --mist: rgba(17,17,17,0.06); --head: #111111; --head-sub: #6e6f73; --head-bg: #ffffff; --head-line: rgba(17,17,17,0.1); }
+  body.hx-home #main-screen, body.hx-water #main-screen { min-height: 0; background: var(--sx-bg); --cream: #ffffff; --forest: #111111; --ink: #111111; --moss: #5b5c60; --mist: rgba(17,17,17,0.06); --head: #111111; --head-sub: #5b5c60; --head-bg: #ffffff; --head-line: rgba(17,17,17,0.1); }
   body.hx-home #main-screen > .hm-bg, body.hx-home #main-screen > .theme-bg, body.hx-home #main-screen > .theme-end,
   body.hx-water #main-screen > .hm-bg, body.hx-water #main-screen > .theme-bg, body.hx-water #main-screen > .theme-end { display: none !important; }
   body.hx-home #main-screen .sky, body.hx-water #main-screen .sky { background: none !important; min-height: 0 !important; }
@@ -2431,7 +2431,7 @@
   body.hx-home .bottom-bar.in-flow svg { stroke: currentColor; }
   /* the tab bar in the same look */
   body.hx-home .tabbar-in, body.hx-water .tabbar-in { background: rgba(255,255,255,0.96) !important; border: 1px solid var(--sx-line) !important; box-shadow: 0 8px 26px rgba(17,17,17,0.10) !important; }
-  body.hx-home .tab, body.hx-water .tab { color: #9a9b9f !important; }
+  body.hx-home .tab, body.hx-water .tab { color: #6b6c70 !important; }
   body.hx-home .tab.on, body.hx-water .tab.on { color: var(--sx-ink) !important; }
   body.hx-home .tab-add, body.hx-water .tab-add { background: var(--sx-ink) !important; color: #fff !important; }
   body.hx-home .tab:focus-visible, body.hx-water .tab:focus-visible { outline-color: var(--sx-ink); }
@@ -2446,13 +2446,14 @@
   .hx-urg { display: flex; align-items: center; gap: 12px; background: var(--sx-warm-bg); color: var(--sx-warm); border-radius: 22px; padding: 12px 14px 12px 16px; margin: 0 0 10px; }
   .hx-urg .hx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sx-warm); flex: none; }
   .hx-urg .hx-t { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.3; }
-  .hx-urg .hx-t small { display: block; font-weight: 500; opacity: .8; }
+  .hx-urg .hx-t small { display: block; font-weight: 500; }
   .hx-card { background: var(--sx-card); border-radius: 28px; padding: 20px 20px 18px; margin: 0 0 14px; box-shadow: 0 1px 2px rgba(17,17,17,0.04); }
   .hx-next .hx-when { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; }
   .hx-next .hx-time { font-size: 15px; font-weight: 700; }
   .hx-next .hx-in { font-size: 13px; color: var(--sx-sub); }
   .hx-next .hx-what { font-size: 26px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; margin: 0 0 4px; }
   .hx-next .hx-sub { font-size: 14px; color: var(--sx-sub); margin: 0 0 16px; }
+  .hx-next .hx-sub:last-child { margin-bottom: 0; }
   .hx-pill { appearance: none; border: 0; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--sx-ink); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 160ms ease; }
   .hx-pill:active { transform: scale(.97); }
   .hx-pill.ghost { background: transparent; color: var(--sx-ink); border: 1px solid var(--sx-line); }
@@ -2475,6 +2476,15 @@
   .hx-sec { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 22px 2px 10px; }
   #hx-wtitle { color: var(--sx-ink); margin: -46px 56px 18px 0; }
   #hx-wtitle .hx-hi { margin: 0; }
+  /* parts that fade in on scroll always show on Home and Water; the cards there have their own rise-in */
+  body.hx-home #cards-container .card, body.hx-home #cards-container .more, body.hx-water #shore .shore-title, body.hx-water #shore .shore-sub, body.hx-water #shells .shell { opacity: 1 !important; transform: none !important; }
+  body.hx-water #main-screen .wp2-card .k { color: #2b5a70; }
+  /* the header is see-through here and sits over the proverb: only its buttons take taps */
+  body.hx-home #main-screen .top, body.hx-water #main-screen .top { pointer-events: none; }
+  body.hx-home #main-screen .top button, body.hx-home #main-screen .top a, body.hx-home #main-screen .top #today-actions,
+  body.hx-water #main-screen .top button, body.hx-water #main-screen .top a, body.hx-water #main-screen .top #today-actions { pointer-events: auto; }
+  body.hx-home #main-screen .top #today-actions:not(.x), body.hx-water #main-screen .top #today-actions:not(.x) { position: relative; z-index: 7; }
+  body:not(.tray-open).hx-home #main-screen .top #today-actions, body:not(.tray-open).hx-water #main-screen .top #today-actions { pointer-events: none; }
   /* the ... menu opens a row of icons under the header: the proverb and the Water title move down under it */
   body.tray-open .hx-prov, body.tray-open #hx-wtitle { margin-top: 10px; transition: margin 260ms cubic-bezier(.23,1,.32,1); }
   /* ---- motion: cards rise in when a tab opens, a finished item slides away, a logged drink pops ---- */
@@ -2584,7 +2594,8 @@
 
   // Which tab shows on the page. Past days show everything as before.
   function apply() {
-    var p = past();
+    var p = past(), main = $('main-screen'), on = !main || main.classList.contains('active');
+    if (!on) { B.classList.remove('hx-home', 'hx-water'); B.classList.toggle('hx-past', p); return; }
     B.classList.toggle('hx-past', p);
     B.classList.toggle('hx-home', !p && mode === 'home');
     B.classList.toggle('hx-water', !p && mode === 'water');
@@ -2642,9 +2653,36 @@
     else if (a === 'day') { var w2 = $('wp-tl'); if (w2) w2.click(); }
   });
 
-  window.__hx = { mode: function () { return mode; }, setMode: setMode, draw: draw, items: items, apply: apply };
+  // The Volcano and Himalaya themes colour many parts by hand for their dark scenery. Home and Water now sit on
+  // light cards, so those colour rules are switched off there (and only there): each rule that starts with
+  // body.theme-volcano or body.theme-himalaya gets ":not(.hx-home):not(.hx-water)". Sheets, History, the AI page
+  // and the lock screen keep their theme colours. Nothing in the file changes; this runs once when the page opens.
+  var KEEP = /modal|overlay|sheet|history|hist-|p5-|chat|\.ai-|#ai|toast|tabbar|\.tab\b|auth|\.lk\b|onb|tree-view|\.tv-|lb-|leader|settings|set-|entry-|undo/;
+  function scopeThemes() {
+    var n = 0;
+    var fix = function (sel) {
+      return sel.split(',').map(function (part) {
+        if (!/body\.theme-(volcano|himalaya)(?![\w-])/.test(part) || KEEP.test(part) || /:not\(\.hx-home\)/.test(part)) return part;
+        n++; return part.replace(/body\.theme-(volcano|himalaya)(?![\w-])/g, 'body.theme-$1:not(.hx-home):not(.hx-water)');
+      }).join(',');
+    };
+    var walk = function (rules) {
+      Array.prototype.forEach.call(rules || [], function (r) {
+        if (r.cssRules && !r.selectorText) { walk(r.cssRules); return; }
+        if (r.selectorText && /theme-(volcano|himalaya)/.test(r.selectorText) && r.selectorText.indexOf('(') < 0) { var t = fix(r.selectorText); if (t !== r.selectorText) r.selectorText = t; }
+        else if (r.selectorText && /theme-(volcano|himalaya)/.test(r.selectorText)) { var t2 = fix(r.selectorText); if (t2 !== r.selectorText) try { r.selectorText = t2; } catch (e) {} }
+      });
+    };
+    Array.prototype.forEach.call(document.styleSheets, function (sh) { try { walk(sh.cssRules); } catch (e) {} });
+    return n;
+  }
+  var scoped = 0;
+
+  window.__hx = { mode: function () { return mode; }, setMode: setMode, draw: draw, items: items, apply: apply, scoped: function () { return scoped; } };
   function boot() {
+    try { scoped = scopeThemes(); } catch (e) {}
     mount();
+    if (window.MutationObserver) { var ob = new MutationObserver(function () { try { apply(); } catch (e) {} }); ['main-screen', 'history-screen'].forEach(function (id) { var el = $(id); if (el) ob.observe(el, { attributes: true, attributeFilter: ['class'] }); }); }
     var rm = window.renderMain;
     if (typeof rm === 'function' && !rm.__hx) { var w = function () { var r = rm.apply(this, arguments); try { tag(); apply(); draw(); } catch (e) {} return r; }; w.__hx = true; window.renderMain = w; }
     if (window.MutationObserver) { var box = document.querySelector('#main-screen .ground > .container'); if (box) new MutationObserver(function () { tag(); }).observe(box, { childList: true }); }
