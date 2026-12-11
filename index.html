@@ -12677,6 +12677,158 @@
   window.__signal = { open: open, close: close, state: function () { return { A: A, view: view }; }, tips: tips, words: words };
 })();
 </script>
+<style id="home-hero-css">
+  /* Home hero: the proverb and the greeting sit on a small scene that follows the theme (forest, volcano, himalaya)
+     and the time of day. The rest of Home stays on light cards. */
+  body.hx-home #hx .hx-hero { position: relative; margin: -50px 0 16px; min-height: 236px; border-radius: 30px; overflow: hidden; background-color: #16241f; color: #fff; isolation: isolate;
+    display: flex; flex-direction: column; box-shadow: 0 12px 30px rgba(17,24,20,0.18); }
+  body.theme-volcano.hx-home #hx .hx-hero { background-color: #1c1114; }
+  body.theme-himalaya.hx-home #hx .hx-hero { background-color: #1b2a3d; }
+  body.tray-open.hx-home #hx .hx-hero { margin-top: 10px; }
+  body.hx-home:not(.tray-open) .hx-bell { right: 10px; top: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  .hx-hero .hx-scene { position: absolute; inset: 0; z-index: -2; }
+  .hx-hero .hx-scene svg { width: 100%; height: 100%; display: block; }
+  .hx-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(0,0,0,0.34), rgba(0,0,0,0) 46%, rgba(0,0,0,0.5)); pointer-events: none; }
+  body.hx-home #hx .hx-hero .hx-prov { margin: 0; padding: 18px 64px 0 20px; position: relative; }
+  body.hx-home #hx .hx-hero .hx-prov::before { content: '\201C'; position: absolute; left: 12px; top: 4px; font: 700 64px/1 Georgia, serif; color: rgba(255,255,255,0.16); pointer-events: none; }
+  #hx .hx-hero .hx-prov .hx-lab { color: rgba(255,255,255,0.82); }
+  #hx .hx-hero .hx-prov p { color: #fff; font-size: 20px; line-height: 1.35; text-shadow: 0 1px 10px rgba(0,0,0,0.45); }
+  #hx .hx-hero .hx-hfoot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 18px 20px 16px; }
+  #hx .hx-hero .hx-hi { margin: 0; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+  #hx .hx-hero .hx-date { flex: none; margin: 0 0 4px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.88); letter-spacing: .02em; }
+  /* motion in the scene: slow and small */
+  .hx-scene .tw { animation: hsTw 3.4s ease-in-out infinite; }
+  .hx-scene .ff { animation: hsFf 6s ease-in-out infinite; }
+  .hx-scene .mist { animation: hsDrift 26s linear infinite alternate; }
+  .hx-scene .cloud { animation: hsDrift 40s linear infinite alternate; }
+  .hx-scene .glow { animation: hsGlow 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .hx-scene .smoke { animation: hsSmoke 9s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .hx-scene .ember { animation: hsEmber 5s ease-out infinite; }
+  @keyframes hsTw { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes hsFf { 0%,100% { transform: translate(0,0); opacity: .2; } 30% { opacity: 1; } 50% { transform: translate(6px,-8px); opacity: .9; } 80% { opacity: .3; } }
+  @keyframes hsDrift { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+  @keyframes hsGlow { 0%,100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+  @keyframes hsSmoke { 0% { transform: translate(0,0) scale(.6); opacity: 0; } 25% { opacity: .55; } 100% { transform: translate(18px,-70px) scale(1.6); opacity: 0; } }
+  @keyframes hsEmber { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(10px,-60px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hx-scene * { animation: none !important; } }
+  /* a to-do ticked off: a small "done" note under the hero */
+  .hx-cheer { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 18px); z-index: 9500; transform: translate(-50%, -20px); opacity: 0; display: flex; align-items: center; gap: 10px;
+    padding: 10px 18px 10px 12px; border-radius: 999px; background: #111; color: #fff; font: 700 15px var(--body); box-shadow: 0 10px 30px rgba(0,0,0,0.25); pointer-events: none; transition: transform 380ms cubic-bezier(.2,.9,.25,1.3), opacity 240ms; }
+  .hx-cheer.show { transform: translate(-50%, 0); opacity: 1; }
+  .hx-cheer i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #7ee0c3, #6aa8ff); font-style: normal; font-size: 15px; }
+</style>
+<script id="home-hero">
+/* Builds the scene for the Home hero and moves the proverb and greeting onto it after each Home draw.
+   Also: a sparkle when a to-do is ticked off, and a short cheer when the day's last one is done. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function theme() { var b = document.body.classList; return b.contains('theme-volcano') ? 'volcano' : b.contains('theme-himalaya') ? 'himalaya' : 'forest'; }
+  function part() { var h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 5 && h < 7.5 ? 'dawn' : h >= 7.5 && h < 17 ? 'day' : h >= 17 && h < 19.5 ? 'dusk' : 'night'; }
+  // a seeded random, so the scene looks the same each draw
+  function rnd(seed) { var s = seed; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function pine(x, base, h, fill) {
+    var w = h * 0.42, t = base - h, p = 'M' + x + ' ' + t;
+    p += ' L' + (x + w * 0.5) + ' ' + (t + h * 0.34) + ' L' + (x + w * 0.24) + ' ' + (t + h * 0.34) + ' L' + (x + w * 0.72) + ' ' + (t + h * 0.66) + ' L' + (x + w * 0.32) + ' ' + (t + h * 0.66) + ' L' + (x + w) + ' ' + (base - h * 0.06);
+    p += ' L' + (x - w) + ' ' + (base - h * 0.06) + ' L' + (x - w * 0.32) + ' ' + (t + h * 0.66) + ' L' + (x - w * 0.72) + ' ' + (t + h * 0.66) + ' L' + (x - w * 0.24) + ' ' + (t + h * 0.34) + ' L' + (x - w * 0.5) + ' ' + (t + h * 0.34) + 'Z';
+    return '<path d="' + p + '" fill="' + fill + '"/><rect x="' + (x - h * 0.025) + '" y="' + (base - h * 0.08) + '" width="' + (h * 0.05) + '" height="' + (h * 0.1) + '" fill="' + fill + '"/>';
+  }
+  function row(seed, n, base, hMin, hMax, fill) { var r = rnd(seed), s = ''; for (var i = 0; i < n; i++) { var x = -10 + (i + r() * 0.8) * (420 / n); s += pine(Math.round(x), base + r() * 6, hMin + r() * (hMax - hMin), fill); } return s; }
+  function stars(seed, n, maxY) { var r = rnd(seed), s = ''; for (var i = 0; i < n; i++) s += '<circle class="tw" cx="' + Math.round(r() * 400) + '" cy="' + Math.round(r() * maxY) + '" r="' + (0.6 + r() * 1.1).toFixed(1) + '" fill="#fff" style="animation-delay:-' + (r() * 3.4).toFixed(1) + 's"/>'; return s; }
+  var SKY = {
+    forest: { dawn: ['#6f8fa8', '#d9b48f', '#f3d3a8'], day: ['#8fc3d6', '#bfe0dc', '#e3efd9'], dusk: ['#2f2c4a', '#8d5a6e', '#e59a6c'], night: ['#121b2b', '#26384a', '#3f5560'] },
+    volcano: { dawn: ['#2a1620', '#7a3a2c', '#e08a4a'], day: ['#3b2a2e', '#8a4a34', '#d98a52'], dusk: ['#1d1018', '#5a2226', '#d4643a'], night: ['#0d080b', '#2a1216', '#5c2018'] },
+    himalaya: { dawn: ['#5b6f9a', '#d7a4a0', '#f6d4b0'], day: ['#5f9bd8', '#a6cbee', '#e2eef9'], dusk: ['#2b2f55', '#8a6a8e', '#e9a98a'], night: ['#0f1830', '#22355a', '#3d5578'] }
+  };
+  function scene(th, pt) {
+    var c = SKY[th][pt], night = pt === 'night', id = 'hs' + th + pt;
+    var s = '<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".6" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>' +
+      '<radialGradient id="' + id + 'r"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + id + 'l"><stop offset="0" stop-color="#ffb347" stop-opacity=".95"/><stop offset=".5" stop-color="#ff6a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+      '<rect width="400" height="250" fill="url(#' + id + 'g)"/>';
+    var dark = night || pt === 'dusk';
+    if (dark) s += stars(th.length * 7 + 3, night ? 46 : 16, 120);
+    // the moon or the sun
+    var sun = pt === 'day' ? ['#fff7dc', 300, 58] : pt === 'dawn' ? ['#ffe3b0', 92, 150] : pt === 'dusk' ? ['#ffd09a', 316, 150] : ['#f4f1e6', 300, 64];
+    s += '<circle cx="' + sun[1] + '" cy="' + sun[2] + '" r="46" fill="url(#' + id + 'r)"/><circle cx="' + sun[1] + '" cy="' + sun[2] + '" r="' + (night ? 17 : 20) + '" fill="' + sun[0] + '"/>';
+    if (th === 'forest') {
+      s += '<path d="M0 170 Q60 140 120 158 T240 150 T400 160 V250 H0Z" fill="' + (dark ? '#2c4150' : '#8fb6a6') + '" opacity=".75"/>';
+      s += row(11, 14, 196, 50, 74, dark ? '#2b4048' : '#6e9c88');
+      s += '<rect class="mist" x="-40" y="176" width="480" height="30" fill="url(#' + id + 'm)"/>';
+      s += row(23, 9, 240, 78, 120, dark ? '#15232a' : '#2f5c4a');
+      s += row(37, 6, 262, 110, 150, dark ? '#0c171b' : '#21443a');
+      if (night) { var r = rnd(5); for (var i = 0; i < 10; i++) s += '<circle class="ff" cx="' + Math.round(20 + r() * 360) + '" cy="' + Math.round(170 + r() * 60) + '" r="1.6" fill="#ffe98a" style="animation-delay:-' + (r() * 6).toFixed(1) + 's"/>'; }
+    } else if (th === 'volcano') {
+      s += '<path d="M0 200 Q80 176 150 190 L190 120 Q206 104 222 106 Q238 104 252 120 L300 186 Q350 176 400 186 V250 H0Z" fill="' + (night ? '#1e1215' : '#2b1a1c') + '"/>';
+      s += '<ellipse class="glow" cx="222" cy="110" rx="46" ry="26" fill="url(#' + id + 'l)"/>';
+      s += '<path class="glow" d="M216 112 Q210 140 198 160 Q192 176 182 190" stroke="#ff7a2f" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="glow" d="M230 112 Q236 136 246 152" stroke="#ff9a3d" stroke-width="2.4" fill="none" stroke-linecap="round" style="animation-delay:-1.2s"/>';
+      var sr = rnd(9); for (var k = 0; k < 4; k++) s += '<circle class="smoke" cx="' + (214 + k * 6) + '" cy="96" r="' + (12 + k * 3) + '" fill="#6a5a5e" style="animation-delay:-' + (k * 2.2).toFixed(1) + 's"/>';
+      for (var e = 0; e < 8; e++) s += '<circle class="ember" cx="' + Math.round(205 + sr() * 36) + '" cy="' + Math.round(104 + sr() * 10) + '" r="1.3" fill="#ffb35a" style="animation-delay:-' + (sr() * 5).toFixed(1) + 's"/>';
+      s += '<path d="M0 220 Q70 200 140 214 T280 208 T400 214 V250 H0Z" fill="#120a0c"/>';
+    } else {
+      var snow = dark ? '#dfe7f2' : '#f7fbff', rock = dark ? '#4a5d7c' : '#8ea6c4', shade = dark ? '#384a66' : '#6f88a8';
+      s += '<path d="M-10 190 L60 108 L92 136 L140 84 L190 150 L236 98 L290 160 L330 120 L410 186 V250 H-10Z" fill="' + rock + '" opacity=".9"/>';
+      s += '<path d="M60 108 L72 122 L66 124 L78 136 L92 136 Z M140 84 L156 104 L148 106 L162 120 L150 120 L128 100 Z M236 98 L250 114 L242 116 L256 130 L226 110 Z M330 120 L342 132 L336 134 L350 146 Z" fill="' + snow + '"/>';
+      s += '<ellipse class="cloud" cx="110" cy="120" rx="56" ry="9" fill="#fff" opacity="' + (dark ? '.18' : '.6') + '"/><ellipse class="cloud" cx="300" cy="146" rx="46" ry="7" fill="#fff" opacity="' + (dark ? '.14' : '.5') + '" style="animation-delay:-14s"/>';
+      s += '<path d="M-10 214 L50 168 L104 200 L170 150 L236 204 L300 166 L410 214 V250 H-10Z" fill="' + shade + '"/>';
+      s += '<path d="M50 168 L62 178 L56 180 L68 190 L44 176 Z M170 150 L184 162 L176 164 L190 176 L160 160 Z M300 166 L312 176 L306 178 L318 188 L290 174 Z" fill="' + snow + '" opacity=".9"/>';
+      s += row(41, 12, 252, 26, 40, dark ? '#16233a' : '#2a4258');
+    }
+    return s + '</svg>';
+  }
+  var lastSig = '';
+  function decorate() {
+    var hx = $('hx'); if (!hx || !document.body.classList.contains('hx-home')) return;
+    var prov = hx.querySelector('.hx-prov'), hi = hx.querySelector('.hx-hi'); if (!prov || !hi) return;
+    var hero = hx.querySelector('.hx-hero'), th = theme(), pt = part(), sig = th + pt;
+    if (!hero || !hero.contains(prov)) {
+      if (hero) hero.remove();
+      hero = document.createElement('section'); hero.className = 'hx-hero'; hero.setAttribute('aria-label', 'Today');
+      hero.innerHTML = '<div class="hx-scene"></div><div class="hx-hfoot"><p class="hx-date"></p></div>';
+      prov.parentNode.insertBefore(hero, prov);
+      hero.insertBefore(prov, hero.querySelector('.hx-hfoot'));
+      hero.querySelector('.hx-hfoot').insertBefore(hi, hero.querySelector('.hx-date'));
+      lastSig = '';
+    }
+    var sc = hero.querySelector('.hx-scene'); if (lastSig !== sig || !sc.firstChild) { sc.innerHTML = scene(th, pt); lastSig = sig; }
+    var d = new Date(), dt = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    var de = hero.querySelector('.hx-date'); if (de.textContent !== dt) de.textContent = dt;
+  }
+  function wrapDraw() {
+    if (!window.__hx || window.__hx.__heroWrapped) return !!(window.__hx && window.__hx.__heroWrapped);
+    var d = window.__hx.draw; window.__hx.draw = function () { var r = d.apply(this, arguments); try { decorate(); } catch (e) {} return r; }; window.__hx.__heroWrapped = true; return true;
+  }
+  // Home redraws itself from inside its own script too, so also watch #hx for new content
+  function boot() {
+    wrapDraw(); var hx = $('hx');
+    if (hx) new MutationObserver(function () { if (!hx.querySelector('.hx-hero') || (hx.querySelector('.hx-prov') && !hx.querySelector('.hx-hero .hx-prov'))) decorate(); }).observe(hx, { childList: true });
+    new MutationObserver(function () { decorate(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    decorate(); setInterval(decorate, 5 * 60000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  // ---------- to-do ticked off: sparkles, and a cheer when the day's last one is done ----------
+  function todayOpen() { try { var k = getTodayKey(); return (SETTINGS.todos || []).filter(function (t) { return t && !t.done && t.due && t.due <= k; }).length; } catch (e) { return -1; } }
+  function cheer(text) {
+    var c = $('hx-cheer'); if (!c) { c = document.createElement('div'); c.id = 'hx-cheer'; c.className = 'hx-cheer'; c.setAttribute('role', 'status'); document.body.appendChild(c); }
+    c.innerHTML = '<i aria-hidden="true">✓</i>' + text; c.classList.add('show'); clearTimeout(c.__t); c.__t = setTimeout(function () { c.classList.remove('show'); }, 2600);
+  }
+  document.addEventListener('click', function (e) {
+    var ck = e.target.closest && e.target.closest('.td-check'); if (!ck) return;
+    var host = ck.closest('[data-id]'), id = host && host.getAttribute('data-id'); if (!id) return;
+    var t0 = (SETTINGS.todos || []).filter(function (t) { return t && String(t.id) === String(id); })[0]; if (!t0 || t0.done) return;
+    var r = ck.getBoundingClientRect(), x = r.width ? r.left + r.width / 2 : innerWidth / 2, y = r.width ? r.top + r.height / 2 : innerHeight / 2, before = todayOpen();
+    setTimeout(function () {
+      var t1 = (SETTINGS.todos || []).filter(function (t) { return t && String(t.id) === String(id); })[0];
+      if (!t1 || !t1.done) return;
+      if (window.__glimmer) window.__glimmer(x, y, { n: 16, spread: 46 });
+      var left = todayOpen();
+      if (before > 0 && left === 0) { if (window.__glimmer) setTimeout(function () { window.__glimmer(innerWidth / 2, innerHeight * 0.35, { n: 34, spread: 120 }); }, 180); cheer('All done for today. Nicely done.'); if (navigator.vibrate) try { navigator.vibrate([12, 60, 18]); } catch (x2) {} }
+    }, 90);
+  }, true);
+  window.__hero = { decorate: decorate, scene: scene, part: part, cheer: cheer };
+})();
+</script>
 <script id="wt-walk">
 /* Water walk (WT). Reads the plan from WP2 (window.__wp2ui.plan) and changes nothing in it.
    Adds one card under the Water plan card and one sheet (the full day). Own CSS (wt-), own ids, own timer. */

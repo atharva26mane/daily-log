@@ -210,6 +210,42 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
     await pg.context().close();
   }
 
+  // The hero: proverb and greeting on a scene that follows the theme and the time of day
+  for (const th of THEMES) {
+    const pg = await open(b, { theme: th });
+    const h = await pg.evaluate(() => {
+      const hero = document.querySelector('#hx .hx-hero'); if (!hero) return null;
+      const r = hero.getBoundingClientRect(), bell = document.getElementById('hx-bell');
+      const pr = hero.querySelector('#hx-proverb').getBoundingClientRect();
+      const br = bell && bell.getBoundingClientRect();
+      return { first: document.getElementById('hx').firstElementChild === hero, prov: !!hero.querySelector('#hx-proverb'), hi: (hero.querySelector('.hx-hi') || {}).textContent, svg: !!hero.querySelector('.hx-scene svg'), date: hero.querySelector('.hx-date').textContent,
+        w: Math.round(r.width), h: Math.round(r.height), hi_c: getComputedStyle(hero.querySelector('.hx-hi')).color, overlap: !!(br && br.width && pr.right > br.left && pr.top < br.bottom && pr.bottom > br.top) };
+    });
+    T(th + ': Home starts with the scene card holding the proverb, the greeting and the date', h && h.first && h.prov && h.hi === 'good morning.' && h.svg && /Dec/.test(h.date), h);
+    T(th + ': the scene card is full width and not too tall', h && h.w >= 340 && h.h >= 220 && h.h <= 320, h);
+    T(th + ': the greeting on the scene is white', h && h.hi_c === 'rgb(255, 255, 255)', h);
+    T(th + ': the proverb does not run under the bell', h && !h.overlap, h);
+    await pg.evaluate(() => window.__hx.draw());
+    T(th + ': the scene card survives a Home redraw', await pg.evaluate(() => document.querySelectorAll('#hx .hx-hero').length === 1 && !!document.querySelector('#hx .hx-hero #hx-proverb')));
+    T(th + ': hero, no page errors', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
+  {
+    const pg = await open(b, { when: new Date(2026, 11, 11, 22, 30) });
+    T('at night the forest scene has stars and fireflies', await pg.evaluate(() => document.querySelectorAll('#hx .hx-scene .tw').length > 20 && document.querySelectorAll('#hx .hx-scene .ff').length > 0));
+    await pg.context().close();
+  }
+  // Ticking a to-do: sparkles; the last one of the day also shows a cheer
+  {
+    const pg = await open(b, { set: SET({ todos: [todo('t1', 'call the bank', '11:00')] }) });
+    await pg.evaluate(() => { window.__gl = 0; const g = window.__glimmer; window.__glimmer = function () { window.__gl++; return g.apply(this, arguments); }; });
+    await pg.click('#hx .hx-row[data-id="t1"] .td-check'); await pg.waitForTimeout(600);
+    const c = await pg.evaluate(() => ({ gl: window.__gl, cheer: (document.getElementById('hx-cheer') || {}).textContent || '', show: !!document.querySelector('#hx-cheer.show') }));
+    T('ticking the last to-do of the day sparkles and shows "All done for today"', c.gl >= 1 && /All done for today/.test(c.cheer) && c.show, c);
+    T('to-do cheer: no page errors', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
+
   await b.close();
   console.log(bad ? bad + ' FAILED' : 'All new Home tests passed');
   process.exit(bad ? 1 : 0);
