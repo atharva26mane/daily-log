@@ -37,6 +37,10 @@ jobs:
           set -o pipefail
           node scripts/home-tour-compare.js baseline-controls.json tour/controls.json | tee tour/compare.txt
 
+      - name: Audit Home and Water with a full day (text you cannot read, things on top of each other, taps that change other things)
+        if: always()
+        run: node scripts/home-audit.js tour/audit
+
       - name: Save the result on the results branch
         if: always()
         run: |

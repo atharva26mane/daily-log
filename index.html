@@ -2475,6 +2475,8 @@
   .hx-sec { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sx-sub); margin: 22px 2px 10px; }
   #hx-wtitle { color: var(--sx-ink); margin: -46px 56px 18px 0; }
   #hx-wtitle .hx-hi { margin: 0; }
+  /* the ... menu opens a row of icons under the header: the proverb and the Water title move down under it */
+  body.tray-open .hx-prov, body.tray-open #hx-wtitle { margin-top: 10px; transition: margin 260ms cubic-bezier(.23,1,.32,1); }
   /* ---- motion: cards rise in when a tab opens, a finished item slides away, a logged drink pops ---- */
   @keyframes hxIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes hxPop { 0% { transform: scale(1); } 40% { transform: scale(.94); } 75% { transform: scale(1.04); } 100% { transform: scale(1); } }
@@ -2577,7 +2579,7 @@
       h += '<section class="hx-card hx-later" aria-label="Later today"><p class="hx-lab">later today.</p><ul class="hx-list">' + show.slice(0, 8).map(row).join('') + '</ul>' +
         (rest.length > Math.min(show.length, 8) ? '<button type="button" class="hx-more" data-hx="day">See the whole day</button>' : '') + '</section>';
     }
-    if (h !== last) { root.innerHTML = h; last = h; }
+    if (h !== last) { var was = root.offsetHeight; root.innerHTML = h; last = h; if (root.offsetHeight !== was) refresh(); }
   }
 
   // Which tab shows on the page. Past days show everything as before.
@@ -2596,6 +2598,11 @@
       try { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); } catch (e) {}
     }
   }
+
+  // Parts of the page that show as you scroll work out where they sit when the page loads. When this block
+  // changes the height of the page, they are told again, so nothing stays faded.
+  var refT = 0;
+  function refresh() { clearTimeout(refT); refT = setTimeout(function () { try { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); } catch (e) {} }, 60); }
 
   // The cards of the tab that just opened rise in, once. The 30-second refresh does not replay it.
   var enterT = 0;
