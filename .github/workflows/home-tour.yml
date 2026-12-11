@@ -1,0 +1,36 @@
+name: Home safety check
+
+# Pictures of Home and a list of every Home control with what it opens.
+# Runs on the Home redesign branches only. Nothing is deployed; the result is a download on the run page.
+on:
+  push:
+    branches: ['home/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install a headless browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Take the pictures and tap every Home control
+        run: node scripts/home-tour.js tour
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-tour
+          path: tour
+          retention-days: 30
