@@ -1,0 +1,4509 @@
+{
+ "when": "Fri Dec 11 2026 19:31:00 GMT+0000 (Coordinated Universal Time)",
+ "text": [
+  {
+   "kind": "covered",
+   "el": "p.hx-lab",
+   "text": "proverb of the day",
+   "by": "header.top",
+   "where": "forest-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.hx-t",
+   "text": "pay electricity billwas due at 9:00 am",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "forest-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "was due at 9:00 am",
+   "ratio": 2.98,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "forest-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "button.hx-pill.ghost",
+   "text": "Done",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "forest-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "top"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Water",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.card-total",
+   "text": "2280 ml",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "button.more-toggle",
+   "text": "Show 15 earlier",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:16",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 100ml",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:44",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 150ml",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "18:11",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 95ml",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Food",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "08:15",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "poha and tea",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "13:10",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "dal rice and sabzi",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Stool",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "07:05",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "normal, no pain",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Medicines / supplements",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "09:00",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "vitamin d",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Symptoms",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "15:00",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "slight headache",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Sleep",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "06:30",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "slept 23:10 woke 06:30",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Weight",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "06:50",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "57.4 kg",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Notes",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "18:40",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "evening walk 20 min",
+   "opacity": 0,
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home",
+   "at": "end"
+  },
+  {
+   "kind": "covered",
+   "el": "p.hx-lab",
+   "text": "proverb of the day",
+   "by": "svg",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.hx-t",
+   "text": "pay electricity billwas due at 9:00 am",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "was due at 9:00 am",
+   "ratio": 2.98,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "button.hx-pill.ghost",
+   "text": "Done",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Settings",
+   "by": "something on top",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Backup and restore",
+   "by": "something on top",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Choose theme",
+   "by": "something on top",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "AI settings",
+   "by": "something on top",
+   "where": "forest-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "p.hx-lab",
+   "text": "water",
+   "ratio": 4.28,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(236,237,238)",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "p.hx-lab",
+   "text": "water",
+   "by": "header.top",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "h2.hx-hi",
+   "text": "today’s water.",
+   "by": "header.top",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-sub.tank-sub",
+   "text": "220 ml to go of 2500",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-since.tank-since",
+   "text": "Since last water 01:20:00",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-ghost.tank-ghost",
+   "text": "Ahead of best you by 780 ml",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.k",
+   "text": "Now",
+   "ratio": 4.37,
+   "need": 4.5,
+   "fg": "rgb(79, 127, 149)",
+   "bg": "rgb(255,255,255)",
+   "where": "forest-water",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.shore-title",
+   "text": "Your week on the shore",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "p.shore-sub",
+   "text": "A filled shell means you reached your water target",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.shore-title",
+   "text": "Your week on the shore",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "p.shore-sub",
+   "text": "A filled shell means you reached your water target",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Sat",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Sun",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Mon",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Tue",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Wed",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "1500",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Thu",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "1250",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Fri",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "2280",
+   "opacity": 0,
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "p.hx-lab",
+   "text": "water",
+   "ratio": 4.28,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(236,237,238)",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "p.hx-lab",
+   "text": "water",
+   "by": "button#open-history-btn.icon-btn",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "h2.hx-hi",
+   "text": "today’s water.",
+   "by": "button#open-history-btn.icon-btn",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-sub.tank-sub",
+   "text": "220 ml to go of 2500",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-since.tank-since",
+   "text": "Since last water 01:20:00",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-ghost.tank-ghost",
+   "text": "Ahead of best you by 780 ml",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Settings",
+   "by": "something on top",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Backup and restore",
+   "by": "something on top",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Choose theme",
+   "by": "something on top",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "AI settings",
+   "by": "something on top",
+   "where": "forest-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.hx-t",
+   "text": "pay electricity billwas due at 9:00 am",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "volcano-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "was due at 9:00 am",
+   "ratio": 2.98,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "volcano-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "button.hx-pill.ghost",
+   "text": "Done",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "volcano-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Your forest",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "Reach your goal to grow your first tree",
+   "ratio": 1.58,
+   "need": 4.5,
+   "fg": "rgb(228, 201, 182)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Water",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.card-total",
+   "text": "2280 ml",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "button.more-toggle",
+   "text": "Show 15 earlier",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:16",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 100ml",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:44",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 150ml",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "18:11",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 95ml",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Food",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "08:15",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "poha and tea",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "13:10",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "dal rice and sabzi",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:00",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "banana and peanut butter",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Medicines / supplements",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "09:00",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "vitamin d",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Symptoms",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "15:00",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "slight headache",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Sleep",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "06:30",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "slept 23:10 woke 06:30",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Weight",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "06:50",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "57.4 kg",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Notes",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "18:40",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "evening walk 20 min",
+   "opacity": 0,
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.hx-t",
+   "text": "pay electricity billwas due at 9:00 am",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "was due at 9:00 am",
+   "ratio": 2.98,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "button.hx-pill.ghost",
+   "text": "Done",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "History",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Insights",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Leaderboard",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Updates, 1 new",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Settings",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Backup and restore",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Choose theme",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "AI settings",
+   "by": "something on top",
+   "where": "volcano-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "p.hx-lab",
+   "text": "water",
+   "ratio": 4.28,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(236,237,238)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "ml",
+   "ratio": 2,
+   "need": 3,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(65,56,53)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-sub.tank-sub",
+   "text": "220 ml to go of 2500",
+   "ratio": 2.26,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(65,56,53)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-since.tank-since",
+   "text": "Since last water 01:20:00",
+   "ratio": 2.26,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(65,56,53)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "Log the whole bottle in one go",
+   "ratio": 1.77,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(159,153,139)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.wp2-eyebrow",
+   "text": "Water plan",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "220",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div.wp2-sec",
+   "text": "Your day",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Breakfast",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Lunch",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Dinner",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.wp2-eyebrow",
+   "text": "Water plan",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "220",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "div.wp2-sec",
+   "text": "Your day",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Breakfast",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Lunch",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Dinner",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.t",
+   "text": "19:31",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.a",
+   "text": "220 mla glass",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.k",
+   "text": "Now",
+   "ratio": 2.6,
+   "need": 4.5,
+   "fg": "rgb(255, 122, 47)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.t",
+   "text": "19:31",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.a",
+   "text": "220 mla glass",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.shore-title",
+   "text": "Your week",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "p.shore-sub",
+   "text": "A glowing shell means you reached your water targe",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Sat",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Sun",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Mon",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Tue",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Wed",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "1500",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Thu",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "1250",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Fri",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "2280",
+   "opacity": 0,
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "p.hx-lab",
+   "text": "water",
+   "ratio": 4.28,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(236,237,238)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "ml",
+   "ratio": 2,
+   "need": 3,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(65,56,53)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-sub.tank-sub",
+   "text": "220 ml to go of 2500",
+   "ratio": 2.26,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(65,56,53)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-since.tank-since",
+   "text": "Since last water 01:20:00",
+   "ratio": 2.26,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(65,56,53)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "Log the whole bottle in one go",
+   "ratio": 1.77,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(159,153,139)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.wp2-eyebrow",
+   "text": "Water plan",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "220",
+   "ratio": 1.23,
+   "need": 3,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div.wp2-sec",
+   "text": "Your day",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Breakfast",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Lunch",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "b",
+   "text": "Dinner",
+   "ratio": 1.23,
+   "need": 4.5,
+   "fg": "rgb(255, 227, 200)",
+   "bg": "rgb(255,255,255)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "History",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Insights",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Leaderboard",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Updates, 1 new",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Settings",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Backup and restore",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Choose theme",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "AI settings",
+   "by": "something on top",
+   "where": "volcano-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.hx-t",
+   "text": "pay electricity billwas due at 9:00 am",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "himalaya-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "was due at 9:00 am",
+   "ratio": 2.98,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "himalaya-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "button.hx-pill.ghost",
+   "text": "Done",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "himalaya-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "top"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Water",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.card-total",
+   "text": "2280 ml",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "button.more-toggle",
+   "text": "Show 15 earlier",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:16",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 100ml",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:44",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 150ml",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "18:11",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "water 95ml",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Food",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "08:15",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "poha and tea",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "13:10",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "dal rice and sabzi",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "17:00",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "banana and peanut butter",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "mid"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Medicines / supplements",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "09:00",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "vitamin d",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Symptoms",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "15:00",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "slight headache",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Sleep",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "06:30",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "slept 23:10 woke 06:30",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Weight",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "06:50",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "57.4 kg",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.card-title",
+   "text": "Notes",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-time",
+   "text": "18:40",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.entry-text",
+   "text": "evening walk 20 min",
+   "opacity": 0,
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.hx-t",
+   "text": "pay electricity billwas due at 9:00 am",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "small",
+   "text": "was due at 9:00 am",
+   "ratio": 2.98,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "button.hx-pill.ghost",
+   "text": "Done",
+   "ratio": 4.04,
+   "need": 4.5,
+   "fg": "rgb(180, 85, 45)",
+   "bg": "rgb(246,230,220)",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Water",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "History",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Insights",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Leaderboard",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Updates, 1 new",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Settings",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Backup and restore",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Choose theme",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "AI settings",
+   "by": "something on top",
+   "where": "himalaya-home-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "p.hx-lab",
+   "text": "water",
+   "ratio": 4.28,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(236,237,238)",
+   "where": "himalaya-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-sub.tank-sub",
+   "text": "220 ml to go of 2500",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "himalaya-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-since.tank-since",
+   "text": "Since last water 01:20:00",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "himalaya-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-ghost.tank-ghost",
+   "text": "Ahead of best you by 780 ml",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "himalaya-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.k",
+   "text": "Now",
+   "ratio": 4.37,
+   "need": 4.5,
+   "fg": "rgb(79, 127, 149)",
+   "bg": "rgb(255,255,255)",
+   "where": "himalaya-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "mid"
+  },
+  {
+   "kind": "contrast",
+   "el": "span.k",
+   "text": "Now",
+   "ratio": 4.37,
+   "need": 4.5,
+   "fg": "rgb(79, 127, 149)",
+   "bg": "rgb(255,255,255)",
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "h2.shore-title",
+   "text": "Your week",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "p.shore-sub",
+   "text": "A filled shell means you reached your water target",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Sat",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Sun",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Mon",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Tue",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Wed",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "1500",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Thu",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "1250",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-day",
+   "text": "Fri",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "faded",
+   "el": "span.s-ml",
+   "text": "2280",
+   "opacity": 0,
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water",
+   "at": "end"
+  },
+  {
+   "kind": "contrast",
+   "el": "p.hx-lab",
+   "text": "water",
+   "ratio": 4.28,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(236,237,238)",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-sub.tank-sub",
+   "text": "220 ml to go of 2500",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-since.tank-since",
+   "text": "Since last water 01:20:00",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "div#tank-ghost.tank-ghost",
+   "text": "Ahead of best you by 780 ml",
+   "ratio": 4.39,
+   "need": 4.5,
+   "fg": "rgb(110, 111, 115)",
+   "bg": "rgb(241,240,232)",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Home",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "History",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "contrast",
+   "el": "span",
+   "text": "Friends",
+   "ratio": 2.76,
+   "need": 4.5,
+   "fg": "rgb(154, 155, 159)",
+   "bg": "rgb(254,254,254)",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "History",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Insights",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Leaderboard",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Updates, 1 new",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Settings",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Backup and restore",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "Choose theme",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  },
+  {
+   "kind": "covered",
+   "el": "menu icon",
+   "text": "AI settings",
+   "by": "something on top",
+   "where": "himalaya-water-menu",
+   "at": "top"
+  }
+ ],
+ "taps": [
+  {
+   "mode": "home",
+   "sel": "#open-history-btn",
+   "label": "History",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "history-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [
+    "hx",
+    "todo-today",
+    "todo-strip",
+    "plan-strip",
+    "sn-strip",
+    "fr-strip",
+    "actions",
+    "today-bottom-bar",
+    "cards-container"
+   ],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#open-insights-btn",
+   "label": "Insights",
+   "err": "",
+   "opened": [
+    "insights-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#open-lb-btn",
+   "label": "Leaderboard",
+   "err": "",
+   "opened": [
+    "lb-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#open-bell-btn",
+   "label": "Updates, 1 new",
+   "err": "",
+   "opened": [
+    "sn-up"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#open-settings-btn",
+   "label": "Settings",
+   "err": "locator.click: Timeout 2500ms exceeded.",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": "could not tap: locator.click: Timeout 2500ms exceeded."
+  },
+  {
+   "mode": "home",
+   "sel": "#tray-btn",
+   "label": "Menu",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > div:nth-of-type(2) > button:nth-of-type(1)",
+   "label": "Done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t3"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(1) > div:nth-of-type(4) > button:nth-of-type(1)",
+   "label": "Log 220 ml",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Added 220 ml"
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(1) > div:nth-of-type(4) > button:nth-of-type(2)",
+   "label": "Water plan",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [
+    "hx",
+    "todo-today",
+    "todo-strip",
+    "plan-strip",
+    "sn-strip",
+    "fr-strip",
+    "actions",
+    "today-bottom-bar",
+    "cards-container"
+   ],
+   "cardsNew": [
+    "hx-wtitle",
+    "tank",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(2) > button:nth-of-type(1)",
+   "label": "Mark done: call the bank",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t1"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(3) > button:nth-of-type(1)",
+   "label": "Mark done: pack gym bag",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t2"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(5) > button:nth-of-type(1)",
+   "label": "Mark done: book train tickets",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t4"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(6) > button:nth-of-type(1)",
+   "label": "Mark done: buy socks",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t5"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to-do",
+   "err": "",
+   "opened": [
+    "todo-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t3"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(2) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t1"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(3) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t2"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(4) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t4"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > button:nth-of-type(1)",
+   "label": "+1 more",
+   "err": "",
+   "opened": [
+    "todo-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-strip",
+   "label": "Open to-do list",
+   "err": "",
+   "opened": [
+    "todo-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#plan-strip",
+   "label": "Open plans",
+   "err": "",
+   "opened": [
+    "plan-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#sn-strip",
+   "label": "Open Snippets",
+   "err": "",
+   "opened": [
+    "sn-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#fr-strip",
+   "label": "Open your forest",
+   "err": "",
+   "opened": [
+    "fr-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#open-chat-btn",
+   "label": "Talk to AI",
+   "err": "",
+   "opened": [
+    "chat-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#big-add-btn",
+   "label": "Add",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#copy-today-btn",
+   "label": "Copy today",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Copied today!"
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#copy-3days-btn",
+   "label": "Last 3 days",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Copied 3 day(s)!"
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Water",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Show 15 earlier",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "17:16water 100ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2)",
+   "label": "17:44water 150ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3)",
+   "label": "18:11water 95ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Food",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "08:15poha and tea",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(2)",
+   "label": "13:10dal rice and sabzi",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(3)",
+   "label": "17:00banana and peanut butter",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Fibre",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "06:42chia seeds",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Gudlax",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(4) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "22:00gudlax 15ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(5) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Stool",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(5) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "07:05normal, no pain",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(6) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Medicines / supplements",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(6) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "09:00vitamin d",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(7) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Symptoms",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(7) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "15:00slight headache",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(8) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Sleep",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(8) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "06:30slept 23:10 woke 06:30",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(9) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Weight",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(9) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "06:5057.4 kg",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(10) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Notes",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(10) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "18:40evening walk 20 min",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#open-history-btn",
+   "label": "History",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "history-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [
+    "hx-wtitle",
+    "tank",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#open-insights-btn",
+   "label": "Insights",
+   "err": "",
+   "opened": [
+    "insights-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#open-lb-btn",
+   "label": "Leaderboard",
+   "err": "",
+   "opened": [
+    "lb-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#open-bell-btn",
+   "label": "Updates, 1 new",
+   "err": "",
+   "opened": [
+    "sn-up"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#open-settings-btn",
+   "label": "Settings",
+   "err": "locator.click: Timeout 2500ms exceeded.",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": "could not tap: locator.click: Timeout 2500ms exceeded."
+  },
+  {
+   "mode": "water",
+   "sel": "#tray-btn",
+   "label": "Menu",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#pal",
+   "label": "Crab: 2,280 ml so far. 220 ml to go.",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(1)",
+   "label": "Add 100 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Added 100 ml"
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(2)",
+   "label": "Add 200 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Added 200 ml"
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(3)",
+   "label": "Add 250 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Added 250 ml"
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(4)",
+   "label": "Add 500 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Added 500 ml"
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-bottle > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Set up",
+   "err": "",
+   "opened": [
+    "bt-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#wp2-plan > button:nth-of-type(1)",
+   "label": "Log 220 millilitres",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Added 220 ml"
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#wt-open",
+   "label": "Water walk. Walking steady. 40 ml behind · 2,280 of 2,500 ml",
+   "err": "",
+   "opened": [
+    "wt-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#crab",
+   "label": "Crab. Tap to check your water",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Water so far: 2280 ml"
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#sea",
+   "label": "",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  }
+ ],
+ "errors": [],
+ "scoped": {
+  "forest": -1,
+  "volcano": -1,
+  "himalaya": -1
+ }
+}
