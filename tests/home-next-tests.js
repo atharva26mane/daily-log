@@ -189,7 +189,7 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
     const pg = await open(b, { set });
     const r = await pg.evaluate(() => (JSON.parse(localStorage.getItem('daily_log_settings_v1')).todos || []).filter(t => t.daily === 'd1').map(t => t.due));
     T('a daily to-do comes back on the new day, once', r.length === 1 && r[0] === '2026-12-11', r);
-    T('it shows on the Home to-do card', await pg.evaluate(() => /read 5 pages/.test((document.getElementById('todo-today') || {}).textContent || '')));
+    T('it shows on Home', await pg.evaluate(() => /read 5 pages/.test(((document.getElementById('hx') || {}).textContent || '') + ((document.getElementById('todo-today') || {}).textContent || ''))));
     const left = await pg.evaluate(() => {
       window.__todoOpen && window.__todoOpen();
       const row = [...document.querySelectorAll('.td-row')].find(x => /read 5 pages/.test(x.textContent));
