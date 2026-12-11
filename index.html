@@ -2419,7 +2419,7 @@
   body.hx-water #hx-wtitle { display: block; }
   body.hx-home #main-screen #proverb { display: none !important; }
   /* cards on Home and Water: white, soft, round */
-  body.hx-home #main-screen .todo-card, body.hx-home #main-screen .morning, body.hx-home #main-screen .todo-strip, body.hx-home #main-screen .nudge,
+  body.hx-home #main-screen .todo-card, body.hx-home #main-screen .morning, body.hx-home #main-screen .todo-strip, body.hx-water #main-screen .nudge,
   body.hx-home #main-screen .card, body.hx-home #main-screen .wk-card, body.hx-water #main-screen .wp2-card, body.hx-water #main-screen .wp-tl, body.hx-water #main-screen .wt-card {
     background: var(--sx-card) !important; color: var(--sx-ink); border: 0 !important; border-radius: 28px !important; box-shadow: 0 1px 2px rgba(17,17,17,0.04) !important; }
   body.hx-home #main-screen .act { border-radius: 999px; background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); box-shadow: none; }
@@ -2578,7 +2578,7 @@
 
   // Mark the water things so they show under Water. Some cards are added later by other parts of the app.
   function tag() {
-    ['tank', 'wp-tl', 'wp2-plan', 'wp2-sig'].forEach(function (id) { var e = $(id); if (e) e.classList.add('hx-water-only'); });
+    ['tank', 'wp-tl', 'wp2-plan', 'wp2-sig', 'nudge'].forEach(function (id) { var e = $(id); if (e) e.classList.add('hx-water-only'); });
     var w = $('wt-open'); if (w) { var c = w; while (c.parentElement && !c.parentElement.classList.contains('container')) c = c.parentElement; if (c.parentElement) c.classList.add('hx-water-only'); }
   }
 

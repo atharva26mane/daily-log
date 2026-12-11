@@ -16,6 +16,8 @@ async function open(b, when, settings, logs) {
   await pg.addInitScript(([d, s]) => { localStorage.setItem('daily_log_data_v1', JSON.stringify(d)); localStorage.setItem('daily_log_settings_v1', JSON.stringify(s)); localStorage.setItem('dl_wp2_ci_skip', '2026-03-10'); }, [{ [DAY]: logs }, settings]);
   await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
   await pg.addStyleTag({ content: '#auth-gate{display:none!important}' });
+  // Home redesign: the water plan, water walk and water nudge now show under the Water tab of the same page
+  await pg.evaluate(() => { if (window.__tabs && window.__tabs.go) window.__tabs.go('water'); });
   await pg.waitForTimeout(1800);
   pg.ctx = ctx; return pg;
 }

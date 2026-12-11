@@ -5,10 +5,15 @@ const fs = require('fs');
 const [A, B] = process.argv.slice(2).map(f => JSON.parse(fs.readFileSync(f, 'utf8')));
 const key = c => [c.label, [].concat(c.opened.overlays, c.opened.screens, c.opened.fixed.filter(x => x !== 'scroll-water'), (c.opened.toast || []).filter(Boolean)).sort().join('+')].join(' -> ');
 const pool = B.controls.map(key);
+// Changes that were made on purpose, with the reason. Matched by the selector in the list taken before the redesign.
+const ACCEPTED = {
+  '#main-screen > div:nth-of-type(3) > div:nth-of-type(3)': 'the tree picture at the top of Home (tap for a gust of wind, hold to view it) is not part of the new clean Home; it still shows on past days'
+};
 let missing = 0;
 A.controls.forEach(c => {
   const k = key(c), i = pool.indexOf(k);
   if (i >= 0) { pool.splice(i, 1); console.log('SAME    ' + k); }
+  else if (ACCEPTED[c.sel]) console.log('CHANGED ' + k + '  (on purpose: ' + ACCEPTED[c.sel] + ')');
   else { missing++; console.log('MISSING ' + k); }
 });
 pool.forEach(k => console.log('NEW     ' + k));
