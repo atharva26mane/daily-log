@@ -1,0 +1,45 @@
+SAME    History -> history-screen
+SAME    Insights -> insights-modal
+SAME    Leaderboard -> lb-modal
+SAME    Updates -> sn-up
+SAME    Settings -> settings-modal
+SAME    Menu -> 
+SAME     -> 
+SAME    Hide for today -> 
+SAME    Add to-do -> todo-modal
+SAME    Mark done -> 
+SAME    Mark done -> 
+SAME    Mark done -> 
+SAME    Crab: 550 ml so far. 1,950 ml to go. -> 
+SAME    Add 100 ml. Press and hold to change -> Added 100 ml
+SAME    Add 200 ml. Press and hold to change -> Added 200 ml
+SAME    Add 250 ml. Press and hold to change -> Added 250 ml
+SAME    Add 500 ml. Press and hold to change -> Added 500 ml
+SAME    Set up -> bt-modal
+SAME    Log 180 millilitres -> Added 180 ml
+SAME    Water walk. Slowing down, getting thirsty. 130 ml behind · 5 -> wt-modal
+SAME    Open to-do list -> todo-modal
+SAME    Open plans -> plan-modal
+SAME    Open Snippets -> sn-modal
+SAME    Open your forest -> fr-modal
+SAME    Talk to AI -> chat-modal
+SAME    Add -> entry-modal
+SAME    Add to Water -> entry-modal
+SAME    07:10water 250ml -> entry-modal
+SAME    08:40water 300ml -> entry-modal
+SAME    Add to Food -> entry-modal
+SAME    08:15poha and tea -> entry-modal
+SAME    Add to Notes -> entry-modal
+SAME    07:30morning walk 20 min -> entry-modal
+SAME    Fibre -> entry-modal
+SAME    Gudlax -> entry-modal
+SAME    Stool -> entry-modal
+SAME    Medicines / supplements -> entry-modal
+SAME    Symptoms -> entry-modal
+SAME    Sleep -> entry-modal
+SAME    Weight -> entry-modal
+SAME    Crab. Tap to check your water -> Water so far: 550 ml
+SAME     -> 
+SAME    Copy today -> Copied today!
+SAME    Last 3 days -> Copied 3 day(s)!
+Every control from before is still there and opens the same thing

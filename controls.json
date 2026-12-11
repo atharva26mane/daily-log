@@ -1,0 +1,1046 @@
+{
+ "when": "Fri Dec 11 2026 10:18:00 GMT+0000 (Coordinated Universal Time)",
+ "themes": {
+  "forest": {
+   "errors": [],
+   "height": 4160
+  },
+  "volcano": {
+   "errors": [],
+   "height": 3903
+  },
+  "himalaya": {
+   "errors": [],
+   "height": 3975
+  }
+ },
+ "controls": [
+  {
+   "sel": "#open-history-btn",
+   "id": "open-history-btn",
+   "tag": "button",
+   "label": "History",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [
+     "history-screen"
+    ],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [
+     "big-add-btn",
+     "cards-container",
+     "clock",
+     "copy-3days-btn",
+     "copy-today-btn",
+     "crab",
+     "fr-strip",
+     "header-date",
+     "home-mascot",
+     "morning",
+     "open-bell-btn",
+     "open-chat-btn",
+     "open-history-btn",
+     "open-insights-btn",
+     "open-lb-btn",
+     "open-settings-btn",
+     "pal",
+     "plan-strip",
+     "proverb",
+     "proverb-text",
+     "sea",
+     "shells",
+     "shore",
+     "sn-strip",
+     "tank",
+     "tank-bottle",
+     "tank-fill",
+     "tank-ghost",
+     "tank-ml",
+     "tank-quick",
+     "tank-since",
+     "tank-sub",
+     "tod-box",
+     "tod-canvas",
+     "today-bottom-bar",
+     "todo-strip",
+     "todo-today",
+     "tray-btn",
+     "wp2-plan",
+     "wt-card",
+     "wt-dot",
+     "wt-open",
+     "wt-scene",
+     "wt-sr",
+     "wt-stt",
+     "wt-sub"
+    ],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-01-open-history-btn.jpg"
+  },
+  {
+   "sel": "#open-insights-btn",
+   "id": "open-insights-btn",
+   "tag": "button",
+   "label": "Insights",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "insights-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-02-open-insights-btn.jpg"
+  },
+  {
+   "sel": "#open-lb-btn",
+   "id": "open-lb-btn",
+   "tag": "button",
+   "label": "Leaderboard",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "lb-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-03-open-lb-btn.jpg"
+  },
+  {
+   "sel": "#open-bell-btn",
+   "id": "open-bell-btn",
+   "tag": "button",
+   "label": "Updates",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "sn-up"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-04-open-bell-btn.jpg"
+  },
+  {
+   "sel": "#open-settings-btn",
+   "id": "open-settings-btn",
+   "tag": "button",
+   "label": "Settings",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "settings-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-05-open-settings-btn.jpg"
+  },
+  {
+   "sel": "#tray-btn",
+   "id": "tray-btn",
+   "tag": "button",
+   "label": "Menu",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "today-actions"
+    ],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-06-tray-btn.jpg"
+  },
+  {
+   "sel": "#main-screen > div:nth-of-type(3) > div:nth-of-type(3)",
+   "id": "",
+   "tag": "div",
+   "label": "",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-07-div.jpg"
+  },
+  {
+   "sel": "#morning > div:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Hide for today",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [
+     "morning"
+    ],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-08-button.jpg"
+  },
+  {
+   "sel": "#todo-today > div:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Add to-do",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "todo-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-09-button.jpg"
+  },
+  {
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Mark done",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-10-button.jpg"
+  },
+  {
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(2) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Mark done",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-11-button.jpg"
+  },
+  {
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(3) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Mark done",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-12-button.jpg"
+  },
+  {
+   "sel": "#pal",
+   "id": "pal",
+   "tag": "button",
+   "label": "Crab: 550 ml so far. 1,950 ml to go.",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "pal-say",
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-13-pal.jpg"
+  },
+  {
+   "sel": "#tank-quick > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Add 100 ml. Press and hold to change",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [
+     "Added 100 ml"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-14-button.jpg"
+  },
+  {
+   "sel": "#tank-quick > button:nth-of-type(2)",
+   "id": "",
+   "tag": "button",
+   "label": "Add 200 ml. Press and hold to change",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [
+     "Added 200 ml"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-15-button.jpg"
+  },
+  {
+   "sel": "#tank-quick > button:nth-of-type(3)",
+   "id": "",
+   "tag": "button",
+   "label": "Add 250 ml. Press and hold to change",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [
+     "Added 250 ml"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-16-button.jpg"
+  },
+  {
+   "sel": "#tank-quick > button:nth-of-type(4)",
+   "id": "",
+   "tag": "button",
+   "label": "Add 500 ml. Press and hold to change",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [
+     "Added 500 ml"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-17-button.jpg"
+  },
+  {
+   "sel": "#tank-bottle > div:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Set up",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "bt-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-18-button.jpg"
+  },
+  {
+   "sel": "#wp2-plan > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Log 180 millilitres",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [
+     "tank-sim"
+    ],
+    "hidden": [],
+    "toast": [
+     "Added 180 ml"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-19-button.jpg"
+  },
+  {
+   "sel": "#wt-open",
+   "id": "wt-open",
+   "tag": "button",
+   "label": "Water walk. Slowing down, getting thirsty. 130 ml behind · 5",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "wt-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-20-wt-open.jpg"
+  },
+  {
+   "sel": "#todo-strip",
+   "id": "todo-strip",
+   "tag": "button",
+   "label": "Open to-do list",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "todo-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-21-todo-strip.jpg"
+  },
+  {
+   "sel": "#plan-strip",
+   "id": "plan-strip",
+   "tag": "button",
+   "label": "Open plans",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "plan-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-22-plan-strip.jpg"
+  },
+  {
+   "sel": "#sn-strip",
+   "id": "sn-strip",
+   "tag": "button",
+   "label": "Open Snippets",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "sn-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-23-sn-strip.jpg"
+  },
+  {
+   "sel": "#fr-strip",
+   "id": "fr-strip",
+   "tag": "button",
+   "label": "Open your forest",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "fr-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-24-fr-strip.jpg"
+  },
+  {
+   "sel": "#open-chat-btn",
+   "id": "open-chat-btn",
+   "tag": "button",
+   "label": "Talk to AI",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "chat-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-25-open-chat-btn.jpg"
+  },
+  {
+   "sel": "#big-add-btn",
+   "id": "big-add-btn",
+   "tag": "button",
+   "label": "Add",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-26-big-add-btn.jpg"
+  },
+  {
+   "sel": "#copy-today-btn",
+   "id": "copy-today-btn",
+   "tag": "button",
+   "label": "Copy today",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [
+     "Copied today!"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-27-copy-today-btn.jpg"
+  },
+  {
+   "sel": "#copy-3days-btn",
+   "id": "copy-3days-btn",
+   "tag": "button",
+   "label": "Last 3 days",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [
+     "Copied 3 day(s)!"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-28-copy-3days-btn.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Add to Water",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-29-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "id": "",
+   "tag": "li",
+   "label": "07:10water 250ml",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-30-li.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2)",
+   "id": "",
+   "tag": "li",
+   "label": "08:40water 300ml",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-31-li.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Add to Food",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-32-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "id": "",
+   "tag": "li",
+   "label": "08:15poha and tea",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-33-li.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Add to Notes",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-34-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "id": "",
+   "tag": "li",
+   "label": "07:30morning walk 20 min",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-35-li.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "id": "",
+   "tag": "button",
+   "label": "Fibre",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-36-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(2)",
+   "id": "",
+   "tag": "button",
+   "label": "Gudlax",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-37-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(3)",
+   "id": "",
+   "tag": "button",
+   "label": "Stool",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-38-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(4)",
+   "id": "",
+   "tag": "button",
+   "label": "Medicines / supplements",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-39-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(5)",
+   "id": "",
+   "tag": "button",
+   "label": "Symptoms",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-40-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(6)",
+   "id": "",
+   "tag": "button",
+   "label": "Sleep",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-41-button.jpg"
+  },
+  {
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(7)",
+   "id": "",
+   "tag": "button",
+   "label": "Weight",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [
+     "entry-modal"
+    ],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-42-button.jpg"
+  },
+  {
+   "sel": "#crab",
+   "id": "crab",
+   "tag": "button",
+   "label": "Crab. Tap to check your water",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [
+     "Water so far: 550 ml"
+    ],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-43-crab.jpg"
+  },
+  {
+   "sel": "#sea",
+   "id": "sea",
+   "tag": "div",
+   "label": "",
+   "ok": true,
+   "err": "",
+   "opened": {
+    "overlays": [],
+    "screens": [],
+    "fixed": [],
+    "revealed": [],
+    "hidden": [],
+    "toast": [],
+    "hash": ""
+   },
+   "dialogs": [],
+   "errors": [],
+   "shot": "tap-44-sea.jpg"
+  }
+ ],
+ "loadErrors": []
+}
