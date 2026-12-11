@@ -168,6 +168,39 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
     await pg.context().close();
   }
 
+  // Every-day to-dos: made by words, come back the next day, stop when deleted
+  {
+    const pg = await open(b);
+    const r = await pg.evaluate(() => {
+      const t = window.__todoAdd('stretch 10 minutes every day', 'today', '07:30');
+      const s1 = JSON.parse(localStorage.getItem('daily_log_settings_v1'));
+      return { daily: !!(t && t.daily), text: t && t.text, tpl: (s1.todoDaily || []).length, tplTime: (s1.todoDaily || [])[0] && s1.todoDaily[0].time };
+    });
+    T('"every day" in the words makes a daily to-do', r.daily && r.text === 'stretch 10 minutes' && r.tpl === 1 && r.tplTime === '07:30', r);
+    const dup = await pg.evaluate(() => { window.__todoAdd('stretch 10 minutes', 'daily'); return (JSON.parse(localStorage.getItem('daily_log_settings_v1')).todoDaily || []).length; });
+    T('adding the same daily to-do twice keeps one', dup === 1, dup);
+    const lab = await pg.evaluate(() => window.__propLabel({ cat: 'todo', text: 'drink lemon water every morning', when: 'today', time: '' }));
+    T('an AI to-do card for an every-day task says Every day', /Every day/.test(lab), lab);
+    await pg.context().close();
+  }
+  {
+    // next day: yesterday's undone copy goes, today's copy is made; deleting it stops it
+    const set = SET({ todos: TODOS.concat([{ id: 'dx', text: 'read 5 pages', when: 'daily', due: '2026-12-10', time: '', done: false, doneAt: null, created: 1, daily: 'd1' }]), todoDaily: [{ id: 'd1', text: 'read 5 pages', time: '' }] });
+    const pg = await open(b, { set });
+    const r = await pg.evaluate(() => (JSON.parse(localStorage.getItem('daily_log_settings_v1')).todos || []).filter(t => t.daily === 'd1').map(t => t.due));
+    T('a daily to-do comes back on the new day, once', r.length === 1 && r[0] === '2026-12-11', r);
+    T('it shows on the Home to-do card', await pg.evaluate(() => /read 5 pages/.test((document.getElementById('todo-today') || {}).textContent || '')));
+    const left = await pg.evaluate(() => {
+      window.__todoOpen && window.__todoOpen();
+      const row = [...document.querySelectorAll('.td-row')].find(x => /read 5 pages/.test(x.textContent));
+      if (!row) return 'no row'; row.querySelector('[data-del]').click();
+      const s = JSON.parse(localStorage.getItem('daily_log_settings_v1')); return (s.todoDaily || []).length + '/' + (s.todos || []).filter(t => t.daily).length;
+    });
+    T('deleting a daily to-do stops it coming back', left === '0/0', left);
+    T('no page errors (daily to-dos)', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
+
   // Small phone
   {
     const pg = await open(b, { w: 320 });

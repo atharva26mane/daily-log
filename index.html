@@ -3733,7 +3733,7 @@
       const us = chatHistory.filter(m => m.role === 'user').slice(-3).map(m => m.text).join(' ').toLowerCase();
       return {
         water: /water|paani|pani|glass|katori|bottle|\bml\b|litre|thirst|hydrat|drink|urine|sip|stool|constipat|fibre|fiber/.test(us),
-        todo: /to-?do|remind|remember|forget|need to|have to|should|must|want to|will |going to|plan|task|tomorrow|next week|this week|buy|call|appointment|every ?day|daily/.test(us),
+        todo: /to-?do|to do|remind|remember|forget|need to|have to|should|must|want to|will |going to|gonna|plan|task|list|tomorrow|tonight|later|next week|this week|buy|call|appointment|every ?day|everyday|daily|each day|roz|routine|habit|add |finish|complete|submit|study|clean|pay|book|meet|cook|gym|exercise|walk|read|alert|alarm/.test(us),
         plan: !!window.__planMode || /\bplan\b|goal|habit|gain |lose |in a year|in \d+ (weeks?|months?)/.test(us),
         app: /\b(how|where|which|open|show|find|setting|button|screen|feature|leaderboard|snippet|backup|theme|what is)\b/.test(us),
         history: /yesterday|last (night|week)|week|days|average|trend|so far|compare|usually/.test(us),
@@ -4359,7 +4359,7 @@
         '13. You are not a doctor. Do not diagnose. If the user reports blood, strong pain or something worrying, tell them in one short line to talk to a doctor, and still log it.',
         '14. If you are unsure what the user means or a time or amount is missing, ask ONE short question instead of guessing.\n' +
         need.water && '15. Water needs differ by person. Dark yellow or orange urine means drink more now. Pale or clear urine means they are well hydrated, so no extra water is needed. Constipation or hard stool needs steady water through the day (plus fibre), not one big drink. Heavy activity or heat means more. Use only what the person has logged or said, and never diagnose. For anything serious, suggest seeing a doctor.',
-        need.todo && '16. TO-DO LIST. Things the user WANTS or NEEDS to do later are plans, not logs: chores, buying things, learning, appointments, "I should", "need to", "remember to", "tomorrow I will", "this week I want to". Put each one in "todos" (never in "entries"), one item per task, short plain words. "when" is one of: today, tomorrow, week (this week), 2weeks, month (this month). If they give a clock time, put it in "time" as HH:MM (24-hour), otherwise "" . Say in your reply where you will put it, like: "I will add buy bananas to your to-do for tomorrow. Okay?" Things already done go in "entries". Do not repeat tasks already in OPEN TO-DOS. If the user asks what is on their list, answer from OPEN TO-DOS in one or two short lines and set action="none" with empty entries and todos.',
+        need.todo && '16. TO-DO LIST. Things the user WANTS or NEEDS to do later are plans, not logs: chores, buying things, learning, appointments, "I should", "need to", "remember to", "tomorrow I will", "this week I want to". Put each one in "todos" (never in "entries"), one item per task, short plain words. "when" is one of: today, tomorrow, week (this week), 2weeks, month (this month). When they want a task on their list every day (every day, daily, roz, each morning, a routine), use when "today" and end the text with the words "every day"; the app then brings it back each day. A to-do with a "time" gets its own phone alert at that time, so do not also add a reminder for the same thing. If they give a clock time, put it in "time" as HH:MM (24-hour), otherwise "" . Say in your reply where you will put it, like: "I will add buy bananas to your to-do for tomorrow. Okay?" Things already done go in "entries". Do not repeat tasks already in OPEN TO-DOS. If the user asks what is on their list, answer from OPEN TO-DOS in one or two short lines and set action="none" with empty entries and todos.',
         need.todo && '17. REMINDERS. If the user asks to be reminded, says they keep forgetting something, or describes a routine they want to keep (medicine, vitamin, stretching, a water habit), put it in "reminders" with a short "label", "time" (HH:MM, 24-hour) and "repeat" (daily, weekdays, weekends, today or tomorrow; today and tomorrow mean a one-time reminder). If they give no time, pick a sensible one (morning 08:30, evening 18:30, night 21:30) and say the time in your reply so they can change it. To change an existing reminder, set "replaces" to its exact label from REMINDERS SET, otherwise "". To stop or delete one ("stop my vitamin reminder", "remove the 9pm alert"), set "replaces" to its exact label and "remove" to true. Normally "remove" is false. Never create reminders the user did not ask for or hint at.',
         need.todo && '18. FIRST decide, for each thing the user says: DONE (past or just now: entries), PLAN (future, want, need, should, will, going to: todos), REMINDER (remind me, I forget, every day at: reminders), or QUESTION (answer in the reply). One message can hold several. Never put a plan in entries or a done thing in todos.',
         need.todo && '19. EXAMPLES (user says -> you return):\n' +
@@ -6583,6 +6583,8 @@
         if (!t.time) return; var off = dayN(tk, t.due); if (off < 0 || off > 1) return;
         var at = atMin(off, toMin(t.time)); if (at > nowMs + 60000 && at <= horizon) out.push({ at: at, title: 'To-do', body: t.text, tag: 't' + t.id });
       });
+      // every-day to-dos: tomorrow's copy does not exist yet, so its alert is set from the saved pattern
+      (SETTINGS.todoDaily || []).forEach(function(d){ if (!d || !d.time) return; var at = atMin(1, toMin(d.time)); if (at > nowMs + 60000 && at <= horizon) out.push({ at: at, title: 'To-do', body: d.text, tag: 'td' + d.id }); });
       var nT = todos.filter(function(t){ return t.due <= tk; }).length, nM = todos.filter(function(t){ return t.due === shiftDateKey(tk, 1); }).length;
       var amT = atMin(0, c.wake + 45), pmT = atMin(0, 18 * 60 + 30);
       if (nT && amT > nowMs + 60000) out.push({ at: amT, title: 'Your to-do today', body: nT + (nT === 1 ? ' task is' : ' tasks are') + ' waiting. Open Daily Log to see them.', tag: 'todo-am' });
@@ -7543,8 +7545,8 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var WHEN = [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['2weeks', '2 weeks'], ['month', 'This month']];
-  var LABEL = { today: 'Today', tomorrow: 'Tomorrow', week: 'This week', '2weeks': 'In 2 weeks', month: 'This month' };
+  var WHEN = [['today', 'Today'], ['daily', 'Every day'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['2weeks', '2 weeks'], ['month', 'This month']];
+  var LABEL = { today: 'Today', daily: 'Every day', tomorrow: 'Tomorrow', week: 'This week', '2weeks': 'In 2 weeks', month: 'This month' };
   var ICON = {
     list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
@@ -7559,7 +7561,7 @@
   function fmtTime(t) { if (!t) return ''; var p = t.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + ' ' + (h < 12 ? 'am' : 'pm'); }
   function dueFor(w) {
     var t = getTodayKey();
-    if (w === 'today') return t;
+    if (w === 'today' || w === 'daily') return t;
     if (w === 'tomorrow') return shiftDateKey(t, 1);
     if (w === 'week') { var add = (7 - dd(t).getDay()) % 7; if (add < 2) add += 7; return shiftDateKey(t, add); }
     if (w === '2weeks') return shiftDateKey(t, 14);
@@ -7568,6 +7570,18 @@
     return k;
   }
   function items() { if (!Array.isArray(SETTINGS.todos)) SETTINGS.todos = []; return SETTINGS.todos; }
+  // Every-day to-dos: a saved pattern (SETTINGS.todoDaily) makes one to-do for each new day. Yesterday's undone copy goes away, it is not "overdue".
+  function daily() { if (!Array.isArray(SETTINGS.todoDaily)) SETTINGS.todoDaily = []; return SETTINGS.todoDaily; }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function ensureDaily() {
+    var t = getTodayKey(), a = items(), ch = false;
+    for (var i = a.length - 1; i >= 0; i--) if (a[i].daily && !a[i].done && a[i].due < t) { a.splice(i, 1); ch = true; }
+    daily().forEach(function (d) {
+      if (a.some(function (x) { return x.daily === d.id && x.due === t; })) return;
+      a.unshift({ id: newId(), text: d.text, when: 'today', due: t, time: d.time || '', done: false, created: Date.now(), daily: d.id }); ch = true;
+    });
+    return ch;
+  }
   function persist() {
     var cut = Date.now() - 14 * 864e5;
     SETTINGS.todos = items().filter(function (t) { return !(t.done && t.doneAt && t.doneAt < cut); });
@@ -7577,6 +7591,14 @@
   function add(text, when, time, due) {
     text = (text || '').trim(); if (!text) return null;
     when = LABEL[when] ? when : 'today';
+    // "every day" / "daily" / "roz" in the words makes it a daily to-do (the AI and quick add both use this)
+    var DRE = /\s*[,.(-]?\s*\b(every ?day|daily|each day|roz|every morning|every night|every evening)\b\s*[).]?\s*/i;
+    if ((when === 'today' || when === 'daily') && DRE.test(text)) { var clean = text.replace(DRE, ' ').replace(/\s{2,}/g, ' ').trim(); if (clean.length >= 2) { text = clean; when = 'daily'; } }
+    if (when === 'daily') {
+      var dt = { id: 'd' + newId(), text: text.slice(0, 140), time: /^\d{1,2}:\d{2}$/.test(time || '') ? time.padStart(5, '0') : '' };
+      if (daily().some(function (x) { return x.text.toLowerCase() === dt.text.toLowerCase(); })) { var ex = items().filter(function (x) { return x.daily && x.text.toLowerCase() === dt.text.toLowerCase() && x.due === getTodayKey(); })[0]; return ex || null; }
+      daily().push(dt); ensureDaily(); var inst = items().filter(function (x) { return x.daily === dt.id; })[0]; lastAdded = inst && inst.id; persist(); return inst;
+    }
     if (due && /^\d{4}-\d{2}-\d{2}$/.test(due)) { var dn = days(getTodayKey(), due); when = dn <= 0 ? 'today' : dn === 1 ? 'tomorrow' : dn <= 7 ? 'week' : dn <= 14 ? '2weeks' : 'month'; } else due = dueFor(when);
     var t = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: text.slice(0, 140), when: when, due: due, time: /^\d{1,2}:\d{2}$/.test(time || '') ? time.padStart(5, '0') : '', done: false, created: Date.now() };
     items().unshift(t); lastAdded = t.id; persist(); return t;
@@ -7591,8 +7613,8 @@
       (card ? '' : '<div class="td-item' + (t.done ? ' is-done' : '') + '">') +
       '<button class="td-check" type="button" aria-label="' + (t.done ? 'Mark not done' : 'Mark done') + '">' + ICON.check + '</button>' +
       '<span class="td-text"' + (card ? '' : ' data-open="1"') + '>' + esc(t.text) + '</span>' +
-      (late ? '<span class="td-tag late">Overdue</span>' : '') + (t.time ? '<span class="td-tag">' + fmtTime(t.time) + '</span>' : '') +
-      (card ? '' : '</div><div class="td-edit"><div class="td-mv">' + WHEN.map(function (w) { return '<button type="button" data-move="' + w[0] + '"' + (t.when === w[0] && !late ? ' class="on"' : '') + '>' + w[1] + '</button>'; }).join('') + '</div><button class="td-del" type="button" data-del="1">' + ICON.trash + 'Delete</button></div>') +
+      (late ? '<span class="td-tag late">Overdue</span>' : '') + (t.daily ? '<span class="td-tag daily">Daily</span>' : '') + (t.time ? '<span class="td-tag">' + fmtTime(t.time) + '</span>' : '') +
+      (card ? '' : '</div><div class="td-edit"><div class="td-mv">' + WHEN.map(function (w) { return '<button type="button" data-move="' + w[0] + '"' + ((t.daily ? w[0] === 'daily' : t.when === w[0]) && !late ? ' class="on"' : '') + '>' + w[1] + '</button>'; }).join('') + '</div><button class="td-del" type="button" data-del="1">' + ICON.trash + 'Delete</button></div>') +
       '</li>';
   }
   function renderCard() {
@@ -7644,7 +7666,7 @@
     $('td-when').innerHTML = WHEN.map(function (w) { return '<button type="button" role="radio" data-when="' + w[0] + '" aria-checked="' + (whenSel === w[0]) + '">' + w[1] + '</button>'; }).join('');
     var tc = $('td-timechip'); tc.classList.toggle('set', !!timeSel); $('td-time-label').textContent = timeSel ? 'Alert at ' + fmtTime(timeSel) : 'Add a time for an alert'; $('td-time-clear').hidden = !timeSel;
   }
-  function render() { try { renderCard(); renderStrip(); renderSheet(); } catch (e) {} }
+  function render() { try { if (ensureDaily()) saveSettings(); renderCard(); renderStrip(); renderSheet(); } catch (e) {} }
   function openSheet() { whenSel = 'today'; timeSel = ''; $('td-time').value = ''; openId = null; $('todo-modal').classList.add('open'); renderSheet(); }
   function closeSheet() { $('todo-modal').classList.remove('open'); }
 
@@ -7662,8 +7684,12 @@
     if (tg.closest('[data-open-sheet]')) { openSheet(); return; }
     var ck = tg.closest('.td-check'); if (ck) { var li = ck.closest('[data-id]'); if (li) toggle(li.dataset.id, li); return; }
     var tx = tg.closest('.td-text[data-open]'); if (tx) { var l2 = tx.closest('[data-id]'); openId = openId === l2.dataset.id ? null : l2.dataset.id; renderSheet(); return; }
-    var mv = tg.closest('[data-move]'); if (mv) { var l3 = mv.closest('[data-id]'), t3 = find(l3.dataset.id); if (t3) { t3.when = mv.dataset.move; t3.due = dueFor(t3.when); openId = null; persist(); } return; }
-    var dl = tg.closest('[data-del]'); if (dl) { var l4 = dl.closest('[data-id]'); SETTINGS.todos = items().filter(function (x) { return x.id !== l4.dataset.id; }); openId = null; persist(); showToast('Deleted'); return; }
+    var mv = tg.closest('[data-move]'); if (mv) { var l3 = mv.closest('[data-id]'), t3 = find(l3.dataset.id); if (t3) {
+      var to = mv.dataset.move;
+      if (to === 'daily') { if (!t3.daily) { var nd = { id: 'd' + newId(), text: t3.text, time: t3.time || '' }; daily().push(nd); t3.daily = nd.id; } t3.when = 'today'; t3.due = getTodayKey(); showToast('This to-do now comes back every day'); }
+      else { if (t3.daily) { var did = t3.daily; SETTINGS.todoDaily = daily().filter(function (d) { return d.id !== did; }); delete t3.daily; showToast('It will not repeat any more'); } t3.when = to; t3.due = dueFor(to); }
+      openId = null; persist(); } return; }
+    var dl = tg.closest('[data-del]'); if (dl) { var l4 = dl.closest('[data-id]'), t4 = find(l4.dataset.id); if (t4 && t4.daily) SETTINGS.todoDaily = daily().filter(function (d) { return d.id !== t4.daily; }); SETTINGS.todos = items().filter(function (x) { return x.id !== l4.dataset.id; }); openId = null; persist(); showToast(t4 && t4.daily ? 'Deleted. It will not come back tomorrow.' : 'Deleted'); return; }
     var wb = tg.closest('#td-when [data-when]'); if (wb) { whenSel = wb.dataset.when; renderSheet(); return; }
     if (tg.closest('#td-done-toggle')) { showDone = !showDone; renderSheet(); return; }
     if (tg.closest('#td-time-clear')) { timeSel = ''; $('td-time').value = ''; renderSheet(); return; }
@@ -7725,7 +7751,7 @@
     card.addEventListener('click', function (e) { if (Date.now() - last < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
   })();
 
-  window.__todoRender = render; window.__todoAdd = add; window.__todoDueFor = dueFor; window.__todoOpen = openSheet; window.__todoDays = days;
+  window.__todoRender = render; window.__todoAdd = add; window.__todoDaily = function () { return daily().slice(); }; window.__todoDueFor = dueFor; window.__todoOpen = openSheet; window.__todoDays = days;
   window.__todoStat = function () { var t = getTodayKey(), all = items(), pend = all.filter(function (x) { return !x.done && x.due <= t; }).length, done = all.filter(function (x) { return x.done && x.due <= t && x.doneAt && dk(new Date(x.doneAt)) === dk(new Date()); }).length; return { done: done, total: done + pend }; };
   window.__todoLabel = function (w) { return LABEL[w] || w; };
   window.__todoSummary = function () {
@@ -8541,7 +8567,7 @@
   var REP = { daily: 'every day', weekdays: 'weekdays', weekends: 'weekends', today: 'today only', tomorrow: 'tomorrow only' };
   window.__propLabel = function (p) {
     if (p.cat === 'plan') return window.__propLabelPlan ? window.__propLabelPlan(p) : 'Plan';
-    if (p.cat === 'todo') return 'To-do · ' + (p.due ? friendly(p.due) : window.__todoLabel(p.when)) + (p.time ? ' · ' + p.time : '');
+    if (p.cat === 'todo') return 'To-do · ' + (p.due ? friendly(p.due) : (p.when === 'today' || p.when === 'daily') && /\b(every ?day|daily|each day|roz|every morning|every night|every evening)\b/i.test(p.text || '') ? 'Every day' : window.__todoLabel(p.when)) + (p.time ? ' · ' + p.time : '');
     if (p.remove) return 'Remove reminder · "' + (p.replaces || p.text) + '"';
     return 'Reminder · ' + p.time + ' · ' + (p.due ? friendly(p.due) : (REP[p.repeat] || 'every day')) + (p.replaces ? ' · changes "' + p.replaces + '"' : '');
   };
