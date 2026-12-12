@@ -371,9 +371,10 @@
     emit(row, 'ds-delete');
     setTimeout(function () {
       DS.leave(row, function () {
+        // clear the leave animations while the row is still in the page (a removed row reports none)
+        row.getAnimations && row.getAnimations().forEach(function (a) { a.cancel(); });
         row.remove();
         row.classList.remove('is-left'); front.style.transform = ''; row.style.cssText = '';
-        row.getAnimations && row.getAnimations().forEach(function (a) { a.cancel(); });
         DS.toast(row.getAttribute('data-deleted') || 'Deleted', {
           action: 'Undo', icon: 'trash',
           container: row._toastIn || undefined,

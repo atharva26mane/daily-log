@@ -477,6 +477,9 @@
    9. Week strip
    ===================================================================== */
 .ds-week { display: grid; grid-template-columns: repeat(7, minmax(var(--tap), 1fr)); gap: 0; }
+/* on very small phones (under 7 x 44 px of room) the strip scrolls inside itself instead of shrinking the tap targets */
+.ds-week { overflow-x: auto; scrollbar-width: none; }
+.ds-week::-webkit-scrollbar { display: none; }
 .ds-day {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
   min-height: 72px; padding: var(--sp-2) 0; border: 0; border-radius: var(--r-md);
