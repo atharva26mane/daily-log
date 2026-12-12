@@ -411,6 +411,16 @@
       <div class="ds-swipe" data-deleted="Medicine deleted"><div class="ds-swipe-act ds-swipe-act--edit"><i data-icon="edit"></i>Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete<i data-icon="trash"></i></div>
         <div class="ds-swipe-front"><span class="ds-badge-ic" style="--ic-c: var(--cat-meds)"><i data-icon="pill"></i></span><span class="ds-row-main"><span class="ds-row-title">Vitamin D</span><span class="ds-row-sub">1 tablet</span></span><span class="ds-swipe-time">10:30</span></div></div>
     </div>
+    <h3 class="ds-h3" style="margin: var(--sp-6) 0 var(--sp-2)">To-do rows with a tick</h3>
+    <p class="ds-text-2" style="margin-bottom: var(--sp-3)">The tick marks a to-do done (aria-checked). The row still swipes.</p>
+    <div class="ds-swipe-list" id="tick-demo">
+      <div class="ds-swipe" data-deleted="To-do deleted"><div class="ds-swipe-act ds-swipe-act--edit"><i data-icon="edit"></i>Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete<i data-icon="trash"></i></div>
+        <div class="ds-swipe-front"><button type="button" class="ds-tick" role="checkbox" aria-checked="false" aria-label="Done: Call the bank"><i data-icon="check"></i></button><span class="ds-row-main"><span class="ds-row-title">Call the bank</span><span class="ds-row-sub">To-do</span></span><span class="ds-swipe-time">11:00 am</span></div></div>
+      <div class="ds-swipe is-done" data-deleted="To-do deleted"><div class="ds-swipe-act ds-swipe-act--edit"><i data-icon="edit"></i>Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete<i data-icon="trash"></i></div>
+        <div class="ds-swipe-front"><button type="button" class="ds-tick" role="checkbox" aria-checked="true" aria-label="Done: Pay electricity bill"><i data-icon="check"></i></button><span class="ds-row-main"><span class="ds-row-title">Pay electricity bill</span><span class="ds-row-sub">Done</span></span><span class="ds-swipe-time">9:00 am</span></div></div>
+      <div class="ds-swipe" data-deleted="To-do deleted"><div class="ds-swipe-act ds-swipe-act--edit"><i data-icon="edit"></i>Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete<i data-icon="trash"></i></div>
+        <div class="ds-swipe-front"><button type="button" class="ds-tick is-focus" role="checkbox" aria-checked="false" aria-label="Done: Buy socks"><i data-icon="check"></i></button><span class="ds-row-main"><span class="ds-row-title">Buy socks</span><span class="ds-row-sub">Any time (focus)</span></span></div></div>
+    </div>
   </section>
 
   <!-- ===== Count dot ===== -->
@@ -601,6 +611,7 @@
   });
 
   $('#swipe-demo').addEventListener('ds-edit', function (e) { DS.toast('Edit ' + $('.ds-row-title', e.target).textContent, { icon: 'edit' }); });
+  $('#tick-demo').addEventListener('click', function (e) { var t = e.target.closest('.ds-tick'); if (!t) return; var on = t.getAttribute('aria-checked') !== 'true'; t.setAttribute('aria-checked', String(on)); t.closest('.ds-swipe').classList.toggle('is-done', on); DS.haptic(on ? 'success' : 'tap'); });
 
   /* week strips */
   var DAYS = [['Mon', 7, 1], ['Tue', 8, 0.8], ['Wed', 9, 1], ['Thu', 10, 0.45], ['Fri', 11, 0.9], ['Sat', 12, 0.5, 1], ['Sun', 13, 0, 0, 1]].map(function (d) { return { name: d[0], date: d[1], p: d[2], today: !!d[3], future: !!d[4] }; });

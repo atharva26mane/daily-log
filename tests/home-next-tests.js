@@ -38,18 +38,19 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
         prov: (document.getElementById('hx-proverb') || {}).textContent, real: document.getElementById('proverb-text').textContent,
         hi: (hx.querySelector('.hx-hi') || {}).textContent,
         date: getComputedStyle(document.getElementById('header-date')).display,
-        urg: Array.from(hx.querySelectorAll('.hx-urg')).map(e => e.textContent),
+        urg: Array.from(hx.querySelectorAll('#hx-todos .ds-swipe.is-late')).map(e => e.textContent),
         next: (hx.querySelector('.hx-next .hx-what') || {}).textContent || '',
-        later: Array.from(hx.querySelectorAll('.hx-later .hx-row')).map(e => e.textContent),
+        later: Array.from(hx.querySelectorAll('#hx-todos .ds-swipe')).map(e => e.textContent),
         tank: getComputedStyle(document.getElementById('tank')).display, shore: getComputedStyle(document.getElementById('shore')).display,
         hs: document.documentElement.scrollWidth > innerWidth
       };
     });
     T(th + ': Home shows the proverb of the day in place of the date', h.mode && h.prov && h.prov === h.real && h.date === 'none', h);
-    T(th + ': greeting for 10:18 is "good morning."', h.hi === 'good morning.', h.hi);
-    T(th + ': an overdue to-do shows as urgent with its time', h.urg.length === 1 && /pay electricity bill/.test(h.urg[0]) && /9:00 am/.test(h.urg[0]), h.urg);
-    T(th + ': next up comes from the water plan or the next to-do', /^drink \d+ ml$/.test(h.next) || h.next === 'call the bank', h.next);
-    T(th + ': later today lists the to-dos still to come, and the one with no time', h.later.some(x => /call the bank/.test(x)) + h.later.some(x => /gym bag ready/.test(x)) + h.later.some(x => /buy socks/.test(x)) >= 2 && (h.next === 'call the bank' || h.later.some(x => /call the bank/.test(x))), h.later);
+    // Phase 2 (Home restyle): sentence capitals, and "Later today" became the Today's to-dos list (overdue ones marked there)
+    T(th + ': greeting for 10:18 is "Good morning"', h.hi === 'Good morning', h.hi);
+    T(th + ': an overdue to-do shows as overdue with its time', h.urg.length === 1 && /pay electricity bill/.test(h.urg[0]) && /Overdue/.test(h.urg[0]) && /9:00 am/.test(h.urg[0]), h.urg);
+    T(th + ': next up comes from the water plan or the next to-do', /^Drink \d+ ml$/.test(h.next) || h.next === 'call the bank', h.next);
+    T(th + ': today\'s to-dos list the to-dos still to come, and the one with no time', h.later.some(x => /call the bank/.test(x)) && h.later.some(x => /gym bag ready/.test(x)) && h.later.some(x => /buy socks/.test(x)), h.later);
     T(th + ': the water card and the shore are not on Home', h.tank === 'none' && h.shore === 'none', h);
     T(th + ': no sideways scroll', !h.hs);
     T(th + ': no page errors', pg.errs.length === 0, pg.errs);
@@ -64,26 +65,27 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
     if (btn) { await pg.evaluate(() => document.querySelector('#hx [data-hx="log"]').click()); await pg.waitForTimeout(500); }
     const after = await water(pg), toast = await pg.evaluate(() => document.getElementById('toast').textContent);
     T('Log on next up adds that water to today, like the water card', btn > 0 && after === before + btn && new RegExp('Added ' + btn + ' ml').test(toast), { btn, before, after, toast });
-    // urgent Done ticks the to-do
-    await pg.evaluate(() => document.querySelector('#hx .hx-urg [data-hx="done"]').click()); await pg.waitForTimeout(900);
-    T('Done on an urgent to-do ticks it in the to-do list', await todoDone(pg, 't3'));
-    T('the urgent row goes away once it is done', await pg.evaluate(() => !document.querySelector('#hx .hx-urg')));
-    // tick from the later list
-    const ok = await pg.evaluate(() => { const r = Array.from(document.querySelectorAll('#hx .hx-row[data-id]')).filter(r => /gym bag/.test(r.textContent))[0]; if (!r) return false; r.querySelector('.td-check').click(); return true; });
+    // Phase 2: overdue to-dos are ticked in Today's to-dos (the urgent strip is gone)
+    await pg.evaluate(() => document.querySelector('#hx-todos .ds-swipe.is-late[data-id="t3"] .ds-tick').click()); await pg.waitForTimeout(900);
+    T('the tick on an overdue to-do ticks it in the to-do list', await todoDone(pg, 't3'));
+    T('the overdue row then shows as done, not overdue', await pg.evaluate(() => { const r = document.querySelector('#hx-todos .ds-swipe[data-id="t3"]'); return !!r && r.classList.contains('is-done') && !r.classList.contains('is-late'); }));
+    // tick from Today's to-dos
+    const ok = await pg.evaluate(() => { const r = Array.from(document.querySelectorAll('#hx-todos .ds-swipe[data-id]')).filter(r => /gym bag/.test(r.textContent))[0]; if (!r) return false; r.querySelector('.td-check').click(); return true; });
     await pg.waitForTimeout(900);
-    T('ticking a to-do in later today marks it done', ok && await todoDone(pg, 't2'));
+    T('ticking a to-do in today\'s to-dos marks it done', ok && await todoDone(pg, 't2'));
     T('no page errors', pg.errs.length === 0, pg.errs);
     await pg.context().close();
   }
 
   // A to-do as next up (water plan off)
   {
-    const pg = await open(b, { set: SET({ wp2: { on: false }, todos: [todo('a', 'call the bank', '11:00')] }) });
-    const n = await pg.evaluate(() => ({ what: (document.querySelector('#hx .hx-next .hx-what') || {}).textContent, when: (document.querySelector('#hx .hx-next .hx-time') || {}).textContent, inw: (document.querySelector('#hx .hx-next .hx-in') || {}).textContent }));
-    T('a to-do shows as next up with its time and how long until it', n.what === 'call the bank' && n.when === '11:00 am' && n.inw === 'in 42 min', n);
+    // today's water goal already met, so with the to-do done nothing is left (with the goal not met, a next glass shows instead)
+    const pg = await open(b, { set: SET({ wp2: { on: false }, todos: [todo('a', 'call the bank', '11:00')] }), data: { [DAY]: [ent('water', 'water 2500ml', '08:00')] } });
+    const n = await pg.evaluate(() => ({ what: (document.querySelector('#hx .hx-next .hx-what') || {}).textContent, when: (document.querySelector('#hx .hx-next .hx-when') || {}).textContent }));
+    T('a to-do shows as next up with its time and how long until it', n.what === 'call the bank' && n.when === '11:00 am, in 42 min', n);
     await pg.evaluate(() => document.querySelector('#hx .hx-next [data-hx="done"]').click()); await pg.waitForTimeout(900);
     T('Mark done on next up ticks the to-do', await todoDone(pg, 'a'));
-    T('with nothing left, Home says all set', await pg.evaluate(() => /all set/.test(document.getElementById('hx').textContent)));
+    T('with nothing left, Home says All set', await pg.evaluate(() => /All set/.test(document.querySelector('#hx .hx-next').textContent)));
     await pg.context().close();
   }
 
@@ -144,7 +146,7 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
   // Evening: greeting changes and late sips are not shown as urgent
   {
     const pg = await open(b, { when: new Date(2026, 11, 11, 19, 5) });
-    T('greeting at 19:05 is "good evening."', await pg.evaluate(() => document.querySelector('#hx .hx-hi').textContent) === 'good evening.');
+    T('greeting at 19:05 is "Good evening"', await pg.evaluate(() => document.querySelector('#hx .hx-hi').textContent) === 'Good evening');
     await pg.context().close();
   }
 
@@ -221,7 +223,7 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
       return { first: document.getElementById('hx').firstElementChild === hero, prov: !!hero.querySelector('#hx-proverb'), hi: (hero.querySelector('.hx-hi') || {}).textContent, svg: !!hero.querySelector('.hx-scene svg'), date: hero.querySelector('.hx-date').textContent,
         w: Math.round(r.width), h: Math.round(r.height), hi_c: getComputedStyle(hero.querySelector('.hx-hi')).color, overlap: !!(br && br.width && pr.right > br.left && pr.top < br.bottom && pr.bottom > br.top) };
     });
-    T(th + ': Home starts with the scene card holding the proverb, the greeting and the date', h && h.first && h.prov && h.hi === 'good morning.' && h.svg && /Dec/.test(h.date), h);
+    T(th + ': Home starts with the scene card holding the proverb, the greeting and the date', h && h.first && h.prov && h.hi === 'Good morning' && h.svg && /Dec/.test(h.date), h);
     T(th + ': the scene card is full width and not too tall', h && h.w >= 340 && h.h >= 220 && h.h <= 320, h);
     T(th + ': the greeting on the scene is white', h && h.hi_c === 'rgb(255, 255, 255)', h);
     T(th + ': the proverb does not run under the bell', h && !h.overlap, h);
@@ -239,7 +241,7 @@ const tab = (pg, n) => pg.evaluate(x => document.querySelector('#tabbar .tab[dat
   {
     const pg = await open(b, { set: SET({ todos: [todo('t1', 'call the bank', '11:00')] }) });
     await pg.evaluate(() => { window.__gl = 0; const g = window.__glimmer; window.__glimmer = function () { window.__gl++; return g.apply(this, arguments); }; });
-    await pg.click('#hx .hx-row[data-id="t1"] .td-check'); await pg.waitForTimeout(600);
+    await pg.click('#hx-todos .ds-swipe[data-id="t1"] .td-check'); await pg.waitForTimeout(600);
     const c = await pg.evaluate(() => ({ gl: window.__gl, cheer: (document.getElementById('hx-cheer') || {}).textContent || '', show: !!document.querySelector('#hx-cheer.show') }));
     T('ticking the last to-do of the day sparkles and shows "All done for today"', c.gl >= 1 && /All done for today/.test(c.cheer) && c.show, c);
     T('to-do cheer: no page errors', pg.errs.length === 0, pg.errs);

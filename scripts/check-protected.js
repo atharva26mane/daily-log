@@ -45,10 +45,17 @@ items.forEach(it => {
   console.log((good ? 'PASS ' : 'FAIL ') + it.name + '  (' + (so[1] - so[0] + 1) + ' lines, base lines ' + (so[0] + 1) + '-' + (so[1] + 1) + ')' + (good ? '' : '  changed: ' + JSON.stringify(touched)));
 });
 // whole files and folders
-[['supabase/ (server function)', 'supabase'], ['android-app/ (widgets, native code, app)', 'android-app'], ['sw.js', 'sw.js'], ['manifest.webmanifest', 'manifest.webmanifest'], ['app-latest workflow (.github/workflows/android.yml)', '.github/workflows/android.yml']].forEach(([n, p]) => {
+[['supabase/ (server function)', 'supabase'], ['android-app/ (widgets, native code, app)', 'android-app'], ['manifest.webmanifest', 'manifest.webmanifest'], ['app-latest workflow (.github/workflows/android.yml)', '.github/workflows/android.yml']].forEach(([n, p]) => {
   const d = sh('git diff --stat ' + base + ' -- ' + p).trim(); const good = d === ''; if (!good) bad++;
   console.log((good ? 'PASS ' : 'FAIL ') + n + (good ? '  (no changes)' : '\n' + d));
 });
+// sw.js: only the cache version name and the list of cached files may change (owner-approved 12 Dec 2026, so new files like design/ work offline).
+{
+  const strip = t => t.replace(/^const CACHE = .*$/m, '').replace(/^const FILES = \[[\s\S]*?\];$/m, '');
+  const o = sh('git show ' + base + ':sw.js'), n = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const good = strip(o) === strip(n); if (!good) bad++;
+  console.log((good ? 'PASS ' : 'FAIL ') + 'sw.js' + (good ? (o === n ? '  (no changes)' : '  (only cache name / cached file list changed, allowed)') : '  (logic changed)'));
+}
 console.log('\nNote: buildChatSystem got ONE added line (the tone line); it is not on the protected list and tests/tone-tests.js proves it is the only difference.');
 console.log(bad ? bad + ' protected item(s) changed' : 'All protected code is unchanged.');
 process.exit(bad ? 1 : 0);

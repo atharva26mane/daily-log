@@ -69,6 +69,9 @@ jobs:
       - name: New Home and Water view (Home redesign, phase 2)
         run: node tests/home-next-tests.js
 
+      - name: Home built from the design kit (UI phase 2)
+        run: node tests/home-p2-tests.js
+
       - name: Check-in cards (wake up, meals, sleep)
         run: node tests/checkin-tests.js
 
