@@ -1782,6 +1782,17 @@
     .ai-chip:active { transform: none; }
   }
   </style>
+  <!-- Design system (design/RULES.md): tokens, component kit and icons. After the app's own styles so the kit's role names win. -->
+  <link rel="stylesheet" href="design/tokens.css" />
+  <link rel="stylesheet" href="design/components.css" />
+  <script src="design/icons.js"></script>
+  <script src="design/components.js"></script>
+  <script>
+    // Theme and light / dark for the kit: the theme follows the app's theme (daily_log_theme_v1), the mode is the kit's own
+    // saved choice (daily_log_ds_v1). Light until someone picks dark, because only Home is on the kit so far.
+    (function () { try { var t = localStorage.getItem('daily_log_theme_v1') || 'forest', p = JSON.parse(localStorage.getItem('daily_log_ds_v1') || '{}') || {}, h = document.documentElement;
+      h.setAttribute('data-theme', ['forest', 'volcano', 'himalaya'].indexOf(t) < 0 ? 'forest' : t); h.setAttribute('data-mode', p.mode === 'dark' || p.mode === 'device' ? p.mode : 'light'); } catch (e) {} })();
+  </script>
 </head>
 <body>
 <div id="lock-screen" class="lk" role="dialog" aria-modal="true" aria-label="App lock" hidden>
@@ -1915,7 +1926,7 @@
         </div>
 
         <div id="cards-container" class="cards"></div>
-        <button class="hx-friends" id="hx-friends" type="button" aria-label="Friends leaderboard"></button>
+        <button class="ds-card hx-friends" id="hx-friends" type="button" aria-label="Friends leaderboard"></button>
       </div>
     </div>
 
@@ -1945,8 +1956,8 @@
     <div class="edge-blur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="bottom-bar" id="today-bottom-bar">
       <div class="bottom-inner">
-        <button class="btn-primary" id="copy-today-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>Copy today</button>
-        <button class="btn-secondary" id="copy-3days-btn">Last 3 days</button>
+        <button class="ds-btn ds-btn--secondary" id="copy-today-btn"><i data-icon="copy"></i>Copy today</button>
+        <button class="ds-btn ds-btn--outline" id="copy-3days-btn">Last 3 days</button>
       </div>
     </div>
 
@@ -2226,12 +2237,17 @@
         <button class="set-row set-link" id="set-rem-row"><span class="set-name">Reminders</span><span class="set-val">Water and your own</span></button>
         <button class="set-row set-link" id="set-ai-row"><span class="set-name">AI helper</span><span class="set-val" id="set-ai-val">Off</span></button>
         <button class="set-row set-link" id="set-fb-row"><span class="set-name">Send feedback</span><span class="set-val">Tell me what to fix</span></button>
-        <button class="set-row set-link" id="set-backup-row"><span class="set-name">Backup and restore</span><span class="set-val">Export / import</span></button>
         <button class="set-row set-link" id="set-ts-row" type="button"><span class="set-name">Text size</span><span class="set-val" id="set-ts-val">Normal</span></button>
         <button class="set-row set-link" id="set-hap-row" type="button"><span class="set-name">Vibration</span><span class="set-val" id="set-hap-val">On</span></button>
-        <div class="set-row"><span class="set-name">Show Copy button</span><label class="switch"><input type="checkbox" id="set-copy-sw" checked /><span></span></label></div>
         <button class="set-row set-link" id="set-tilt-row" type="button"><span class="set-name">Tilt test</span><span class="set-val" id="set-tilt-val">Tap to test</span></button>
         <button class="set-row set-link" id="set-snd-row" type="button"><span class="set-name">Water sound</span><span class="set-val" id="set-snd-val">Off</span></button>
+      </div>
+
+      <div class="set-group">
+        <div class="set-label">Data</div>
+        <button class="set-row set-link" id="set-backup-row"><span class="set-name">Backup and restore</span><span class="set-val">Export / import</span></button>
+        <div class="set-row"><span class="set-name">Show copy buttons</span><label class="switch"><input type="checkbox" id="set-copy-sw" /><span></span></label></div>
+        <p class="set-note">Adds Copy today and Last 3 days to Home.</p>
       </div>
 
       <div class="set-group">
@@ -2300,33 +2316,17 @@
   body.has-tabs .edge-blur { height: calc(118px + var(--safe-bottom)); }
   body.has-tabs #main-screen, body.has-tabs #history-screen { padding-bottom: calc(96px + var(--safe-bottom)); }
   body.has-tabs .bottom-bar.in-flow { position: relative; z-index: 2; left: auto; right: auto; bottom: auto; padding: 0 0 14px; }
-  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 0 14px calc(10px + var(--safe-bottom)); pointer-events: none; }
-  .tabbar-in { max-width: 528px; margin: 0 auto; height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; pointer-events: auto;
-    background: rgba(44,56,40,0.94); border-radius: 24px; box-shadow: 0 10px 30px rgba(26,38,24,0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  .tab { appearance: none; border: 0; background: none; color: rgba(254,250,224,0.62); height: 64px; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: .01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 200ms ease; }
-  .tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 250ms cubic-bezier(.34,1.56,.64,1); }
-  .tab.on { color: var(--cream, #fefae0); }
-  .tab.on svg { transform: translateY(-1px) scale(1.06); }
-  .tab:active svg { transform: scale(.9); }
-  .tab:focus-visible { outline: 2px solid var(--cream, #fefae0); outline-offset: -6px; border-radius: 16px; }
-  .tab-add { justify-self: center; width: 52px; height: 52px; min-width: 52px; border-radius: 50%; background: var(--cream, #fefae0); color: #2c3828; gap: 0; box-shadow: 0 6px 16px rgba(0,0,0,0.25); }
-  .tab-add svg { width: 26px; height: 26px; stroke-width: 2.2; }
-  .tab-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  body.theme-volcano .tabbar-in { background: rgba(26,16,12,0.92); box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--edge, rgba(255,140,80,.25)); }
-  body.theme-volcano .tab { color: rgba(246,235,224,0.6); }
-  body.theme-volcano .tab.on { color: #ffe3c8; }
-  body.theme-volcano .tab-add { background: linear-gradient(180deg, #ff8f45, #e8590c); color: #1f120c; }
+  /* The tab bar is the kit's .ds-tabbar (design/components.css): one bar, the same look on Home, Water, History and Settings. */
+  .tabbar { font-family: var(--font); }
   body.kb-open .tabbar { display: none; }
-  @media (prefers-reduced-motion: reduce) { .tab, .tab svg { transition: none; } .tab.on svg, .tab:active svg { transform: none; } }
 </style>
-<nav class="tabbar" id="tabbar" aria-label="Main">
-  <div class="tabbar-in">
-    <button type="button" class="tab on" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button type="button" class="tab" data-tab="water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s-6 6.6-6 10.9A6 6 0 0 0 18 14.4C18 10.1 12 3.5 12 3.5z"/></svg><span>Water</span></button>
-    <button type="button" class="tab tab-add" data-tab="add" aria-label="Add entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
-    <button type="button" class="tab" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4.5V9H8"/><path d="M12 7.5V12l3 2"/></svg><span>History</span></button>
-    <button type="button" class="tab" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
+<nav class="ds-tabbar tabbar" id="tabbar" aria-label="Main">
+  <div class="ds-tabbar-in tabbar-in">
+    <button type="button" class="ds-tab tab on" data-tab="home" aria-current="page"><span class="ds-tab-ic"><i data-icon="home"></i></span><span>Home</span></button>
+    <button type="button" class="ds-tab tab" data-tab="water"><span class="ds-tab-ic"><i data-icon="drop"></i></span><span>Water</span></button>
+    <button type="button" class="ds-fab tab tab-add" data-tab="add" aria-label="Add entry"><i data-icon="plus" data-size="lg"></i></button>
+    <button type="button" class="ds-tab tab" data-tab="history"><span class="ds-tab-ic"><i data-icon="history"></i></span><span>History</span></button>
+    <button type="button" class="ds-tab tab" data-tab="settings"><span class="ds-tab-ic"><i data-icon="settings"></i></span><span>Settings</span></button>
   </div>
 </nav>
 <script id="home-tabs">
@@ -2356,11 +2356,13 @@
     Array.prototype.forEach.call(bar.querySelectorAll('.tab[data-tab]'), function (t) {
       var on = t.dataset.tab === name; t.classList.toggle('on', on);
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      var ic = t.querySelector('.ds-tab-ic'), nm = { home: 'home', water: 'drop', history: 'history', settings: 'settings' }[t.dataset.tab];
+      if (ic && nm && window.DS && t.__fill !== on) { t.__fill = on; ic.innerHTML = DS.icon(nm, { fill: on }); }
     });
   }
   bar.addEventListener('click', function (e) {
     var t = e.target.closest('.tab'); if (!t) return;
-    var name = t.dataset.tab;
+    var name = t.dataset.tab; if (window.DS) DS.haptic('tap');
     if (name !== 'settings') closeSet();
     if (name === 'home' || name === 'water') go(name);
     else if (name === 'add') { if (window.__qa) window.__qa.open(); else { if (onHistory()) toToday(); press('big-add-btn'); } }
@@ -2436,28 +2438,27 @@
   .sq-lb { font-size: 13px; font-weight: 600; }
   @media (prefers-reduced-motion: reduce) { #settings-modal.as-page.open .sheet, .hx-bell.ring svg { animation: none; } }
   /* Friends card near the end of Home: your place this week and the top 3. Tap opens the full board. */
-  .hx-friends { display: none; width: 100%; margin: 18px 0 8px; padding: 16px; border-radius: 22px; text-align: left; cursor: pointer; font: inherit; color: var(--sx-ink, var(--ink));
-    background: var(--sx-card, #fff); border: 1px solid var(--sx-line, rgba(0,0,0,.08)); -webkit-tap-highlight-color: transparent; transition: transform 150ms cubic-bezier(.23,1,.32,1); }
+  .hx-friends { display: none; width: 100%; margin: var(--sp-3) 0 var(--sp-2); border: 0; text-align: left; cursor: pointer; font: inherit; font-family: var(--font); -webkit-tap-highlight-color: transparent; transition: transform var(--dur-fast) var(--ease-out); }
   body.hx-home:not(.past-day) .hx-friends { display: block; }
-  .hx-friends:active { transform: scale(.985); }
-  .hf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .hf-lab { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sx-sub, #5b5c60); }
-  .hf-go { font-size: 13px; font-weight: 600; color: var(--sx-sub, #5b5c60); }
-  .hf-me { margin: 6px 0 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-  .hf-me small { font-size: 14px; font-weight: 500; color: var(--sx-sub, #5b5c60); margin-left: 6px; }
-  .hf-row { display: flex; gap: 8px; }
-  .hf-p { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 14px; background: rgba(17,17,17,.04); }
-  .hf-p.me { background: rgba(17,17,17,.09); }
-  .hf-av { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
-  .hf-n { min-width: 0; font-size: 12px; line-height: 1.25; }
-  .hf-n b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hf-n span { color: var(--sx-sub, #5b5c60); }
-  .hf-empty { font-size: 14px; color: var(--sx-sub, #5b5c60); line-height: 1.4; }
+  .hx-friends:active { transform: scale(var(--press-scale)); }
+  .hf-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+  .hf-lab { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--text); }
+  .hf-go { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--accent); }
+  .hf-me { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); color: var(--text); }
+  .hf-me small { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-2); margin-left: var(--sp-2); }
+  .hf-row { display: flex; gap: var(--sp-2); }
+  .hf-p { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-md); background: var(--surface-2); }
+  .hf-p.me { box-shadow: inset 0 0 0 var(--line-w) var(--accent); }
+  .hf-av { flex: none; width: 28px; height: 28px; border-radius: var(--r-pill); display: grid; place-items: center; color: var(--surface); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+  .hf-n { min-width: 0; font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--text-2); }
+  .hf-n b { display: block; font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; }
+  .hf-empty { font-size: var(--fs-sm); color: var(--text-2); line-height: var(--lh-body); }
+  @media (prefers-reduced-motion: reduce) { .hx-friends:active { transform: none; } }
 </style>
 <script id="home-friends">
 (function () {
   var el = document.getElementById('hx-friends'); if (!el) return;
-  var COLORS = ['#3f7d58', '#2f6f8f', '#8a5a9e', '#a8623a', '#4f6f2f', '#9a4a5a', '#2f7d7a', '#7a6a2a'];
+  var COLORS = ['var(--cat-water)', 'var(--cat-food)', 'var(--cat-meds)', 'var(--cat-move)', 'var(--cat-sleep)', 'var(--cat-body)', 'var(--accent)', 'var(--good)'];
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function jget(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function hash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
@@ -2465,7 +2466,7 @@
   function monday() { var t = getTodayKey(), d = new Date(t + 'T12:00:00').getDay(); return shiftDateKey(t, -((d + 6) % 7)); }
   function person(r) {
     var nm = r.anon ? 'Anonymous' : (r.name || '?').trim();
-    var av = '<span class="hf-av" style="background:' + (r.anon ? '#6b6c70' : COLORS[hash(nm) % COLORS.length]) + '">' + esc(r.anon ? '?' : nm.charAt(0).toUpperCase()) + '</span>';
+    var av = '<span class="hf-av" style="background:' + (r.anon ? 'var(--text-3)' : COLORS[hash(nm) % COLORS.length]) + '">' + esc(r.anon ? '?' : nm.charAt(0).toUpperCase()) + '</span>';
     return '<div class="hf-p' + (r.is_me ? ' me' : '') + '">' + av + '<div class="hf-n"><b>' + esc(r.is_me ? 'You' : nm) + '</b><span>' + (r.rank ? r.rank + ord(r.rank) + ' · ' : '') + (r.points || 0) + ' pts</span></div></div>';
   }
   function draw() {
@@ -2694,15 +2695,7 @@
   body.hx-home #main-screen .act.primary { background: var(--sx-ink); color: #fff; border-color: var(--sx-ink); }
   body.hx-home #main-screen .act svg { stroke: currentColor; }
   body.hx-home .bottom-bar.in-flow .bottom-inner { background: transparent; box-shadow: none; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  body.hx-home .bottom-bar.in-flow .btn-primary { background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); border-radius: 999px; }
-  body.hx-home .bottom-bar.in-flow .btn-secondary { background: var(--sx-card); color: var(--sx-ink); border: 1px solid var(--sx-line); border-radius: 999px; }
-  body.hx-home .bottom-bar.in-flow svg { stroke: currentColor; }
-  /* the tab bar in the same look */
-  body.hx-home .tabbar-in, body.hx-water .tabbar-in { background: rgba(255,255,255,0.96) !important; border: 1px solid var(--sx-line) !important; box-shadow: 0 8px 26px rgba(17,17,17,0.10) !important; }
-  body.hx-home .tab, body.hx-water .tab { color: #6b6c70 !important; }
-  body.hx-home .tab.on, body.hx-water .tab.on { color: var(--sx-ink) !important; }
-  body.hx-home .tab-add, body.hx-water .tab-add { background: var(--sx-ink) !important; color: #fff !important; }
-  body.hx-home .tab:focus-visible, body.hx-water .tab:focus-visible { outline-color: var(--sx-ink); }
+  /* the tab bar and the copy buttons are kit components now (design/components.css) */
 
   /* ---- the new top of Home ---- */
   .hx { color: var(--sx-ink); padding: 0 0 6px; }
@@ -2820,53 +2813,147 @@
     return { timed: timed, open: open, late: late, P: P };
   }
 
-  function greet() { var h = new Date().getHours(); return h < 4 ? 'good night.' : h < 12 ? 'good morning.' : h < 17 ? 'good afternoon.' : h < 21 ? 'good evening.' : 'good night.'; }
-  function what(x) { return x.kind === 'water' ? 'drink ' + x.ml + ' ml' : x.kind === 'bottle' ? (window.__bottlePace ? window.__bottlePace.label(x.ml) : x.ml + ' ml') : x.kind === 'todo' ? x.text : x.text; }
+  // Phase 2 restyle: every part of Home is a design-kit component (design/RULES.md). Sentence capitals, one filled button.
+  function greet() { var h = new Date().getHours(); return h < 4 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; }
+  var cap = function (s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var ic = function (n, o) { try { return window.DS ? DS.icon(n, o) : ''; } catch (e) { return ''; } };
+  function what(x) { return x.kind === 'water' ? 'Drink ' + x.ml + ' ml' : x.kind === 'bottle' ? cap(window.__bottlePace ? window.__bottlePace.label(x.ml) : x.ml + ' ml') : x.text; }
+
+  // With no water plan for today, the first glass of the morning is still due now (the old "Good morning" card's job),
+  // and while today's goal is not met there is always a next glass. So "All set" only shows when nothing is left.
+  function fallbackSip(I) {
+    try {
+      var tot = typeof getWaterTotal === 'function' ? getWaterTotal(getDayEntries(today())) : 0, goal = typeof WATER_TARGET_ML === 'number' ? WATER_TARGET_ML : 2500;
+      if (tot >= goal) return null;
+      var pr = SETTINGS.profile || {}, now = nowMin(), wake = toMin(pr.wake) || 390, bed = toMin(pr.bed) || 1380;
+      if (now < wake - 30 || now > bed) return null;
+      var ml = 250; try { if (window.__wp && window.__wp.on()) { var L = window.__wp.today().L, s = L.due || L.next; if (s && s.amt > 0) return { kind: 'water', at: L.due ? now : Math.max(now, Math.round(s.at)), ml: s.amt, due: !!L.due, plan: true }; } } catch (e) {}
+      try { var u = typeof waterUnits === 'function' ? waterUnits() : null; if (u && u.glass > 0) ml = u.glass; } catch (e) {}
+      if (tot === 0 && now < 12 * 60) return { kind: 'water', at: now, ml: ml, due: true, firstGlass: true };
+      if (!I.timed.length && !I.open.length) return { kind: 'water', at: now, ml: ml, due: true, glass: true };
+    } catch (e) {}
+    return null;
+  }
 
   function nextCard(x) {
-    var now = nowMin(), h = '<section class="hx-card hx-next" aria-label="Next up"><p class="hx-lab">next up.</p>';
-    h += '<div class="hx-when"><span class="hx-time">' + (x.due ? 'Due now' : clock(x.at)) + '</span>' + (x.due ? '' : '<span class="hx-in">' + inWords(x.at - now) + '</span>') + '</div>';
-    h += '<div class="hx-what">' + esc(what(x)) + '</div>';
+    var now = nowMin(), when = x.due ? 'Due now' : clock(x.at) + ', ' + inWords(x.at - now), sub = '', btn = '', ghost = '';
+    var icn = x.kind === 'todo' ? 'list' : x.kind === 'rem' ? 'bell' : 'drop', col = x.kind === 'todo' ? 'var(--accent)' : x.kind === 'rem' ? 'var(--cat-meds)' : 'var(--cat-water)';
     if (x.kind === 'bottle') {
-      h += '<div class="hx-sub">From your ' + esc(x.size) + ' ml bottle. Finish by ' + esc(x.by) + '</div>';
-      h += '<div class="hx-acts"><button type="button" class="hx-pill" data-hx="bstep">' + IC.drop.replace('<svg', '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"') + 'Done</button>' +
-        '<button type="button" class="hx-pill ghost" data-hx="water">Bottle plan</button></div>';
+      sub = 'From your ' + x.size + ' ml bottle. Finish by ' + x.by;
+      btn = '<button type="button" class="ds-btn ds-btn--primary" data-hx="bstep">' + ic('check') + 'Done</button>';
+      ghost = '<button type="button" class="ds-btn ds-btn--ghost" data-hx="water">Bottle plan</button>';
     } else if (x.kind === 'water') {
-      var c = cup(x.ml); h += '<div class="hx-sub">' + esc(c ? c.charAt(0).toUpperCase() + c.slice(1) : 'From your water plan') + '</div>';
-      h += '<div class="hx-acts"><button type="button" class="hx-pill" data-hx="log" data-ml="' + x.ml + '">' + IC.drop.replace('<svg', '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"') + 'Log ' + x.ml + ' ml</button>' +
-        '<button type="button" class="hx-pill ghost" data-hx="water">Water plan</button></div>';
+      var c = cup(x.ml);
+      sub = x.firstGlass ? 'Your first glass of the day' : x.glass ? 'A glass of water' : (c ? cap(c) : 'From your water plan');
+      btn = '<button type="button" class="ds-btn ds-btn--primary" data-hx="log" data-ml="' + x.ml + '">' + ic('drop') + 'Drank it</button>';
+      ghost = '<button type="button" class="ds-btn ds-btn--ghost" data-hx="water">Water plan</button>';
     } else if (x.kind === 'todo') {
-      h += '<div class="hx-sub">To-do</div><div class="hx-acts" data-id="' + esc(x.id) + '"><button type="button" class="hx-pill td-check-like" data-hx="done" data-id="' + esc(x.id) + '">Mark done</button>' +
-        '<button type="button" class="hx-pill ghost" data-hx="todos">To-do list</button></div>';
-    } else h += '<div class="hx-sub">Reminder</div>';
-    return h + '</section>';
+      sub = 'To-do';
+      btn = '<button type="button" class="ds-btn ds-btn--primary" data-hx="done" data-id="' + esc(x.id) + '">' + ic('check') + 'Mark done</button>';
+      ghost = '<button type="button" class="ds-btn ds-btn--ghost" data-hx="todos">To-do list</button>';
+    } else {
+      sub = 'Reminder';
+      ghost = '<button type="button" class="ds-btn ds-btn--ghost" data-hx="rems">Reminders</button>';
+    }
+    return '<div class="ds-card-head"><h2 class="ds-h3">Next up</h2><span class="ds-caption hx-when">' + esc(when) + '</span></div>' +
+      '<div class="hx-nu-main"><span class="ds-badge-ic" style="--ic-c: ' + col + '">' + ic(icn) + '</span><span class="ds-row-main"><span class="ds-row-title hx-what">' + esc(what(x)) + '</span><span class="ds-row-sub">' + esc(sub) + '</span></span></div>' +
+      '<div class="ds-hero-actions">' + btn + ghost + '</div>';
   }
-  function row(x) {
-    var t = x.at === null ? 'any time' : clock(x.at);
-    if (x.kind === 'todo') return '<li class="hx-row" data-id="' + esc(x.id) + '"><span class="hx-rt">' + t + '</span><span class="hx-rx">' + esc(x.text) + '<small>To-do</small></span><button class="td-check" type="button" aria-label="Mark done: ' + esc(x.text) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>';
-    return '<li class="hx-row"><span class="hx-rt">' + t + '</span><span class="hx-rx">' + esc(what(x)) + '<small>' + (x.kind === 'water' ? 'Water plan' : x.kind === 'bottle' ? 'Bottle' : 'Reminder') + '</small></span><span class="hx-ic">' + (x.kind === 'water' || x.kind === 'bottle' ? IC.drop : IC.bell) + '</span></li>';
+  function setCard() {
+    return '<div class="ds-card-head"><h2 class="ds-h3">Next up</h2></div>' +
+      '<div class="hx-nu-main"><span class="ds-badge-ic" style="--ic-c: var(--good)">' + ic('check-circle') + '</span><span class="ds-row-main"><span class="ds-row-title hx-what">All set</span><span class="ds-row-sub">Nothing else is planned for today.</span></span></div>';
   }
 
-  var last = '';
+  // The parts of Home are made once and then filled one by one, so a redraw never rebuilds a card that did not change
+  // (and a to-do row can finish its swipe-away before the list is drawn again).
+  function skeleton(root) {
+    if (root.__sk) return;
+    root.innerHTML = '<div class="hx-prov"><p class="hx-lab">Proverb of the day</p><p id="hx-proverb"></p></div><h2 class="hx-hi"></h2>' +
+      '<section class="ds-card hx-week-card" aria-label="This week"><div class="ds-week" id="hx-week"></div></section>' +
+      '<p class="hx-morning" id="hx-morning" hidden></p>' +
+      '<div class="hx-slot" id="hx-welcome-card" hidden></div>' +
+      '<section class="ds-card hx-next" id="hx-next" aria-label="Next up"></section>' +
+      '<div class="hx-slot" id="hx-checkin" hidden></div>' +
+      '<section class="hx-todos" id="hx-todos" aria-label="Today\'s to-dos" hidden></section>';
+    root.__sk = true;
+  }
+  function fill(el, h) { if (el && el.__h !== h) { el.innerHTML = h; el.__h = h; return true; } return false; }
+
+  // Week strip: Monday to Sunday, a ring per day for the water goal. Tap a day: History opens on that day.
+  function drawWeek() {
+    var el = $('hx-week'); if (!el || !window.DS) return;
+    var key = today(), d0 = new Date(key + 'T12:00:00'), mon = shiftDateKey(key, -((d0.getDay() + 6) % 7)), goal = typeof WATER_TARGET_ML === 'number' ? WATER_TARGET_ML : 2500;
+    var days = [], sig = '';
+    for (var i = 0; i < 7; i++) {
+      var k = shiftDateKey(mon, i), dt = new Date(k + 'T12:00:00'), ml = k > key ? 0 : getWaterTotal(getDayEntries(k)), p = Math.min(1, ml / goal);
+      days.push({ key: k, name: dt.toLocaleDateString('en-GB', { weekday: 'short' }), date: dt.getDate(), p: p, today: k === key, future: k > key, label: dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + ml + ' ml' });
+      sig += k + ':' + Math.round(p * 100) + ',';
+    }
+    if (el.__sig === sig) return; el.__sig = sig;
+    DS.week(el, days);
+    Array.prototype.forEach.call(el.querySelectorAll('.ds-day'), function (b, i) { b.dataset.key = days[i].key; if (days[i].p < 1) { var r = b.querySelector('.ds-ring'); if (r) r.classList.add('ds-ring--water'); } });
+  }
+  // Morning line: one line from the morning welcome (Phase 3) once it is answered, e.g. "Slept well · 7h · up at 7:00".
+  // The card that asks for last night's sleep (welcomeCardShouldShow) goes in #hx-welcome-card; Phase 3 Part B fills it.
+  function drawMorning() {
+    var el = $('hx-morning'), line = '';
+    try { line = typeof window.welcomeSummaryLine === 'function' ? window.welcomeSummaryLine() || '' : ''; } catch (e) { line = ''; }
+    fill(el, line ? ic('moon') + '<span>' + esc(line) + '</span>' : ''); el.hidden = !line;
+    var wc = $('hx-welcome-card'); if (wc) { var want = false; try { want = typeof window.welcomeCardShouldShow === 'function' && !!window.welcomeCardShouldShow(); } catch (e) {} wc.dataset.want = want ? '1' : ''; wc.hidden = !want || !wc.firstChild; }
+  }
+  // Check-in: the swipe cards open over Home at their times. While one is open here, this card brings it back.
+  function drawCheckin() {
+    var el = $('hx-checkin'), C = window.__checkin, slot = null;
+    try {
+      if (C && SETTINGS.checkinCards !== false && SETTINGS.onboarded && window.__wp2ui && window.__wp2ui.on() && localStorage.getItem('dl_wp2_ci_skip') !== today()) slot = C.slotNow();
+    } catch (e) { slot = null; }
+    var h = '';
+    if (slot) {
+      var n = 0; try { n = (C.cards(slot) || []).length; } catch (e) {}
+      var T = { wake: ['Morning check-in', 'sun'], breakfast: ['Before breakfast', 'bowl'], lunch: ['Before lunch', 'bowl'], dinner: ['Before dinner', 'bowl'], sleep: ['Before sleep', 'moon'] }[slot] || ['Check-in', 'check-circle'];
+      h = '<button type="button" class="ds-row-card" data-hx="checkin" data-slot="' + slot + '"><span class="ds-badge-ic" style="--ic-c: var(--cat-sleep)">' + ic(T[1]) + '</span><span class="ds-row-main"><span class="ds-row-title">' + T[0] + '</span><span class="ds-row-sub">' + (n ? n + (n === 1 ? ' quick question' : ' quick questions') + '. Swipe a card to skip it.' : 'A few quick questions') + '</span></span><span class="ds-row-end">' + ic('caret-right', { size: 'sm' }) + '</span></button>';
+    }
+    fill(el, h); el.hidden = !h;
+  }
+  // Today's to-dos: open ones (late ones first), then the ones done today. Swipe right = edit, left = delete with undo.
+  var todoLock = 0;
+  function drawTodos() {
+    var el = $('hx-todos'); if (!el || Date.now() < todoLock) return;
+    var key = today(), all = [], dk = function (ms) { var d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    try { all = (SETTINGS.todos || []).filter(function (t) { return t && t.due && t.due <= key; }); } catch (e) {}
+    var now = nowMin(), ord = function (a, b) { return (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) || ((a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : 0); };
+    var open = all.filter(function (t) { return !t.done; }).sort(ord), done = all.filter(function (t) { return t.done && t.doneAt && dk(t.doneAt) === dk(Date.now()); });
+    if (!open.length && !done.length) { fill(el, ''); el.hidden = true; return; }
+    var rows = open.slice(0, 6).concat(done.slice(0, open.length >= 6 ? 0 : 2));
+    var row = function (t) {
+      var m = toMin(t.time), late = !t.done && (t.due < key || (m !== null && m < now));
+      var sub = t.done ? 'Done' : t.due < key ? 'Overdue, from an earlier day' : late ? 'Overdue, was due at ' + clock(m) : t.daily ? 'Every day' : 'To-do';
+      return '<div class="ds-swipe' + (t.done ? ' is-done' : '') + (late ? ' is-late' : '') + '" data-id="' + esc(t.id) + '" data-deleted="To-do deleted">' +
+        '<div class="ds-swipe-act ds-swipe-act--edit">' + ic('edit') + 'Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete' + ic('trash') + '</div>' +
+        '<div class="ds-swipe-front" tabindex="0"><button type="button" class="ds-tick td-check" role="checkbox" aria-checked="' + !!t.done + '" aria-label="Done: ' + esc(t.text) + '">' + ic('check') + '</button>' +
+        '<span class="ds-row-main"><span class="ds-row-title">' + esc(t.text) + '</span><span class="ds-row-sub">' + esc(sub) + '</span></span>' + (m !== null ? '<span class="ds-swipe-time">' + clock(m) + '</span>' : '') + '</div></div>';
+    };
+    var more = open.length + done.length - rows.length;
+    var h = '<div class="ds-card-head"><h2 class="ds-h3">Today\'s to-dos</h2><button type="button" class="ds-btn ds-btn--ghost" data-hx="todos">' + (more > 0 ? 'See all ' + (open.length + done.length) : 'See all') + '</button></div>' +
+      '<div class="ds-swipe-list">' + rows.map(row).join('') + '</div>';
+    fill(el, h); el.hidden = false;
+  }
+
   function draw() {
     var root = $('hx'); if (!root) return;
     if (mode !== 'home' || past()) return;
-    var I = items(), h = '';
-    var pv = $('proverb-text'), prov = pv ? pv.textContent.trim() : '';
-    h += '<div class="hx-prov"><p class="hx-lab">proverb of the day</p><p id="hx-proverb">' + esc(prov) + '</p></div>';
-    h += '<h2 class="hx-hi">' + greet() + '</h2>';
-    I.late.forEach(function (x) { h += '<div class="hx-urg" role="status" data-id="' + esc(x.id) + '"><i class="hx-dot"></i><span class="hx-t">' + esc(x.text) + '<small>' + esc(x.why) + '</small></span><button type="button" class="hx-pill ghost" data-hx="done" data-id="' + esc(x.id) + '" style="min-height:40px;padding:0 14px;border-color:rgba(180,85,45,.35);color:inherit">Done</button></div>'; });
-    var first = I.timed[0] || I.open[0] || null;
-    if (first) h += nextCard(first);
-    else h += '<section class="hx-card hx-set" aria-label="Next up"><p class="hx-lab">next up.</p><div class="hx-what">all set.</div><div class="hx-sub">Nothing else is planned for today.</div></section>';
-    var rest = I.timed.concat(I.open).filter(function (x) { return x !== first; });
-    // Water lives on the Water tab, so here only the next two sips show; every to-do and reminder still to come shows
-    var sips = 0, show = rest.filter(function (x) { return (x.kind !== 'water' && x.kind !== 'bottle') || ++sips <= 2; });
-    if (show.length) {
-      h += '<section class="hx-card hx-later" aria-label="Later today"><p class="hx-lab">later today.</p><ul class="hx-list">' + show.slice(0, 8).map(row).join('') + '</ul>' +
-        (rest.length > Math.min(show.length, 8) ? '<button type="button" class="hx-more" data-hx="day">See the whole day</button>' : '') + '</section>';
-    }
-    if (h !== last) { var was = root.offsetHeight; root.innerHTML = h; last = h; if (root.offsetHeight !== was) refresh(); }
+    var was = root.offsetHeight; skeleton(root);
+    var pv = $('proverb-text'), prov = pv ? pv.textContent.trim() : '', pe = $('hx-proverb'), hi = root.querySelector('.hx-hi');
+    if (pe && pe.textContent !== prov) pe.textContent = prov;
+    if (hi && hi.textContent !== greet()) hi.textContent = greet();
+    var I = items(), first = I.timed[0] || I.open[0] || null;
+    if (!first || !first.due) { var fb = fallbackSip(I); if (fb && (fb.due || !first || fb.at <= first.at)) first = fb; }
+    var nx = $('hx-next'); fill(nx, first ? nextCard(first) : setCard()); nx.classList.toggle('is-set', !first);
+    try { drawWeek(); } catch (e) {}
+    try { drawMorning(); } catch (e) {}
+    try { drawCheckin(); } catch (e) {}
+    try { drawTodos(); } catch (e) {}
+    if (root.offsetHeight !== was) refresh();
   }
 
   // Which tab shows on the page. Past days show everything as before.
@@ -2916,6 +3003,9 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#hx [data-hx]'); if (!b) return;
     var a = b.dataset.hx;
+    if (window.DS) { DS.haptic(a === 'log' || a === 'done' || a === 'bstep' ? 'success' : 'tap'); if (a === 'log' || a === 'done' || a === 'bstep') DS.pop(b); }
+    if (a === 'rems') { var rr = $('set-rem-row'); if (rr) rr.click(); return; }
+    if (a === 'checkin') { if (window.__checkin && window.__checkin.open) window.__checkin.open(true, b.dataset.slot); return; }
     if (a === 'log') { b.classList.remove('hx-pop'); void b.offsetWidth; b.classList.add('hx-pop'); var ml = +b.dataset.ml; if (ml > 0 && typeof addQuickWater === 'function') addQuickWater(ml); }
     else if (a === 'bstep') { b.classList.remove('hx-pop'); void b.offsetWidth; b.classList.add('hx-pop'); if (window.__bottlePace) window.__bottlePace.tick(); setTimeout(draw, 300); }
     else if (a === 'water') { if (window.__tabs && window.__tabs.go) window.__tabs.go('water'); else setMode('water'); }
@@ -2956,7 +3046,7 @@
   }
   var scoped = 0;
 
-  window.__hx = { mode: function () { return mode; }, setMode: setMode, draw: draw, items: items, apply: apply, scoped: function () { return scoped; } };
+  window.__hx = { mode: function () { return mode; }, setMode: setMode, draw: draw, items: items, apply: apply, scoped: function () { return scoped; }, lockTodos: function (ms) { todoLock = ms ? Date.now() + ms : 0; } };
   function boot() {
     try { scoped = scopeThemes(); } catch (e) {}
     mount();
@@ -7479,9 +7569,9 @@
   function drawHap() { $('set-hap-val').textContent = LS.get(HK) === 'off' ? 'Off' : 'On'; }
   $('set-hap-row').addEventListener('click', function () { LS.set(HK, LS.get(HK) === 'off' ? 'on' : 'off'); drawHap(); if (LS.get(HK) !== 'off' && navigator.vibrate) navigator.vibrate(20); });
   drawHap();
-  // Show Copy button (on by default). Off hides Copy Today and Last 3 days.
+  // Show copy buttons (off by default since the Home restyle). On shows Copy today and Last 3 days on Home.
   var CK2 = 'daily_log_copybtn_v1';
-  function drawCopy() { var on = LS.get(CK2) !== 'off'; document.body.classList.toggle('no-copy', !on); $('set-copy-sw').checked = on; }
+  function drawCopy() { var on = LS.get(CK2) === 'on'; document.body.classList.toggle('no-copy', !on); $('set-copy-sw').checked = on; }
   $('set-copy-sw').addEventListener('change', function () { LS.set(CK2, this.checked ? 'on' : 'off'); drawCopy(); });
   drawCopy();
 
@@ -7731,6 +7821,12 @@
       bar.classList.add('show'); clearTimeout(timer); timer = setTimeout(function () { bar.classList.remove('show'); undo = null; }, 5000);
     }
     function edit(id) { var t = find(id); if (!t) return; showDone = !!t.done; openSheet(); openId = id; renderSheet(); }
+    // Home's swipe rows (kit .ds-swipe) use the same edit, and the same delete and undo, through these
+    window.__todoSwipe = {
+      edit: edit,
+      remove: function (id) { var a = items(), i = a.findIndex(function (x) { return x.id === id; }); if (i < 0) return null; var u = { idx: i, item: a[i] }; a.splice(i, 1); persist(); return u; },
+      restore: function (u) { if (!u || find(u.item.id)) return; items().splice(Math.min(u.idx, items().length), 0, u.item); persist(); }
+    };
     card.addEventListener('touchstart', function (e) {
       var li = e.target.closest('.td-item[data-id]');
       if (!li || e.touches.length !== 1) { st = null; return; }
@@ -10264,7 +10360,7 @@
   setInterval(function () { try { morning(); } catch (e) {} }, 60000);
   setTimeout(all, 0);
   // a one-time tip about the new gestures
-  setTimeout(function () { if (past() || LSg('daily_log_tip_pour') ) return; LSs('daily_log_tip_pour', '1'); showToast('New: hold the water card and drag up to pour. Hold a + button to change it.'); }, 3500);
+  setTimeout(function () { if (past() || LSg('daily_log_tip_pour') ) return; LSs('daily_log_tip_pour', '1'); var tip = 'New: hold the water card and drag up to pour. Hold a + button to change it.'; if (window.DS && DS.toast) DS.toast(tip, { icon: 'info', duration: 5000 }); else showToast(tip); }, 3500);
 })();
 </script>
 <script id="p5-history">
@@ -10500,7 +10596,8 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) { try { syncDoneLog(); } catch (e) {} } });
   setTimeout(function () { try { syncDoneLog(); } catch (e) {} }, 1500);
 
-  window.__p5 = { EDIT_DAYS: EDIT_DAYS, canEdit: canEdit, scoreDay: scoreDay, bestWorst: bestWorst, rangeKeys: rangeKeys, weekKeys: weekKeys, monthKeys: monthKeys, doneCount: doneCount, syncDoneLog: syncDoneLog, dayOfMs: dayOfMs, search: search, openDay: openDay, refresh: refresh };
+  window.__p5 = { EDIT_DAYS: EDIT_DAYS, canEdit: canEdit, scoreDay: scoreDay, bestWorst: bestWorst, rangeKeys: rangeKeys, weekKeys: weekKeys, monthKeys: monthKeys, doneCount: doneCount, syncDoneLog: syncDoneLog, dayOfMs: dayOfMs, search: search, openDay: openDay, refresh: refresh,
+    showDay: function (k) { var d = keyToDate(k); cal = { y: d.getFullYear(), m: d.getMonth() }; sel = k; renderCal(); renderDay(); } };
 })();
 </script>
 <script id="p5-rewards">
@@ -14008,6 +14105,127 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { takeSignals().then(soon); } else push(); });
   setInterval(function () { takeSignals(); soon(); }, 30000);
   setTimeout(init, 1200);
+})();
+</script>
+<style id="home-p2-css">
+  /* ===== Home restyle (phase 2): Home is built from the design kit (design/RULES.md, design/components.css). =====
+     Only Home today changes here; a past day, Water, History and the sheets keep their look until their own phase. */
+  /* Kit bridge: the app's old rule draws every svg as an outline; kit icons are filled shapes. */
+  svg.ds-icon { stroke: none; }
+  #hx, .hx-friends, #today-bottom-bar, .ds-toasts { font-family: var(--font); }
+
+  /* Home's colours come from the tokens, so Home follows the theme and light / dark */
+  body.hx-home { --sx-bg: var(--bg); --sx-card: var(--surface); --sx-ink: var(--text); --sx-sub: var(--text-2); --sx-line: var(--line); background: var(--bg); color: var(--text); }
+  body.hx-home #main-screen { background: var(--bg); --cream: var(--surface); --forest: var(--text); --ink: var(--text); --moss: var(--text-2); --mist: var(--surface-2);
+    --head: var(--text); --head-sub: var(--text-2); --head-bg: var(--surface); --head-line: var(--line); }
+  body.hx-home .edge-blur { --eb-tint: var(--bg); } /* the soft fade behind the tab bar, in the page colour */
+  html:has(> body.hx-home) { background: var(--bg); } /* the canvas under a short page, and the overscroll */
+
+  /* Taken off Home. Each one is still one tap away (see the PR): the + sheet, the Water tab, History or Settings. */
+  body.hx-home #morning, body.hx-home #todo-today, body.hx-home #todo-strip, body.hx-home #plan-strip, body.hx-home #sn-strip, body.hx-home #fr-strip,
+  body.hx-home #main-screen .actions, body.hx-home #cards-container, body.hx-home #wk-card { display: none !important; }
+
+  /* Order, top to bottom: scene card, week, morning line, (welcome card), next up, check-in, to-dos, friends */
+  body.hx-home #hx { display: flex; flex-direction: column; gap: var(--sp-3); color: var(--text); }
+  body.hx-home #hx [hidden] { display: none !important; }
+  body.hx-home #hx .hx-hero { margin-bottom: 0; border-radius: var(--r-xl); box-shadow: var(--sh-2); }
+  #hx .hx-hero .hx-prov .hx-lab { text-transform: none; letter-spacing: 0; font-family: var(--font); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+  #hx .hx-hero #hx-proverb { font-family: var(--font); font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+  #hx .hx-hero .hx-hi { font-family: var(--font); font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
+  #hx .hx-hero .hx-date { font-family: var(--font); font-size: var(--fs-sm); letter-spacing: 0; }
+  body.hx-home .hx-bell { border-radius: var(--r-pill); }
+
+  .hx-week-card { padding: var(--sp-2); }
+  .hx-morning { display: flex; align-items: center; gap: var(--sp-2); margin: 0; padding: 0 var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-2); }
+  .hx-morning .ds-icon { color: var(--cat-sleep); }
+
+  .hx-next .ds-card-head { margin-bottom: var(--sp-3); }
+  .hx-next .hx-when { color: var(--text-2); font-size: var(--fs-sm); }
+  .hx-nu-main { display: flex; align-items: center; gap: var(--sp-3); }
+  .hx-next .ds-row-title { font-size: var(--fs-xl); letter-spacing: var(--ls-tight); }
+  .hx-next.hx-out { opacity: 0.4; transition: opacity var(--dur-med) var(--ease-out); }
+
+  .hx-todos .ds-card-head { margin: 0 0 var(--sp-2); padding-left: var(--sp-1); }
+  .hx-todos .ds-card-head .ds-btn { min-height: var(--tap); }
+
+  body.hx-home #today-bottom-bar .bottom-inner { gap: var(--sp-2); }
+
+  /* Check-in cards (the swipe stack over Home): kit colours, type and buttons. The faces, drops and battery keep their own paint. */
+  #ck { font-family: var(--font); }
+  #ck .ck-scrim { background: var(--overlay); }
+  #ck .ck-head { color: var(--on-accent); }
+  #ck .ck-pill { background: var(--surface); color: var(--text); border-color: transparent; font-family: var(--font); }
+  #ck .ck-pill i { background: var(--accent-soft); color: var(--accent); }
+  #ck .ck-later { background: var(--surface); color: var(--text); font-family: var(--font); min-height: var(--tap); }
+  #ck .ck-card { background: var(--surface); color: var(--text); border-radius: var(--r-sheet); box-shadow: var(--sh-2); }
+  #ck .ck-card::before { background: var(--accent); }
+  #ck .ck-ic, #ck .ck-opt i, #ck .ck-meal > i { background: var(--accent-soft); color: var(--accent); }
+  #ck .ck-eb { text-transform: none; letter-spacing: 0; color: var(--text-3); font-family: var(--font); font-size: var(--fs-xs); }
+  #ck .ck-q { font-family: var(--font); font-size: var(--fs-xl); color: var(--text); }
+  #ck .ck-sub, #ck .ck-face span, #ck .ck-batt-l, #ck .ck-opt small, #ck .ck-sw-scale { color: var(--text-2); }
+  #ck .ck-batt-l b, #ck .ck-step output, #ck .ck-meal b { color: var(--text); }
+  #ck .ck-foot button { border-radius: var(--r-pill); font-family: var(--font); min-height: var(--tap); }
+  #ck .ck-skip { color: var(--text-2); background: transparent; }
+  #ck .ck-next { background: var(--accent); color: var(--on-accent); }
+  #ck .ck-next:disabled { background: var(--surface-2); color: var(--text-3); }
+  #ck .ck-dots b { background: var(--line); }
+  #ck .ck-dots b.on { background: var(--accent); }
+  #ck .ck-face.on, #ck .ck-note, #ck .ck-meal, #ck .ck-seg { background: var(--surface-2); color: var(--text); }
+  #ck .ck-chip, #ck .ck-opt, #ck .ck-step button, #ck .ck-meal input, #ck .ck-meal button, #ck .ck-add input { background: var(--surface); color: var(--text); border-color: var(--line); font-family: var(--font); }
+  #ck .ck-chip { border-radius: var(--r-pill); }
+  #ck .ck-opt { border-radius: var(--r-md); }
+  #ck .ck-chip.on, #ck .ck-add button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  #ck .ck-opt.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  #ck .ck-batt-body { border-color: var(--text); }
+  #ck .ck-batt-body::after { background: var(--text); }
+  #ck .ck-cell:not(.on) { background: var(--surface-2); }
+  #ck .ck-hint { color: var(--on-accent); }
+</style>
+<script id="home-p2">
+/* Home restyle (phase 2). Starts the design kit, keeps <html data-theme> in step with the app's theme, and wires the new Home:
+   the week strip opens a day in History, to-do rows tick, swipe right to edit and swipe left to delete (with Undo). */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  if (!window.DS) return;
+  var B = document.body, H = document.documentElement;
+  function theme() { var c = B.classList; return c.contains('theme-volcano') ? 'volcano' : c.contains('theme-himalaya') ? 'himalaya' : 'forest'; }
+  function syncTheme() { var t = theme(); if (H.getAttribute('data-theme') !== t) H.setAttribute('data-theme', t); }
+  syncTheme(); if (window.MutationObserver) new MutationObserver(syncTheme).observe(B, { attributes: true, attributeFilter: ['class'] });
+  DS.init();
+  if (window.__tabs && window.__tabs.sync) window.__tabs.sync();
+  function redraw() { try { if (window.__hx) window.__hx.draw(); } catch (e) {} }
+
+  // Week strip: tap a day, History opens with that day picked
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest('#hx-week .ds-day'); if (!d || d.disabled) return;
+    DS.haptic('tap'); DS.pop(d);
+    var k = d.dataset.key, tb = document.querySelector('#tabbar [data-tab="history"]'); if (tb) tb.click();
+    setTimeout(function () { try { if (window.__p5 && window.__p5.showDay) window.__p5.showDay(k); var box = $('p5-day'); if (box && !box.hidden) box.scrollIntoView({ block: 'center', behavior: DS.util.reduced() ? 'auto' : 'smooth' }); } catch (x) {} }, 60);
+  });
+
+  // To-do tick: fill it now (the to-do list's own .td-check handler saves it and redraws a moment later)
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('#hx-todos .ds-tick'); if (!t) return;
+    var on = t.getAttribute('aria-checked') !== 'true', row = t.closest('.ds-swipe');
+    t.setAttribute('aria-checked', String(on)); if (row) row.classList.toggle('is-done', on);
+    DS.haptic(on ? 'success' : 'tap'); DS.pop(t);
+  }, true);
+
+  // Swipe rows: the kit sends ds-edit, ds-delete and ds-undo
+  var box = $('hx'), pending = {};
+  if (box) {
+    box.addEventListener('ds-edit', function (e) { var r = e.target.closest('#hx-todos .ds-swipe'); if (r && window.__todoSwipe) window.__todoSwipe.edit(r.dataset.id); });
+    box.addEventListener('ds-delete', function (e) {
+      var r = e.target.closest('#hx-todos .ds-swipe'); if (!r || !window.__todoSwipe) return;
+      lock(900); pending[r.dataset.id] = window.__todoSwipe.remove(r.dataset.id);
+    });
+    box.addEventListener('ds-undo', function (e) {
+      var r = e.target.closest('#hx-todos .ds-swipe'); if (!r || !window.__todoSwipe) return;
+      var u = pending[r.dataset.id]; delete pending[r.dataset.id]; lock(0); window.__todoSwipe.restore(u); setTimeout(redraw, 30);
+    });
+  }
+  function lock(ms) { try { window.__hx.lockTodos(ms); } catch (e) {} if (ms) setTimeout(redraw, ms + 30); }
+  redraw();
 })();
 </script>
 </body>
