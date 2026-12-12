@@ -78,6 +78,9 @@ jobs:
       - name: Morning welcome logic (sleep record, pre-fill, plan shift, show-once, daily lines)
         run: node tests/welcome-tests.js
 
+      - name: Morning welcome screen (Part B)
+        run: node tests/welcome-ui-tests.js
+
       - name: Bottle plan (sips and ml to finish a bottle)
         run: node tests/bottle-pace-tests.js
 
