@@ -28,3 +28,6 @@ Pushes to branches `fix/task1`, `feat/water-plan`, `feat/ai-v2`, `feat/ai-ui` an
 
 ## History tests
 `node tests/history-tests.js` checks the History calendar, search, editing days up to 30 days back (counted in 4 AM days), the best and worst day scoring, the done-to-do log, the backup round trip, 390 px layout and reduced motion. `node scripts/p5-shots.js` writes the Phase 5 screenshots to `docs/ui-shots/`.
+
+## Design system
+`design/` holds the design foundation: `tokens.css` (every colour, size, space, radius, shadow and motion value), `components.css` + `components.js` (the kit, `ds-` classes), `icons.js` (Phosphor icons, offline), `RULES.md` (the design rules every screen follows) and `AUDIT.md`. Open `design/gallery.html` to see every component in every theme and mode. `node tests/design-tests.js` checks the kit (no raw colours, spacing scale, contrast, 44 px targets, sheet, swipe, reduced motion).
