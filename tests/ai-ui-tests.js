@@ -8,12 +8,14 @@ const URL = 'file://' + path.resolve(__dirname, '../index.html');
 const THEMES = ['forest', 'volcano', 'himalaya'];
 
 async function open(b, theme, opts) {
-  const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opts || {}));
+  const o = Object.assign({}, opts || {}); delete o.autoWater;
+  const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, o));
   await ctx.addInitScript(t => { localStorage.setItem('daily_log_theme_v1', t); }, theme);
   const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
   await pg.goto(URL); await pg.waitForTimeout(1000);
   await pg.addStyleTag({ content: '#auth-gate{display:none!important}' });
   await pg.evaluate(() => { window.__aiOn = () => true; window.__calls = 0; window.__aiServer = async () => { window.__calls++; return { why: 'busy' }; }; });
+  if (!(opts && opts.autoWater)) await pg.evaluate(() => { SETTINGS.aiAutoWater = false; });
   return pg;
 }
 const openChat = async pg => { await pg.evaluate(() => document.getElementById('open-chat-btn').click()); await pg.waitForTimeout(600); };
@@ -31,19 +33,15 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
 (async () => {
   const b = await chromium.launch();
 
-  // ---- mascot drawing ----
+  // ---- the AI mark (replaces the water drop) ----
   {
     const pg = await open(b, 'forest');
-    const m = await pg.evaluate(() => ({ svg: window.__ai4.mascot, len: new Blob([window.__ai4.mascot]).size, home: !!document.querySelector('#open-chat-btn .mini-mascot svg'), old: !!document.querySelector('#open-chat-btn svg path[d^="M4.5 5.5"]') }));
-    ok(m.len < 3000, 'mascot SVG is under 3 KB (' + m.len + ' bytes)', String(m.len));
-    ['#4F9DB8', '#A9D4E3', '#2F3E2F', '#EF9F27'].forEach(c => ok(m.svg.indexOf(c) >= 0, 'mascot uses colour ' + c));
-    const cx = [...m.svg.matchAll(/class="ms-eye" cx="(\d+)"/g)].map(x => +x[1]);
-    ok(cx.length === 2 && cx[0] + cx[1] === 100, 'eyes are symmetric around the centre line', cx.join());
-    ok(m.svg.indexOf('M50 8C50 8 22 40 22 62a28 28 0 0 0 56 0C78 40 50 8 50 8z') >= 0 && !/<(image|use)\b/.test(m.svg) && !/href=/.test(m.svg), 'body is a symmetric drawn path, no image files');
-    ok(m.home && !m.old, 'Home "Talk to AI" button has the mascot icon');
+    const m = await pg.evaluate(() => ({ home: !!document.querySelector('#open-chat-btn .ai-mark.mini'), old: !!document.querySelector('#open-chat-btn .mascot'), page: !!document.querySelector('#ai-mascot-wrap .ai-mark'), img: !!document.querySelector('.ai-mark img, .ai-mark use') }));
+    ok(m.home && !m.old, 'Home "Talk to AI" button has the new AI mark, not the water drop', JSON.stringify(m));
+    ok(m.page && !m.img, 'the AI page has the new mark, drawn in code with no image files', JSON.stringify(m));
     const sz = await pg.$eval('#home-mascot', e => e.getBoundingClientRect().width);
-    ok(sz <= 28, 'the Home mascot icon is small (' + sz + ' px)');
-    ok(await pg.evaluate(() => !document.querySelector('#open-chat-btn .mascot').parentElement.classList.contains('m-happy') && getComputedStyle(document.querySelector('#open-chat-btn .ms-breath')).animationName === 'none'), 'the Home mascot is still');
+    ok(sz <= 28, 'the Home mark is small (' + sz + ' px)');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#home-mascot .am-ring')).animationName === 'none'), 'the Home mark is still');
     await pg.context().close();
   }
 
@@ -54,19 +52,30 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
     const L = await pg.evaluate(() => {
       const page = document.querySelector('.ai-page').getBoundingClientRect();
       const small = []; document.querySelectorAll('.ai-page button, .ai-page input').forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.height && (r.width < 44 || r.height < 44)) small.push((el.id || el.className || el.textContent).toString().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
-      const order = ['.ai-page .chat-head', '#ai-mascot-wrap', '#ai-status-line', '#ai-tone-row', '#chat-log', '#ai-chips', '.chat-input-row'].map(s => document.querySelector(s).getBoundingClientRect().top);
+      const order = ['.ai-page .chat-head', '#chat-log', '#ai-chips', '.chat-input-row'].map(s => document.querySelector(s).getBoundingClientRect().top);
       return { sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, pw: Math.round(page.width), ph: Math.round(page.height), pageSw: document.querySelector('.ai-page').scrollWidth, small, order, mic: !!document.getElementById('chat-mic-btn') };
     });
     ok(L.sw <= 390 && L.bw <= 390 && L.pageSw <= 390, th + ': no horizontal scroll at 390 px', JSON.stringify(L));
     ok(L.pw === 390 && L.ph === 844, th + ': the AI page fills the screen', L.pw + 'x' + L.ph);
     ok(L.small.length === 0, th + ': every button and the input is at least 44 px', L.small.join(' | '));
-    ok(L.order.every((t, i) => i === 0 || t >= L.order[i - 1]), th + ': order is header, mascot, status, personality, conversation, chips, input', L.order.join());
-    for (const [sel, name] of [['.bubble.ai', 'assistant bubble'], ['.bubble.user', 'user bubble'], ['.prop-btn.add', 'Add button'], ['.prop-btn.skip', 'Skip button'], ['.ai-chip', 'suggested chip'], ['#ai-tone-row button small', 'tone caption'], ['.ai-statusline', 'status line'], ['.prop-text', 'card text'], ['.prop-cat', 'card label'], ['.chat-head #chat-close-btn', 'Close button'], ['.chat-field', 'input text']]) {
+    ok(L.order.every((t, i) => i === 0 || t >= L.order[i - 1]), th + ': order is header, conversation, suggestions, typing box', L.order.join());
+    for (const [sel, name] of [['.bubble.ai', 'assistant bubble'], ['.bubble.user', 'user bubble'], ['.prop-btn.add', 'Add button'], ['.prop-btn.skip', 'Skip button'], ['.ai-chip', 'suggested chip'], ['.prop-text', 'card text'], ['.prop-cat', 'card label'], ['.chat-head #ai-back', 'Back button'], ['.chat-head .sheet-title', 'AI title'], ['.chat-field', 'input text']]) {
       const c = await pg.evaluate('(' + CONTRAST + ')(' + JSON.stringify(sel) + ')');
       ok(c !== null && c >= 4.5, th + ': contrast of ' + name + ' is ' + (c && c.toFixed(1)) + ' (need 4.5)', String(c));
     }
     const bubbleBg = await pg.evaluate(() => [getComputedStyle(document.querySelector('.bubble.ai')).backgroundColor, getComputedStyle(document.querySelector('.bubble.user')).backgroundColor]);
-    if (th === 'forest') ok(bubbleBg[0] === 'rgb(255, 255, 255)' && bubbleBg[1] === 'rgb(64, 81, 59)', 'forest: assistant bubbles white, user bubbles dark green', bubbleBg.join(' / '));
+    ok(bubbleBg[0] === 'rgba(0, 0, 0, 0)' && bubbleBg[1] === 'rgb(255, 255, 255)', th + ': dark look, AI replies have no bubble, your messages are white bubbles', bubbleBg.join(' / '));
+    ok(await pg.evaluate(() => getComputedStyle(document.getElementById('ai-tone-row')).display === 'none' && !document.querySelector('.ai-page .ai-tone-row button:not([hidden])')?.offsetWidth), th + ': no tone buttons on the AI page');
+    if (th === 'forest') {
+      await pg.evaluate(() => { SETTINGS.aiLook = 'light'; window.__aiV2.look(); });
+      const lb = await pg.evaluate(() => [getComputedStyle(document.querySelector('.bubble.ai')).backgroundColor, getComputedStyle(document.querySelector('.bubble.user')).backgroundColor]);
+      ok(lb[0] === 'rgba(0, 0, 0, 0)' && lb[1] === 'rgb(64, 81, 59)', 'forest light look: AI replies have no bubble, your messages are dark green', lb.join(' / '));
+      for (const [sel, name] of [['.bubble.ai', 'assistant bubble'], ['.bubble.user', 'user bubble'], ['.ai-chip', 'suggested chip']]) {
+        const c = await pg.evaluate('(' + CONTRAST + ')(' + JSON.stringify(sel) + ')');
+        ok(c !== null && c >= 4.5, 'forest light look: contrast of ' + name + ' is ' + (c && c.toFixed(1)), String(c));
+      }
+      await pg.evaluate(() => { SETTINGS.aiLook = 'dark'; window.__aiV2.look(); });
+    }
     ok(pg.errs.length === 0, th + ': no page errors', pg.errs.join('|'));
     await pg.context().close();
   }
@@ -119,24 +128,53 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
     const pg = await open(b, 'forest'); await openChat(pg);
     const cls = () => pg.$eval('#ai-mascot-wrap', e => e.className);
     ok(/m-idle/.test(await cls()), 'mascot starts idle');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-breath')).animationName) === 'msBreath', 'idle: breathing animation runs');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-eye')).animationName) === 'msBlink', 'idle: blink animation runs');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .am-ring')).animationName) === 'amSpin', 'idle: the ring turns slowly');
     await pg.evaluate(() => { window.__aiServer = () => new Promise(r => setTimeout(() => r({ text: JSON.stringify({ reply: 'ok', action: 'propose', entries: [{ text: 'poha', category: 'food', time: '08:00', day: 'today' }], todos: [], reminders: [] }) }), 1200)); const i = document.getElementById('chat-input'); i.value = 'had a long walk this morning and then felt great'; sendChat(); });
     await pg.waitForTimeout(300);
     ok(/m-think/.test(await cls()), 'thinking: mascot shows the thinking mood while waiting for the server');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-sway')).animationName) === 'msSway' && await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-dots circle')).animationName) === 'msDot', 'thinking: sway and dot pulse run');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .am-ring')).animationDuration) === '1.1s', 'thinking: the ring turns fast');
     ok(await pg.$eval('#ai-status-line', e => e.textContent) === 'Thinking...', 'thinking: status line says so');
     await pg.waitForTimeout(1500);
     ok(/m-idle/.test(await cls()), 'back to idle when the answer arrives');
     await pg.click('#chat-log .prop-btn.add'); await pg.waitForTimeout(250);
     ok(/m-happy/.test(await cls()), 'happy: after Add');
-    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-jump')).animationName) === 'msJump' && await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .spk')).animationName) === 'msSpark', 'happy: one jump and the sparkles run');
-    ok(await pg.evaluate(() => document.querySelectorAll('#ai-mascot-wrap .spk').length) === 3, 'happy: three sparkles');
+    ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ai-mark')).animationName) === 'amPop', 'happy: the mark pops');
+    ok(await pg.evaluate(() => document.querySelectorAll('.glim').length) > 0, 'happy: sparkles fly out');
     await pg.waitForTimeout(1800);
     ok(/m-idle/.test(await cls()), 'happy goes back to idle by itself');
     // re-opening the page must not replay the happy mood for old cards
     await pg.evaluate(() => { document.getElementById('chat-close-btn').click(); document.getElementById('open-chat-btn').click(); });
     await pg.waitForTimeout(300); ok(/m-idle/.test(await cls()), 'reopening does not replay happy');
+    await pg.context().close();
+  }
+
+  // ---- empty chat greeting, header menu and AI settings ----
+  {
+    const pg = await open(b, 'forest'); await pg.evaluate(() => { SETTINGS.name = 'Badshah'; }); await openChat(pg);
+    const h = await pg.evaluate(() => { const r = document.getElementById('ai-hello-h').getBoundingClientRect(); return { empty: document.getElementById('chat-modal').classList.contains('v3-empty'), h: document.getElementById('ai-hello-h').textContent, p: document.getElementById('ai-hello-p').textContent, vis: r.width > 0 && r.height > 0, focus: document.activeElement && document.activeElement.id, starters: !!document.querySelector('#chat-log .ai-start button')?.offsetWidth }; });
+    ok(h.empty && h.vis && /^Good (morning|afternoon|evening), Badshah$|^Still up, Badshah$/.test(h.h) && h.p === 'What happened today?', 'empty chat: greeting with your name and "What happened today?"', JSON.stringify(h));
+    ok(h.focus !== 'chat-input', 'opening the AI page does not open the keyboard by itself', JSON.stringify(h));
+    ok(!h.starters, 'the old 4 starter cards are gone from view', JSON.stringify(h));
+    await pg.click('#ai-menu-btn'); await pg.waitForTimeout(250);
+    const m = await pg.$$eval('#ai-menu.open button', a => a.map(x => x.textContent));
+    ok(m.length === 3 && /Plan mode/.test(m[0]) && /Clear chat/.test(m[1]) && /AI settings/.test(m[2]), 'the ... menu has Plan mode, Clear chat and AI settings', m.join(' / '));
+    await pg.click('#ai-menu [data-v3="plan"]'); await pg.waitForTimeout(200);
+    ok(await pg.evaluate(() => window.__planMode && !document.getElementById('ai-planpill').hidden), 'Plan mode from the menu turns plan mode on and shows a Plan mode pill');
+    await pg.click('#ai-planpill'); await pg.waitForTimeout(200);
+    ok(await pg.evaluate(() => !window.__planMode && document.getElementById('ai-planpill').hidden), 'tapping the pill turns plan mode off');
+    await pg.click('#ai-back'); await pg.waitForTimeout(250);
+    ok(await pg.evaluate(() => !document.getElementById('chat-modal').classList.contains('open')), 'Back closes the AI page');
+    await pg.evaluate(() => { document.getElementById('chat-close-btn').click(); document.getElementById('ai-modal').classList.add('open'); window.__aiV2.drawSettings(); });
+    const s = await pg.evaluate(() => ({ look: document.querySelectorAll('#ai-more [data-ai-look]').length, sw: document.querySelectorAll('#ai-more input[type=checkbox]').length }));
+    ok(s.look === 2 && s.sw === 7, 'AI settings: Look (Dark, Light) and 7 switches', JSON.stringify(s));
+    ok(await pg.evaluate(() => !document.querySelector('#ai-modal .ai-tone-row')?.offsetWidth), 'AI settings: no tone buttons');
+    await pg.click('#ai-more label:has(#ai-set-water)');
+    ok(await pg.evaluate(() => SETTINGS.aiAutoWater === true), 'the Save water right away switch is saved');
+    await pg.click('#ai-more [data-ai-look="light"]');
+    ok(await pg.evaluate(() => SETTINGS.aiLook === 'light' && document.body.classList.contains('ai-light')), 'Look: Light switches the AI page to the light look');
+    await pg.click('#ai-more label:has(#ai-set-ck-sleep)');
+    ok(await pg.evaluate(() => SETTINGS.checkinSlots.sleep === false), 'turning off the before-sleep check-in is saved');
+    ok(pg.errs.length === 0, 'greeting, menu and settings: no page errors', pg.errs.join('|'));
     await pg.context().close();
   }
 
@@ -161,6 +199,36 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
     await send(pg, 'make my water goal 2800'); await pg.evaluate(() => { const a = document.querySelectorAll('#chat-log .prop-btn.add'); a[a.length - 1].click(); }); await pg.waitForTimeout(200);
     await pg.waitForTimeout(5300);
     ok(!(await pg.$eval('#ai-undo', e => e.classList.contains('show'))), 'the Undo bar closes after 5 seconds');
+    await pg.context().close();
+  }
+
+  // ---- new cards: water saves by itself with Undo, words fade in, several things in one list ----
+  {
+    const pg = await open(b, 'forest', { autoWater: true }); await openChat(pg);
+    const before = await pg.evaluate(() => getDayEntries(activeDateKey).filter(e => e.cat === 'water').length);
+    await send(pg, 'water 250');
+    const words = await pg.evaluate(() => document.querySelectorAll('#chat-log .bubble.ai .v3-w').length);
+    await pg.waitForTimeout(1300);
+    const w = await pg.evaluate(() => ({ glass: !!document.querySelector('#chat-log .prop.cat-water .v3-glass, #chat-log .prop .v3-glass'), ring: !!document.querySelector('#chat-log .v3-ring'), st: chatHistory[chatHistory.length - 1].proposals[0].status, n: getDayEntries(activeDateKey).filter(e => e.cat === 'water').length, undo: !!document.querySelector('#chat-log .v3-undo'), said: (document.querySelector('#chat-log .v3-autotext') || {}).textContent }));
+    ok(w.glass && w.ring, 'water card shows a glass and a ring', JSON.stringify(w));
+    ok(w.st === 'added' && w.n === before + 1 && w.undo, 'water is saved by itself, with Undo on the card', JSON.stringify(w));
+    ok(words > 0, 'the AI reply fades in word by word', String(words));
+    ok(w.said === 'Saved 250 ml of water.', 'after saving by itself the reply says so', JSON.stringify(w));
+    const ub = await pg.$eval('#chat-log .v3-undo', e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+    ok(ub[0] >= 44 && ub[1] >= 44, 'the Undo button is at least 44 px', ub.join('x'));
+    await pg.click('#chat-log .v3-undo'); await pg.waitForTimeout(300);
+    const u = await pg.evaluate(() => ({ st: chatHistory[chatHistory.length - 1].proposals[0].status, n: getDayEntries(activeDateKey).filter(e => e.cat === 'water').length }));
+    ok(u.st === 'undone' && u.n === before, 'Undo removes the water again', JSON.stringify(u));
+    await pg.evaluate(() => { SETTINGS.aiAutoWater = false; });
+    await send(pg, 'water 300'); await pg.waitForTimeout(1300);
+    ok(await pg.evaluate(() => chatHistory[chatHistory.length - 1].proposals[0].status) === 'pending', 'with the switch off, water waits for Add');
+    await pg.evaluate(() => { window.__aiServer = async () => ({ text: JSON.stringify({ reply: 'Here is what I will save.', action: 'propose', entries: [{ text: 'poha and tea', category: 'food', time: '08:45', day: 'today' }, { text: '1 Vitamin D3', category: 'medicines', time: '09:00', day: 'today' }], todos: [{ text: 'Stretch for 10 minutes', when: 'today' }], reminders: [] }) }); });
+    await send(pg, 'had poha and tea at 8:45, took vitamin d3 at 9 and remind me to stretch'); await pg.waitForTimeout(600);
+    const mu = await pg.evaluate(() => { const l = [...document.querySelectorAll('#chat-log .prop-list')].pop(); return { multi: l && l.classList.contains('v3-multi'), h: l && l.querySelector('.v3-multi-h') && l.querySelector('.v3-multi-h').textContent, all: !!(l && l.querySelector('.prop-all')), sw: document.documentElement.scrollWidth }; });
+    ok(mu.multi && mu.h === '3 things to save' && mu.all && mu.sw <= 390, 'three things at once: one list, "3 things to save", Add all', JSON.stringify(mu));
+    await pg.click('#chat-log .prop-list.v3-multi .prop-all'); await pg.waitForTimeout(300);
+    ok(await pg.evaluate(() => chatHistory[chatHistory.length - 1].proposals.every(p => p.status === 'added')), 'Add all still saves all three');
+    ok(pg.errs.length === 0, 'new cards: no page errors', pg.errs.join('|'));
     await pg.context().close();
   }
 
@@ -199,7 +267,7 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
     await pg.waitForTimeout(300);
     const an = await pg.evaluate(() => [...document.querySelectorAll('#ai-mascot-wrap *')].map(e => getComputedStyle(e).animationName).filter(n => n !== 'none'));
     ok(an.length === 0, 'reduced motion: no mascot animation while thinking', an.join());
-    ok(/m-think/.test(await pg.$eval('#ai-mascot-wrap', e => e.className)) && await pg.evaluate(() => getComputedStyle(document.querySelector('#ai-mascot-wrap .ms-dots circle')).opacity) === '1', 'reduced motion: thinking is shown with still dots');
+    ok(/m-think/.test(await pg.$eval('#ai-mascot-wrap', e => e.className)) && await pg.$eval('#ai-status-line', e => e.textContent) === 'Thinking...', 'reduced motion: thinking is still shown, in words');
     await pg.waitForTimeout(1700);
     await pg.evaluate(() => { const w = SETTINGS.wp2 = SETTINGS.wp2 || {}; w.on = true; SETTINGS.profile = Object.assign({ wake: '06:30', bed: '22:30' }, SETTINGS.profile || {}); saveSettings(); window.__wp2ui.openCheckin(); });
     await pg.waitForTimeout(300); await pg.click('#wp2-ci .wp2-cards button[data-v="1"]'); await pg.waitForTimeout(260);

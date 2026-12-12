@@ -62,3 +62,18 @@ jobs:
 
       - name: Badges, weekly summary, app lock (Phase 5, part 2)
         run: node tests/rewards-lock-tests.js
+
+      - name: Home tab bar (Home redesign, phase 1)
+        run: node tests/home-tabs-tests.js
+
+      - name: New Home and Water view (Home redesign, phase 2)
+        run: node tests/home-next-tests.js
+
+      - name: Check-in cards (wake up, meals, sleep)
+        run: node tests/checkin-tests.js
+
+      - name: Bottle plan (sips and ml to finish a bottle)
+        run: node tests/bottle-pace-tests.js
+
+      - name: Track signal page
+        run: node tests/track-signal-tests.js

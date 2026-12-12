@@ -1,0 +1,60 @@
+name: Home safety check
+
+# Pictures of Home and a list of every Home control with what it opens.
+# Runs on the Home redesign branches only. Nothing is deployed.
+# The result is saved on a separate results branch, tour-results/<branch>, so it can be read without a download.
+on:
+  push:
+    branches: ['home/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install a headless browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Take the pictures and tap every Home control
+        run: node scripts/home-tour.js tour
+
+      - name: Compare with the safety check from before the redesign
+        if: github.ref_name != 'home/phase0-baseline'
+        run: |
+          git fetch -q origin tour-results/home-phase0-baseline
+          git show FETCH_HEAD:controls.json > baseline-controls.json
+          set -o pipefail
+          node scripts/home-tour-compare.js baseline-controls.json tour/controls.json | tee tour/compare.txt
+
+      - name: Audit Home and Water with a full day (text you cannot read, things on top of each other, taps that change other things)
+        if: always()
+        run: node scripts/home-audit.js tour/audit
+
+      - name: Pictures of the new screens (check-in cards, AI page, bottle plan, Track signal)
+        if: always()
+        run: node scripts/feature-shots.js tour/features
+
+      - name: Save the result on the results branch
+        if: always()
+        run: |
+          set -e
+          B="tour-results/${GITHUB_REF_NAME//\//-}"
+          cd tour
+          git init -q -b results
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          echo "From ${GITHUB_SHA} on ${GITHUB_REF_NAME}" > SOURCE.txt
+          git add -A
+          git commit -q -m "Home safety check result for ${GITHUB_REF_NAME} at ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "results:refs/heads/${B}"
