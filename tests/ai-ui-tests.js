@@ -14,7 +14,8 @@ async function open(b, theme, opts) {
   const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
   await pg.goto(URL); await pg.waitForTimeout(1000);
   await pg.addStyleTag({ content: '#auth-gate{display:none!important}' });
-  await pg.evaluate(() => { window.__aiOn = () => true; window.__calls = 0; window.__aiServer = async () => { window.__calls++; return { why: 'busy' }; }; if (!(opts && opts.autoWater)) SETTINGS.aiAutoWater = false; });
+  await pg.evaluate(() => { window.__aiOn = () => true; window.__calls = 0; window.__aiServer = async () => { window.__calls++; return { why: 'busy' }; }; });
+  if (!(opts && opts.autoWater)) await pg.evaluate(() => { SETTINGS.aiAutoWater = false; });
   return pg;
 }
 const openChat = async pg => { await pg.evaluate(() => document.getElementById('open-chat-btn').click()); await pg.waitForTimeout(600); };
