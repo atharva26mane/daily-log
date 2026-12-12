@@ -72,6 +72,9 @@ jobs:
       - name: Check-in cards (wake up, meals, sleep)
         run: node tests/checkin-tests.js
 
+      - name: Morning welcome logic (sleep record, pre-fill, plan shift, show-once, daily lines)
+        run: node tests/welcome-tests.js
+
       - name: Bottle plan (sips and ml to finish a bottle)
         run: node tests/bottle-pace-tests.js
 

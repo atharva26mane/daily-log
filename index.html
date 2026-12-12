@@ -11281,6 +11281,298 @@
   body.theme-volcano .wp2-cards button.on { background: rgba(255,122,47,0.22); border-color: #ff7a2f; }
   @media (prefers-reduced-motion: reduce) { .wp2-log, .wp2-chips button, .wp2-cards button, .wp2-prog i { transition: none; } .wp2-slide.go-f, .wp2-slide.go-b { animation: none; } }
 </style>
+<script id="welcome-logic">
+/* Morning welcome, Part A: logic only (the screen comes in Part B).
+   Where things are kept:
+   - The sleep record of a day is a normal Sleep entry in that day's diary (allData[day], the same storage as every log),
+     with an extra field "sleep": { bed, wake, hours, quality, skipped: false, src: 'welcome' }. So it syncs, it is in the
+     backup file, the Sleep trends read it from the text ("slept 22:40, woke 07:00"), and Copy Today shows it.
+     The day is the 4 AM day the person woke up in: last night's bedtime and this morning's wake time are stored on today.
+   - A skip writes no diary entry (it would only be an empty line in the log). It is kept, with the show-once mark and the
+     message history, in SETTINGS.welcome, which syncs with the other settings:
+       SETTINGS.welcome = { days: { 'YYYY-MM-DD': { s: 'done' | 'skip', at } }, hist: [{ k: day, i: line }], msg: { k, text, i, ai } }
+   Functions for the screen (also on window): welcomeShouldShow(), welcomeCardShouldShow(), welcomeDefaults(), welcomeSave({ bed, wake, quality }),
+   welcomeSkip(), welcomeSummaryLine(), welcomeRecord(day), welcomeMessage(), welcomeMessageAsync(). */
+(function () {
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+  function toMin(t) { if (typeof t !== 'string') return null; if (/^\d:\d\d$/.test(t)) t = '0' + t; if (!TIME_RE.test(t)) return null; var p = t.split(':'); return +p[0] * 60 + +p[1]; }
+  function hm(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function normT(t) { var m = toMin(t); return m === null ? null : hm(m); }
+  function dayMin(t) { var m = toMin(t); return m === null ? null : (m < 240 ? m + 1440 : m); } // the day starts at 4 AM
+  function nowDayMin(d) { d = d || new Date(); var m = d.getHours() * 60 + d.getMinutes(); return m < 240 ? m + 1440 : m; }
+  function keyDays(a, b) { var p = a.split('-'), q = b.split('-'); return Math.round((Date.UTC(+q[0], +q[1] - 1, +q[2]) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 86400000); } // b - a in days
+  function dayKeyOf(ms) { var d = new Date(ms - 4 * 3600000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  // ---------- pure rules (no storage; the tests call these directly) ----------
+  // Hours slept from bedtime to wake time. Works across midnight (22:30 -> 06:30 = 8 h).
+  // The same time for both is not a night of sleep: null.
+  function hoursBetween(bed, wake) {
+    var b = toMin(bed), w = toMin(wake); if (b === null || w === null) return null;
+    var d = ((w - b) % 1440 + 1440) % 1440; if (d === 0) return null;
+    return Math.round(d / 60 * 100) / 100;
+  }
+  // "7h", "7h 30m" (rounded to 5 minutes)
+  function fmtHours(h) { if (!(h > 0)) return ''; var m = Math.round(h * 60 / 5) * 5, H = Math.floor(m / 60), M = m % 60; return H + 'h' + (M ? ' ' + M + 'm' : ''); }
+  // "7:00", "13:30"
+  function fmtClock(t) { var m = toMin(t); return m === null ? '' : Math.floor(m / 60) + ':' + pad(m % 60); }
+  var QUALITY = { 1: 'Slept badly', 2: 'Slept poorly', 3: 'Slept okay', 4: 'Slept well', 5: 'Slept great' };
+  function summaryOf(rec) {
+    if (!rec || rec.skipped) return '';
+    var bits = [QUALITY[rec.quality] || 'Slept'], h = fmtHours(rec.hours);
+    if (h) bits.push(h); if (rec.wake) bits.push('up at ' + fmtClock(rec.wake));
+    return bits.join(' \u00b7 ');
+  }
+
+  // Pre-fill. Two guesses per time: the usual time from the profile, and yesterday's logged time (when yesterday was logged).
+  // Which one is closer to the truth:
+  // - Wake: the real wake time cannot be later than now, because the person is already up and holding the phone.
+  //   Most people open the app soon after waking, so the guess that has already passed and is closest to now wins
+  //   (usual 06:30, yesterday 07:00, opened 07:10 -> 07:00; opened 06:40 -> 06:30, because 07:00 has not happened yet).
+  //   If neither guess has passed yet (the app was opened early), the wake time is now, rounded down to 5 minutes.
+  //   Times from 00:00 to 03:59 count as late at night, the same 4 AM rule as the rest of the app.
+  // - Bedtime: there is no clock hint, so the most recent habit wins: yesterday's bedtime, unless it is more than
+  //   2 hours away from the usual time. A night that far off is a one-off (a late party) and says little about last night.
+  var BED_ONE_OFF_MIN = 120;
+  function pickDefaults(o) {
+    // o: { usual: { bed, wake }, yesterday: { bed, wake } | null, now: day minutes (4 AM rule) }
+    var u = o.usual || {}, y = o.yesterday || null, now = o.now;
+    var uw = normT(u.wake) || '06:30', ub = normT(u.bed) || '22:30', src = { wake: 'usual', bed: 'usual' };
+    var wake = uw, cands = [{ t: uw, s: 'usual' }];
+    if (y && normT(y.wake)) cands.push({ t: normT(y.wake), s: 'yesterday' });
+    if (typeof now === 'number') {
+      var passed = cands.filter(function (c) { return dayMin(c.t) <= now; }).sort(function (a, b) { return dayMin(b.t) - dayMin(a.t); });
+      if (passed.length) { wake = passed[0].t; src.wake = passed[0].s; }
+      else { wake = hm(Math.floor(now / 5) * 5); src.wake = 'now'; }
+    } else if (cands.length > 1) { wake = cands[1].t; src.wake = 'yesterday'; }
+    var bed = ub;
+    if (y && normT(y.bed)) {
+      var gap = Math.abs(dayMin(normT(y.bed)) - dayMin(ub)); gap = Math.min(gap, 1440 - gap);
+      if (gap <= BED_ONE_OFF_MIN) { bed = normT(y.bed); src.bed = 'yesterday'; }
+    }
+    return { bed: bed, wake: wake, hours: hoursBetween(bed, wake), quality: null, src: src };
+  }
+
+  // The morning lines: warm, short, no emojis, no health claims.
+  var LINES = [
+    'Good morning. A new day, one small step at a time.',
+    'Morning. You do not have to do it all today, just the next thing.',
+    'Good morning. Start slow, there is time.',
+    'A fresh page today. Write it gently.',
+    'Morning. A glass of water and a deep breath is a fine start.',
+    'Good morning. Be kind to yourself today.',
+    'Today is new. Yesterday is done.',
+    'Morning. Small steps still move you forward.',
+    'Good morning. Notice one nice thing today.',
+    'Rise easy. The day will meet you halfway.',
+    'Good morning. You showed up, and that counts.',
+    'Morning. Pick one thing that matters and start there.',
+    'A calm start makes a calmer day.',
+    'Good morning. Let today be simple.',
+    'Morning. Open a window and let the day in.',
+    'Good morning. Progress, not perfect.',
+    'A new morning, a new chance.',
+    'Good morning. Take it one hour at a time.',
+    'Morning. Your pace is the right pace.',
+    'Good morning. Something good can happen today.',
+    'Start where you are. That is enough.',
+    'Good morning. A little care goes a long way.',
+    'Morning. Stretch, breathe, begin.',
+    'Good morning. You have done hard days before.',
+    'Today does not need to be big to be good.',
+    'Good morning. Keep it light and keep going.',
+    'Morning. Make space for one quiet minute.',
+    'Good morning. Habits are built on ordinary days like this one.',
+    'A steady morning makes a steady day.',
+    'Good morning. Look after yourself first.',
+    'Morning. Every log is a small promise kept.',
+    'Good morning. Let the small wins add up.',
+    'The sun is up and so are you. Nice.',
+    'Good morning. Go gently today.',
+    'Morning. One good choice leads to the next.',
+    'Good morning. Today is yours to shape.',
+    'A slow start is still a start.',
+    'Good morning. Smile at someone today, maybe yourself.',
+    'Morning. Plans can change, kindness can stay.',
+    'Good morning. Drink, eat, move a little, rest a little.',
+    'Here is to an easy, good day.',
+    'Good morning. Bring your best, whatever size it is today.',
+    'Morning. Finish one thing before you start the next.',
+    'Good morning. Fresh air helps more than you think.',
+    'Today is a good day to be patient with yourself.',
+    'Good morning. You are building something, day by day.',
+    'Morning. Not every day is great, and that is okay.',
+    'Good morning. Take a moment before the rush.',
+    'A good day is made of small, plain moments.',
+    'Good morning. Thank you for taking care of you.',
+    'Morning. Let go of what you cannot control today.',
+    'Good morning. Keep the streak going, one day at a time.',
+    'New day, clean slate.',
+    'Good morning. Be proud of the small stuff.',
+    'Morning. Breathe in, breathe out, begin.',
+    'Good morning. You have got this, step by step.',
+    'Let today be a little lighter than yesterday.',
+    'Good morning. Do one kind thing for your future self.',
+    'Morning. The day is long and full of chances.',
+    'Good morning. Rest when you need to, keep going when you can.',
+    'A quiet morning is a gift. Enjoy it.',
+    'Good morning. Choose calm where you can.',
+    'Morning. Write the day down and watch it grow.',
+    'Good morning. Here is to good food, water and rest today.'
+  ];
+  var NO_REPEAT_DAYS = 30;
+  function seedOf(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+  // The line for a day: never one used in the 30 days before it. The pick is fixed for a day (seeded by the date),
+  // so opening the app twice shows the same line.
+  function pickLine(key, hist, n) {
+    n = n || LINES.length; hist = Array.isArray(hist) ? hist : [];
+    var same = hist.filter(function (h) { return h && h.k === key && h.i >= 0 && h.i < n; })[0]; if (same) return same.i;
+    var used = {}; hist.forEach(function (h) { if (!h || typeof h.k !== 'string') return; var d = keyDays(h.k, key); if (d > 0 && d < NO_REPEAT_DAYS) used[h.i] = 1; });
+    var free = []; for (var i = 0; i < n; i++) if (!used[i]) free.push(i);
+    if (!free.length) for (i = 0; i < n; i++) free.push(i);
+    return free[seedOf(key) % free.length];
+  }
+  // An AI line must be one short sentence or two, plain text, no emojis and nothing that sounds like medical advice.
+  var MEDICAL = /\b(doctor|medic|medicine|cure|heal|treat|disease|diagnos|symptom|prescri|dose|dosage|therapy|illness|insomnia|disorder|clinical|deficien)/i;
+  function cleanAiLine(t) {
+    if (typeof t !== 'string') return null;
+    t = t.trim(); if (/\n/.test(t)) return null;
+    t = t.replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, '').replace(/\s+/g, ' ').trim();
+    if (t.length < 8 || t.length > 140) return null;
+    if (/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/u.test(t)) return null;
+    if (MEDICAL.test(t) || /[<>{}\[\]`*#]/.test(t)) return null;
+    return t;
+  }
+
+  // ---------- storage ----------
+  function W() { if (!SETTINGS.welcome || typeof SETTINGS.welcome !== 'object') SETTINGS.welcome = {}; var w = SETTINGS.welcome; if (!w.days || typeof w.days !== 'object') w.days = {}; if (!Array.isArray(w.hist)) w.hist = []; return w; }
+  function Wr() { return (SETTINGS && SETTINGS.welcome && typeof SETTINGS.welcome === 'object') ? SETTINGS.welcome : {}; }
+  function tidy(w, key) {
+    Object.keys(w.days).sort().slice(0, -45).forEach(function (k) { delete w.days[k]; });
+    w.hist = w.hist.filter(function (h) { return h && typeof h.k === 'string' && keyDays(h.k, key) < NO_REPEAT_DAYS + 5; });
+  }
+  function sleepEntry(key) { var es = getDayEntries(key); for (var i = es.length - 1; i >= 0; i--) if (es[i] && es[i].cat === 'sleep' && es[i].sleep && es[i].sleep.src === 'welcome') return es[i]; return null; }
+  // The sleep record of a day: { bed, wake, hours, quality, skipped } or null when nothing was answered.
+  function record(key) {
+    key = key || getTodayKey();
+    var e = sleepEntry(key);
+    if (e) { var s = e.sleep; return { bed: s.bed, wake: s.wake, hours: s.hours, quality: s.quality == null ? null : s.quality, skipped: false }; }
+    var d = (Wr().days || {})[key]; if (d && d.s === 'skip') return { bed: null, wake: null, hours: null, quality: null, skipped: true };
+    return null;
+  }
+  function usual() { var p = SETTINGS.profile || {}; return { wake: normT(p.wake) || '06:30', bed: normT(p.bed) || '22:30' }; }
+
+  // ---------- the functions the screen calls ----------
+  // Not answered or skipped yet today (4 AM day). Also counts as answered when the answer came from another phone by sync.
+  function open_() {
+    var key = getTodayKey(), d = (Wr().days || {})[key];
+    if (d && (d.s === 'done' || d.s === 'skip')) return false;
+    return !sleepEntry(key);
+  }
+  var FULL_UNTIL = 12 * 60; // the full-screen welcome is a morning thing: from the 4 AM rollover until 12:00 noon
+  // Full screen: the first time the app is opened after the 4 AM rollover, until answered or skipped, and only before noon.
+  function shouldShow() { var n = nowDayMin(); return n < FULL_UNTIL && open_(); }
+  // Small Home card "Log last night's sleep": from noon until the next 4 AM rollover, while still not answered or skipped.
+  function cardShouldShow() { var n = nowDayMin(); return n >= FULL_UNTIL && open_(); }
+  function defaults() {
+    var key = getTodayKey(), today = record(key);
+    if (today && !today.skipped) return { bed: today.bed, wake: today.wake, hours: today.hours, quality: today.quality, src: { bed: 'today', wake: 'today' } };
+    var y = record(shiftDateKey(key, -1));
+    return pickDefaults({ usual: usual(), yesterday: y && !y.skipped ? y : null, now: nowDayMin() });
+  }
+  // a: { bed: 'HH:MM', wake: 'HH:MM', quality: 1..5 (optional) }. Saving again the same day changes the same entry.
+  function save(a) {
+    a = a || {};
+    var bed = normT(a.bed), wake = normT(a.wake), q = a.quality == null || a.quality === '' ? null : +a.quality;
+    if (!bed) return { ok: false, err: 'Bedtime is not a time' };
+    if (!wake) return { ok: false, err: 'Wake time is not a time' };
+    if (q !== null && !(q >= 1 && q <= 5 && Math.round(q) === q)) return { ok: false, err: 'Sleep quality is 1 to 5' };
+    var h = hoursBetween(bed, wake); if (h === null) return { ok: false, err: 'Bedtime and wake time cannot be the same' };
+    if (h > 20) return { ok: false, err: 'That is more than 20 hours' };
+    var key = getTodayKey(), rec = { bed: bed, wake: wake, hours: h, quality: q, skipped: false, src: 'welcome' };
+    var text = 'slept ' + bed + ', woke ' + wake + ' (' + fmtHours(h) + (q ? ', quality ' + q + '/5' : '') + ')';
+    if (!Array.isArray(allData[key])) allData[key] = [];
+    var old = sleepEntry(key);
+    if (old) { old.text = text; old.time = wake; old.sleep = rec; old.editedAt = Date.now(); }
+    else allData[key].push({ id: Date.now() + '-slp' + Math.random().toString(36).slice(2, 6), text: text, cat: 'sleep', time: wake, createdAt: Date.now(), sleep: rec });
+    var w = W(); w.days[key] = { s: 'done', at: Date.now() }; tidy(w, key);
+    saveData(); saveSettings();
+    try { renderMain(); } catch (e) {}
+    return { ok: true, record: record(key) };
+  }
+  function skip() {
+    var key = getTodayKey(), w = W();
+    if (!(w.days[key] && w.days[key].s === 'done')) w.days[key] = { s: 'skip', at: Date.now() };
+    tidy(w, key); saveSettings();
+    try { renderMain(); } catch (e) {}
+    return { ok: true };
+  }
+  function summaryLine(key) { return summaryOf(record(key || getTodayKey())); }
+
+  // Water plan: today's logged wake time moves the plan. Returns day minutes, or null to use the usual time
+  // (nothing logged, skipped, or the logged time leaves no room for the plan before bedtime).
+  function planWake(key, bedDayMin) {
+    var r = record(key); if (!r || r.skipped || !r.wake) return null;
+    var w = dayMin(r.wake); if (w === null) return null;
+    if (typeof bedDayMin === 'number') { var b = bedDayMin < w ? bedDayMin + 1440 : bedDayMin; if (b - w < 180) return null; } // the plan needs 3 h (2 h stop before bed + one 60 min slot)
+    return w;
+  }
+
+  // ---------- the daily message ----------
+  function fixedMessage(key) {
+    var w = W(), i = pickLine(key, w.hist);
+    if (!w.hist.some(function (h) { return h && h.k === key; })) { w.hist.push({ k: key, i: i }); tidy(w, key); saveSettings(); }
+    return LINES[i];
+  }
+  function message() {
+    var key = getTodayKey(), m = Wr().msg;
+    if (m && m.k === key && typeof m.text === 'string') return m.text;
+    return fixedMessage(key);
+  }
+  function aiOn() { try { return !!(window.__aiOn && window.__aiOn()) && typeof aiGenerate === 'function'; } catch (e) { return false; } }
+  // yesterday in a few plain words, for the AI
+  function yesterdayFacts(key) {
+    var y = shiftDateKey(key, -1), es = getDayEntries(y), ml = 0, bits = [];
+    es.forEach(function (e) { if (e && e.cat === 'water') { try { ml += extractWaterMl(e.text) || 0; } catch (x) {} } });
+    var r = record(y); if (r && !r.skipped) bits.push('Sleep the night before: ' + summaryOf(r) + '.');
+    bits.push('Water: ' + ml + ' of ' + WATER_TARGET_ML + ' ml.');
+    var td = Array.isArray(SETTINGS.todos) ? SETTINGS.todos : [], done = 0, open = 0;
+    td.forEach(function (t) { if (!t) return; if (t.done && t.doneAt && dayKeyOf(t.doneAt) === y) done++; else if (!t.done && t.due && t.due <= key) open++; });
+    bits.push('To-dos: ' + done + ' done yesterday, ' + open + ' open today.');
+    return bits.join(' ');
+  }
+  // Resolves to the line for today. With AI on, the AI may write it from yesterday's data; the fixed list is the fallback.
+  // Asked once per day: the answer is kept in SETTINGS.welcome.msg.
+  async function messageAsync() {
+    var key = getTodayKey(), m = Wr().msg;
+    if (m && m.k === key && typeof m.text === 'string') return m.text;
+    var line = null;
+    if (aiOn()) {
+      try {
+        var txt = 'Write ONE warm, short good-morning line (at most 20 words) for the person who keeps this diary. ' +
+          'You may gently mention one thing from yesterday. Plain words, sentence case, no emojis, no hashtags, no quotes, ' +
+          'no health or medical advice, no numbers of calories. Yesterday: ' + yesterdayFacts(key) + ' Reply with the line only.';
+        var raw = await aiGenerate({ contents: [{ parts: [{ text: txt }] }], generationConfig: { temperature: 0.8, maxOutputTokens: 80 } }, 8000);
+        line = cleanAiLine(raw);
+      } catch (e) { line = null; }
+    }
+    var w = W();
+    if (line) w.msg = { k: key, text: line, ai: true };
+    else { var f = fixedMessage(key); w.msg = { k: key, text: f, i: pickLine(key, w.hist), ai: false }; }
+    saveSettings();
+    return w.msg.text;
+  }
+
+  var api = {
+    shouldShow: shouldShow, cardShouldShow: cardShouldShow, defaults: defaults, save: save, skip: skip, summaryLine: summaryLine, record: record,
+    message: message, messageAsync: messageAsync, planWake: planWake,
+    core: { hoursBetween: hoursBetween, fmtHours: fmtHours, summaryOf: summaryOf, pickDefaults: pickDefaults, pickLine: pickLine, cleanAiLine: cleanAiLine, keyDays: keyDays, LINES: LINES, NO_REPEAT_DAYS: NO_REPEAT_DAYS }
+  };
+  window.__welcome = api;
+  window.welcomeShouldShow = shouldShow; window.welcomeCardShouldShow = cardShouldShow; window.welcomeDefaults = defaults; window.welcomeSave = save; window.welcomeSkip = skip;
+  window.welcomeSummaryLine = summaryLine; window.welcomeRecord = record; window.welcomeMessage = message; window.welcomeMessageAsync = messageAsync;
+})();
+</script>
 <script id="wp2-ui">
 /* Dynamic water plan (WP2): Home plan card, Body Signals card, morning check-in, Settings switch, reminders.
    Reads the diary and settings; adds only SETTINGS.wp2 (switch, signals, check-in answers). Signals are NOT diary entries. */
@@ -11308,7 +11600,9 @@
     var es = noLogs ? [] : getDayEntries(key);
     var logs = es.filter(function (e) { return e && e.cat === 'water'; }).map(function (e) { return { at: E.dayMin(e.time), ml: extractWaterMl(e.text) }; }).filter(function (l) { return l.at !== null && l.ml > 0; });
     var w = W2(), sig = (w.sig || []).filter(function (s) { return s && E.dayKeyOf(s.at) === key; }).map(function (s) { var d = new Date(s.at), m = d.getHours() * 60 + d.getMinutes(); return { kind: s.kind, v: s.v, at: m < 240 ? m + 1440 : m }; });
-    return { wake: E.dayMin(pr().wake), bed: E.dayMin(pr().bed), goal: WATER_TARGET_ML, meals: mealMins(), now: now, logs: logs, signals: noLogs ? [] : sig, checkin: noLogs ? null : (w.ci && w.ci[key]) || null };
+    // today's logged wake time (morning welcome) moves the plan; skipped or not logged: the usual wake time
+    var bed = E.dayMin(pr().bed), lw = window.__welcome ? window.__welcome.planWake(key, bed) : null;
+    return { wake: lw === null ? E.dayMin(pr().wake) : lw, bed: bed, goal: WATER_TARGET_ML, meals: mealMins(), now: now, logs: logs, signals: noLogs ? [] : sig, checkin: noLogs ? null : (w.ci && w.ci[key]) || null };
   }
   function plan() { if (!on()) return null; var r = E.plan(input(getTodayKey(), nowMin())); return r.on ? r : null; }
 
@@ -11861,7 +12155,7 @@
   function cards(slot) {
     var m = meals(), C = [];
     if (slot === 'wake') {
-      C.push({ id: 'sleep', t: 'faces', ic: I.moon, eb: 'Sleep', q: 'How did you sleep?', sub: 'Poor sleep makes you thirstier, so the plan adds a little water.' });
+      if (!welcomeSleep()) C.push({ id: 'sleep', t: 'faces', ic: I.moon, eb: 'Sleep', q: 'How did you sleep?', sub: 'Poor sleep makes you thirstier, so the plan adds a little water.' }); // answered in the morning welcome: not asked twice
       C.push({ id: 'recovery', t: 'battery', ic: I.bolt, eb: 'Recovery', q: 'How recovered do you feel?', sub: 'Tap the battery to match your energy.' });
       C.push({ id: 'wakeups', t: 'stepper', ic: I.eye, eb: 'Night', q: 'How many times did you wake up?', sub: 'Count the times you got up or lay awake.' });
       C.push({ id: 'urine', t: 'swatch', ic: I.drop, eb: 'Urine colour', q: 'What colour was your first pee?', sub: 'The easiest sign of how much water you need.' });
@@ -11881,6 +12175,8 @@
     }
     return C;
   }
+  // today's answered morning welcome (a skipped one does not count, the card then still asks)
+  function welcomeSleep() { try { var r = window.__welcome && window.__welcome.record(getTodayKey()); return r && !r.skipped ? r : null; } catch (e) { return null; } }
   function eaten(meal) {
     var a = day()[meal === 'dinner' ? 'sleep' : meal === 'breakfast' ? 'lunch' : 'dinner'];
     if (a && a['food_' + meal]) return true;
@@ -11983,6 +12279,8 @@
     try {
       if (slot === 'wake') {
         var ci = {};
+        var ws = a.sleep == null ? welcomeSleep() : null;
+        if (ws && ws.quality) a.sleep = 5 - ws.quality; // welcome quality 5 (great) .. 1 (bad) = face 0 .. 4, so the plan still hears about poor sleep
         if (a.sleep != null) ci.sleep = a.sleep <= 1 ? 0 : a.sleep === 2 ? 1 : 2;
         if (a.urine != null) ci.urine = URINE_TO_PLAN[a.urine];
         if (a.thirst != null) ci.thirst = a.thirst;
