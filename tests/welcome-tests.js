@@ -190,6 +190,17 @@ const ev = (pg, f, a) => pg.evaluate(f, a);
     await ev(p8, () => welcomeSave({ bed: '23:00', wake: '07:00', quality: 2 }));
     const after = await ids();
     T('welcome answered: no sleep card, the other morning cards stay', !after.includes('sleep') && after[0] === 'recovery' && after.length === 7, after);
+    // go through the morning cards (skipping each), then the plan should still hear "slept poorly" from the welcome (quality 2)
+    await ev(p8, () => window.__checkin.open(true, 'wake'));
+    for (let i = 0; i < 12; i++) {
+      if (await ev(p8, () => !!document.querySelector('#ck .ck-done') || !window.__checkin.state())) break;
+      const sk = await p8.$('#ck [data-ck="skip"]'), nx = await p8.$('#ck .ck-next');
+      if (sk) await sk.click(); else if (nx) await nx.click(); else break;
+      await p8.waitForTimeout(450);
+    }
+    const ci = await ev(p8, () => ({ done: !!document.querySelector('#ck .ck-done'), ci: SETTINGS.wp2 && SETTINGS.wp2.ci && SETTINGS.wp2.ci['2026-12-12'] }));
+    T('check-in done without the sleep card: the welcome quality 2 reaches the water plan as poor sleep', ci.done && ci.ci && ci.ci.sleep === 2, ci);
+    T('no page errors (check-in page)', !p8.errs.length, p8.errs);
     await p8.close();
   }
 
