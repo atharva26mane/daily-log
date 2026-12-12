@@ -91,6 +91,7 @@ const role = (pg, r) => pg.evaluate(r => { const d = document.createElement('i')
   T('segmented control changes theme and moves its thumb', await pg.evaluate(() => document.documentElement.dataset.theme === 'himalaya' && document.getElementById('sw-theme').style.getPropertyValue('--i') === '2'));
   await pg.click('#layout .ds-tab[data-tab="history"]');
   T('tab bar: tapping a tab makes it current and fills its icon', await pg.evaluate(() => { const t = document.querySelector('#layout .ds-tab[data-tab="history"]'); const ref = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ref.innerHTML = DS_ICONS.history[1]; return t.getAttribute('aria-current') === 'page' && t.querySelector('svg').innerHTML === ref.innerHTML; }));
+  T('gallery tab bars match the app: Home, Water, +, History, Settings', await pg.evaluate(() => [...document.querySelectorAll('.ds-tabbar-in')].every(b => [...b.children].map(t => t.dataset.tab).join() === 'home,water,add,history,settings')));
   await pg.evaluate(() => { window.__vib = []; }); await pg.click('#buttons .ds-btn--secondary');
   T('a button tap gives a tap haptic', await pg.evaluate(() => window.__vib.includes(8)));
 
