@@ -1,0 +1,1518 @@
+{
+ "when": "Fri Dec 11 2026 19:31:00 GMT+0000 (Coordinated Universal Time)",
+ "text": [],
+ "taps": [
+  {
+   "mode": "home",
+   "sel": "#hx-bell",
+   "label": "Updates, 1 new",
+   "err": "",
+   "opened": [
+    "sn-up"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t3"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(2) > div:nth-of-type(4) > button:nth-of-type(1)",
+   "label": "Log 220 ml",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(2) > div:nth-of-type(4) > button:nth-of-type(2)",
+   "label": "Water plan",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [
+    "hx",
+    "todo-today",
+    "todo-strip",
+    "plan-strip",
+    "sn-strip",
+    "fr-strip",
+    "actions",
+    "today-bottom-bar",
+    "cards-container",
+    "hx-friends"
+   ],
+   "cardsNew": [
+    "hx-wtitle",
+    "tank",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(2) > button:nth-of-type(1)",
+   "label": "Mark done: call the bank",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t1"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(3) > button:nth-of-type(1)",
+   "label": "Mark done: pack gym bag",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t2"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(5) > button:nth-of-type(1)",
+   "label": "Mark done: book train tickets",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t4"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx > section:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(6) > button:nth-of-type(1)",
+   "label": "Mark done: buy socks",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t5"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to-do",
+   "err": "",
+   "opened": [
+    "todo-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t3"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(2) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t1"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(3) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t2"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > ul:nth-of-type(1) > li:nth-of-type(4) > button:nth-of-type(1)",
+   "label": "Mark done",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [
+    "daily_log_settings_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [
+    "t4"
+   ],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-today > button:nth-of-type(1)",
+   "label": "+1 more",
+   "err": "",
+   "opened": [
+    "todo-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#todo-strip",
+   "label": "Open to-do list",
+   "err": "",
+   "opened": [
+    "todo-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#plan-strip",
+   "label": "Open plans",
+   "err": "",
+   "opened": [
+    "plan-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#sn-strip",
+   "label": "Open Snippets",
+   "err": "",
+   "opened": [
+    "sn-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#fr-strip",
+   "label": "Open your forest",
+   "err": "",
+   "opened": [
+    "fr-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#open-chat-btn",
+   "label": "Talk to AI",
+   "err": "",
+   "opened": [
+    "chat-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#big-add-btn",
+   "label": "Add",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#copy-today-btn",
+   "label": "Copy today",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#copy-3days-btn",
+   "label": "Last 3 days",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Water",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Show 15 earlier",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "17:16water 100ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(2)",
+   "label": "17:44water 150ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(1) > ul:nth-of-type(1) > li:nth-of-type(3)",
+   "label": "18:11water 95ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Food",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "08:15poha and tea",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(2)",
+   "label": "13:10dal rice and sabzi",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(2) > ul:nth-of-type(1) > li:nth-of-type(3)",
+   "label": "17:00banana and peanut butter",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Fibre",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(3) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "06:42chia seeds",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(4) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Gudlax",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(4) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "22:00gudlax 15ml",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(5) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Stool",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(5) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "07:05normal, no pain",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(6) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Medicines / supplements",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(6) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "09:00vitamin d",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(7) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Symptoms",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(7) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "15:00slight headache",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(8) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Sleep",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(8) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "06:30slept 23:10 woke 06:30",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(9) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Weight",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(9) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "06:5057.4 kg",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(10) > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Add to Notes",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#cards-container > section:nth-of-type(10) > ul:nth-of-type(1) > li:nth-of-type(1)",
+   "label": "18:40evening walk 20 min",
+   "err": "",
+   "opened": [
+    "entry-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "home",
+   "sel": "#hx-friends",
+   "label": "Friends leaderboard",
+   "err": "",
+   "opened": [
+    "lb-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#hx-bell",
+   "label": "Updates, 1 new",
+   "err": "",
+   "opened": [
+    "sn-up"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#pal",
+   "label": "Crab: 2,280 ml so far. 220 ml to go.",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(1)",
+   "label": "Add 100 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(2)",
+   "label": "Add 200 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(3)",
+   "label": "Add 250 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-quick > button:nth-of-type(4)",
+   "label": "Add 500 ml. Press and hold to change",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#tank-bottle > div:nth-of-type(1) > button:nth-of-type(1)",
+   "label": "Set up",
+   "err": "",
+   "opened": [
+    "bt-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#wp2-plan > button:nth-of-type(1)",
+   "label": "Log 220 millilitres",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [
+    "daily_log_data_v1"
+   ],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 1,
+   "writesExpected": true,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#wt-open",
+   "label": "Water walk. Walking steady. 40 ml behind · 2,280 of 2,500 ml",
+   "err": "",
+   "opened": [
+    "wt-modal"
+   ],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#crab",
+   "label": "Crab. Tap to check your water",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "Water so far: 2280 ml"
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#shells > button:nth-of-type(1)",
+   "label": "Sat, nothing logged",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [
+    "hx-wtitle",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "cardsNew": [
+    "actions",
+    "past-bottom-bar",
+    "cards-container"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#shells > button:nth-of-type(2)",
+   "label": "Sun, nothing logged",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [
+    "hx-wtitle",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "cardsNew": [
+    "actions",
+    "past-bottom-bar",
+    "cards-container"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#shells > button:nth-of-type(3)",
+   "label": "Mon, nothing logged",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [
+    "hx-wtitle",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "cardsNew": [
+    "actions",
+    "past-bottom-bar",
+    "cards-container"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#shells > button:nth-of-type(4)",
+   "label": "Tue, nothing logged",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [
+    "hx-wtitle",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "cardsNew": [
+    "actions",
+    "past-bottom-bar",
+    "cards-container"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#shells > button:nth-of-type(5)",
+   "label": "Wed, 1500 ml water",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [
+    "hx-wtitle",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "cardsNew": [
+    "actions",
+    "past-bottom-bar",
+    "cards-container"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#shells > button:nth-of-type(6)",
+   "label": "Thu, 1250 ml water",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [],
+   "data": [],
+   "cardsGone": [
+    "hx-wtitle",
+    "wp2-plan",
+    "wt-card"
+   ],
+   "cardsNew": [
+    "actions",
+    "past-bottom-bar",
+    "cards-container"
+   ],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#shells > button:nth-of-type(7)",
+   "label": "Fri, 2280 ml water",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  },
+  {
+   "mode": "water",
+   "sel": "#sea",
+   "label": "",
+   "err": "",
+   "opened": [],
+   "screens": [
+    "main-screen"
+   ],
+   "toast": [
+    "New: hold the water card and drag up to pour. Hold a + button to change it."
+   ],
+   "data": [],
+   "cardsGone": [],
+   "cardsNew": [],
+   "errors": [],
+   "todosChanged": [],
+   "entriesDelta": 0,
+   "writesExpected": false,
+   "problem": ""
+  }
+ ],
+ "errors": [],
+ "scoped": {
+  "forest": 237,
+  "volcano": 237,
+  "himalaya": 237
+ }
+}

@@ -1,0 +1,59 @@
+CHANGED History -> history-screen  (on purpose: History is now its own tab in the bottom bar)
+CHANGED Insights -> insights-modal  (on purpose: Insights is now a tile at the top of the Settings tab)
+CHANGED Leaderboard -> lb-modal  (on purpose: the leaderboard now opens from the Friends card on Home and the Friends tile in Settings)
+SAME    Updates -> sn-up
+CHANGED Settings -> settings-modal  (on purpose: Settings is now its own tab in the bottom bar)
+CHANGED Menu ->   (on purpose: the three-dot menu is gone; its items moved to the Settings tab)
+CHANGED  ->   (on purpose: the tree picture at the top of Home (tap for a gust of wind, hold to view it) is not part of the new clean Home; it still shows on past days)
+SAME    Hide for today -> 
+SAME    Add to-do -> todo-modal
+SAME    Mark done -> 
+SAME    Mark done -> 
+SAME    Mark done -> 
+SAME    Crab: 550 ml so far. 1,950 ml to go. -> 
+SAME    Add 100 ml. Press and hold to change -> Added 100 ml
+SAME    Add 200 ml. Press and hold to change -> Added 200 ml
+SAME    Add 250 ml. Press and hold to change -> Added 250 ml
+SAME    Add 500 ml. Press and hold to change -> Added 500 ml
+SAME    Set up -> bt-modal
+SAME    Log 180 millilitres -> Added 180 ml
+SAME    Water walk. Slowing down, getting thirsty. 130 ml behind · 5 -> wt-modal
+SAME    Open to-do list -> todo-modal
+SAME    Open plans -> plan-modal
+SAME    Open Snippets -> sn-modal
+SAME    Open your forest -> fr-modal
+SAME    Talk to AI -> chat-modal
+SAME    Add -> entry-modal
+SAME    Add to Water -> entry-modal
+SAME    07:10water 250ml -> entry-modal
+SAME    08:40water 300ml -> entry-modal
+SAME    Add to Food -> entry-modal
+SAME    08:15poha and tea -> entry-modal
+SAME    Add to Notes -> entry-modal
+SAME    07:30morning walk 20 min -> entry-modal
+SAME    Fibre -> entry-modal
+SAME    Gudlax -> entry-modal
+SAME    Stool -> entry-modal
+SAME    Medicines / supplements -> entry-modal
+SAME    Symptoms -> entry-modal
+SAME    Sleep -> entry-modal
+SAME    Weight -> entry-modal
+SAME    Crab. Tap to check your water -> Water so far: 550 ml
+SAME     -> 
+SAME    Copy today -> Copied today!
+SAME    Last 3 days -> Copied 3 day(s)!
+NEW     Done -> 
+NEW     Log 180 ml -> Added 180 ml
+NEW     Water plan -> 
+NEW     Mark done: call the bank -> 
+NEW     Mark done: gym bag ready -> 
+NEW     See the whole day -> wp-modal
+NEW     Friends leaderboard -> lb-modal
+NEW     Sat, nothing logged -> 
+NEW     Sun, nothing logged -> 
+NEW     Mon, nothing logged -> 
+NEW     Tue, nothing logged -> 
+NEW     Wed, 1500 ml water -> 
+NEW     Thu, 1250 ml water -> 
+NEW     Fri, 550 ml water -> 
+Every control from before is still there and opens the same thing

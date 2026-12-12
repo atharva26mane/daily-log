@@ -1,0 +1,246 @@
+{
+ "scrollHeight": 2600,
+ "inner": 844,
+ "near": [
+  {
+   "el": "div#main-screen.screen.active",
+   "top": 0,
+   "h": 2599,
+   "minH": "0px",
+   "pb": "96px",
+   "mb": "0px"
+  },
+  {
+   "el": "div.ground",
+   "top": 8,
+   "h": 2495,
+   "minH": "0px",
+   "pb": "40px",
+   "mb": "0px"
+  },
+  {
+   "el": "div.container",
+   "top": 8,
+   "h": 2447,
+   "minH": "0px",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "div#cards-container.cards",
+   "top": 1682,
+   "h": 613,
+   "minH": "0px",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "section.more",
+   "top": 2109,
+   "h": 186,
+   "minH": "auto",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "div.chips",
+   "top": 2147,
+   "h": 148,
+   "minH": "0px",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "button.chip-add",
+   "top": 2199,
+   "h": 44,
+   "minH": "44px",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "button.chip-add",
+   "top": 2251,
+   "h": 44,
+   "minH": "44px",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "button.chip-add",
+   "top": 2251,
+   "h": 44,
+   "minH": "44px",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "button.chip-add",
+   "top": 2251,
+   "h": 44,
+   "minH": "44px",
+   "pb": "0px",
+   "mb": "0px"
+  },
+  {
+   "el": "button#hx-friends.hx-friends",
+   "top": 2313,
+   "h": 142,
+   "minH": "0px",
+   "pb": "16px",
+   "mb": "8px"
+  },
+  {
+   "el": "div.set-group",
+   "top": 2100,
+   "h": 889,
+   "minH": "0px",
+   "pb": "0px",
+   "mb": "14px"
+  },
+  {
+   "el": "button#set-mem-row.set-row.set-link",
+   "top": 2183,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-cats-row.set-row.set-link",
+   "top": 2241,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-theme-row.set-row.set-link",
+   "top": 2299,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-lock-row.set-row.set-link",
+   "top": 2357,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-wx-row.set-row.set-link",
+   "top": 2415,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-rem-row.set-row.set-link",
+   "top": 2473,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-ai-row.set-row.set-link",
+   "top": 2531,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-fb-row.set-row.set-link",
+   "top": 2589,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-backup-row.set-row.set-link",
+   "top": 2647,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-ts-row.set-row.set-link",
+   "top": 2705,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-hap-row.set-row.set-link",
+   "top": 2763,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "div.set-row",
+   "top": 2821,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-tilt-row.set-row.set-link",
+   "top": 2879,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-snd-row.set-row.set-link",
+   "top": 2937,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "div.set-group",
+   "top": 3003,
+   "h": 193,
+   "minH": "0px",
+   "pb": "0px",
+   "mb": "14px"
+  },
+  {
+   "el": "button#set-lb-row.set-row.set-link",
+   "top": 3028,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-share-row.set-row.set-link",
+   "top": 3086,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  },
+  {
+   "el": "button#set-invite-row.set-row.set-link",
+   "top": 3144,
+   "h": 52,
+   "minH": "52px",
+   "pb": "8px",
+   "mb": "6px"
+  }
+ ]
+}
