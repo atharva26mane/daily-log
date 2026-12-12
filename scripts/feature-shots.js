@@ -72,6 +72,36 @@ const snap = (pg, name) => pg.screenshot({ path: path.join(OUT, name + '.jpg'), 
     await pg.evaluate(() => document.querySelector('#ts-bar .ts-save').click()); await pg.waitForTimeout(700);
     await snap(pg, 'signal-tips'); await pg.context().close();
   });
+  // The new AI page in the real app (v3): empty screen, menu, typing, and each result card. AI answers are made up here.
+  const J = o => JSON.stringify(Object.assign({ reply: 'ok', action: 'propose', entries: [], todos: [], reminders: [] }, o));
+  const AIV3 = [
+    ['water', 'drank 500 ml water', J({ reply: 'Nice, 500 ml of water. Saved it for you.', entries: [{ text: 'water 500ml', category: 'water', time: '09:05', day: 'today' }] })],
+    ['food', 'had poha and tea at 8:45', J({ reply: 'Breakfast at 8:45. Here is what I will save.', entries: [{ text: 'poha, tea', category: 'food', time: '08:45', day: 'today' }] })],
+    ['todo', 'remind me to stretch at 6 pm, add to my to-do', J({ reply: 'Added to today. I will nudge you at 6 pm.', todos: [{ text: 'Stretch for 10 minutes', when: 'today', time: '18:00' }] })],
+    ['rem', 'remind me to call mom at 7:30 pm', J({ reply: 'I will remind you at 7:30 in the evening.', reminders: [{ label: 'Call mom', time: '19:30', repeat: 'today', replaces: '' }] })],
+    ['med', 'took vitamin d3 at 9', J({ reply: 'Got it, your Vitamin D3 at 9.', entries: [{ text: '1 Vitamin D3', category: 'medicines', time: '09:00', day: 'today' }] })],
+    ['plan', 'I want to sleep before 11 pm', J({ reply: 'Here is a simple plan for better sleep.', plan: { title: 'Sleep before 11 pm', why: 'More energy in the morning', steps: [{ text: 'Phone away at 10:15 pm' }, { text: 'Dim lights and read 10 minutes' }, { text: 'Lights off by 10:50 pm' }, { text: 'Same wake time every day' }] } })],
+    ['multi', 'had poha at 8:45, took vitamin d3 at 9, remind me to stretch', J({ reply: 'Three things. Check them and save.', entries: [{ text: 'poha, tea', category: 'food', time: '08:45', day: 'today' }, { text: '1 Vitamin D3', category: 'medicines', time: '09:00', day: 'today' }], todos: [{ text: 'Stretch for 10 minutes', when: 'today' }] })]
+  ];
+  const openV3 = async o => {
+    const pg = await open(b, Object.assign({ when: new Date(2026, 11, 12, 9, 5), set: { name: 'Badshah' } }, o || {}));
+    await pg.evaluate(() => document.getElementById('open-chat-btn').click()); await pg.waitForTimeout(900); return pg;
+  };
+  const askV3 = async (pg, text, out, plan) => {
+    await pg.evaluate(([t, o, pl]) => { window.__aiOn = () => true; window.__aiServer = () => new Promise(r => setTimeout(() => r({ text: o }), 700)); if (pl) window.__setPlanMode(true); const i = document.getElementById('chat-input'); i.value = t; sendChat(); }, [text, out, !!plan]);
+  };
+  await shot('v3-empty', async () => { const pg = await openV3(); await snap(pg, 'v3-0-empty'); await pg.click('#ai-menu-btn'); await pg.waitForTimeout(400); await snap(pg, 'v3-0-menu'); await pg.context().close(); });
+  await shot('v3-typing', async () => { const pg = await openV3(); await pg.click('#chat-input'); await pg.keyboard.type('Drank 500 ml and had poha'); await pg.waitForTimeout(400); await snap(pg, 'v3-0-typing'); await pg.context().close(); });
+  await shot('v3-thinking', async () => { const pg = await openV3(); await askV3(pg, AIV3[0][1], AIV3[0][2]); await pg.waitForTimeout(350); await snap(pg, 'v3-0-thinking'); await pg.context().close(); });
+  for (const [i, [k, text, out]] of AIV3.entries()) {
+    await shot('v3-' + k, async () => {
+      const pg = await openV3(); await askV3(pg, text, out, k === 'plan'); await pg.waitForTimeout(3200);
+      await snap(pg, 'v3-' + (i + 1) + '-' + k);
+      if (k !== 'water') { await pg.evaluate(() => { const b = document.querySelector('#chat-log .prop-all') || document.querySelector('#chat-log .prop-btn.add'); b && b.click(); }); await pg.waitForTimeout(900); await snap(pg, 'v3-' + (i + 1) + '-' + k + '-saved'); }
+      await pg.context().close();
+    });
+  }
+  await shot('v3-light', async () => { const pg = await openV3({ set: { name: 'Badshah', aiLook: 'light' } }); await askV3(pg, AIV3[1][1], AIV3[1][2]); await pg.waitForTimeout(3000); await snap(pg, 'v3-9-light'); await pg.context().close(); });
   // The AI screen mockup (ai-mockup.html): empty screen, typing, and each result card.
   const MOCK = 'file://' + path.resolve(__dirname, '../ai-mockup.html');
   const openMock = async () => {

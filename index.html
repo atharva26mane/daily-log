@@ -5750,7 +5750,7 @@
     document.getElementById('open-chat-btn').addEventListener('click', () => {
       chatModal.classList.add('open');
       renderChat();
-      setTimeout(() => document.getElementById('chat-input').focus(), 80);
+      // no auto-focus: the keyboard opens only when you tap the typing box, so the page does not jump
     });
     document.getElementById('chat-close-btn').addEventListener('click', () => chatModal.classList.remove('open'));
     document.getElementById('chat-clear-btn').addEventListener('click', () => {
@@ -12263,8 +12263,9 @@
     box.innerHTML = '<h3 class="ai-set-h">Look of the AI page</h3><div class="ai-seg" role="radiogroup" aria-label="Look of the AI page">' +
       [['dark', 'Dark'], ['light', 'Light']].map(function (o) { return '<button type="button" role="radio" data-ai-look="' + o[0] + '" aria-checked="' + ((SETTINGS.aiLook || 'dark') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<h3 class="ai-set-h">Chat</h3>' +
-      sw('ai-set-start', 'Starter ideas', 'Show ideas like Plan my day when the chat is empty', SETTINGS.aiStarters !== false) +
+      sw('ai-set-start', 'Starter ideas', 'Show quick ideas above the typing box when the chat is empty', SETTINGS.aiStarters !== false) +
       sw('ai-set-speak', 'Read replies aloud', 'Your phone speaks each new answer', !!SETTINGS.aiSpeak) +
+      sw('ai-set-water', 'Save water right away', 'When you tell me only water, I save it, and you get 5 seconds to undo', SETTINGS.aiAutoWater !== false) +
       '<h3 class="ai-set-h">Check-in cards</h3>' +
       sw('ai-set-ck', 'Show check-ins', 'Quick cards that pop up at the right times', SETTINGS.checkinCards !== false) +
       sw('ai-set-ck-wake', 'After waking up', 'Sleep, recovery, urine colour, meal times, medicines', cs.wake !== false) +
@@ -12280,6 +12281,7 @@
     var cs = Object.assign({}, SETTINGS.checkinSlots || {});
     if (t.id === 'ai-set-start') SETTINGS.aiStarters = t.checked;
     else if (t.id === 'ai-set-speak') { SETTINGS.aiSpeak = t.checked; spoken = -1; }
+    else if (t.id === 'ai-set-water') SETTINGS.aiAutoWater = t.checked;
     else if (t.id === 'ai-set-ck') SETTINGS.checkinCards = t.checked;
     else if (t.id === 'ai-set-ck-wake') cs.wake = t.checked;
     else if (t.id === 'ai-set-ck-meals') { cs.breakfast = cs.lunch = cs.dinner = t.checked; }
@@ -12300,6 +12302,418 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.__aiV2 = { decorate: decorate, drawSettings: drawSettings, look: look };
+})();
+</script>
+<style id="ai-v3-css">
+  /* AI page, version 3 (Dec 12): one plain chat. Header with Back, AI and a ... menu; a greeting when empty;
+     AI replies without a bubble; custom cards for what the AI found; typing box stays put when the keyboard opens.
+     Look only, plus "save water right away" (Settings > AI settings). What the AI may do is unchanged. */
+  #chat-modal { transition: opacity 200ms cubic-bezier(0.16,1,0.3,1), visibility 0s; }
+  #chat-modal .sheet.ai-page { position: relative; padding-left: 16px; padding-right: 16px; }
+  .ai-page .chat-head.v3-head { display: flex; align-items: center; gap: 4px; margin: -4px -8px 2px; min-height: 48px; }
+  .ai-page .chat-head.v3-head .chat-head-btns { display: none; }
+  .ai-page .chat-head.v3-head .sheet-title { flex: 1; margin: 0 0 0 44px; font: 700 19px/1 var(--display); color: var(--ai-ink); }
+  .v3-ib { width: 48px; height: 48px; min-width: 48px; border: 0; border-radius: 16px; background: transparent; color: var(--ai-ink); display: grid; place-items: center; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+  .v3-ib:active { background: var(--ai-soft); }
+  .v3-ib svg { width: 23px; height: 23px; stroke-width: 2.2; }
+  #ai-planpill { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: #ffd166; color: #2a2006; font: 700 13px var(--body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  #ai-planpill[hidden] { display: none; }
+  #ai-menu { position: absolute; right: 12px; top: calc(58px + env(safe-area-inset-top, 0px)); z-index: 30; min-width: 220px; padding: 6px; border-radius: 20px; background: var(--ai-card); border: 1px solid var(--ai-line);
+    box-shadow: 0 20px 50px rgba(0,0,0,.35); transform-origin: top right; transform: scale(.92); opacity: 0; pointer-events: none; transition: transform 180ms cubic-bezier(.22,1,.36,1), opacity 140ms; }
+  #ai-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+  #ai-menu button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: var(--ai-ink); font: 600 16px var(--body); text-align: left; cursor: pointer; }
+  #ai-menu button:active { background: var(--ai-soft); }
+  #ai-menu svg { width: 20px; height: 20px; color: var(--ai-moss); stroke-width: 2; }
+  #ai-menu button em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 700; color: var(--ai-moss); }
+  /* the mark: big in the middle when the chat is empty, small next to "AI" once you talk */
+  .ai-page .ai-top { transition: none; }
+  #chat-modal:not(.v3-empty) .ai-page .ai-top { position: absolute; left: 60px; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 2; margin: 0; padding: 0; pointer-events: none; }
+  #chat-modal:not(.v3-empty) .ai-page .ai-mascot-wrap { width: 30px; height: 30px; }
+  #chat-modal:not(.v3-empty) .ai-page .ai-mascot-wrap::before { inset: -4px; }
+  #chat-modal:not(.v3-empty) .ai-page .ai-mascot-wrap .ai-mark { width: 30px; height: 30px; }
+  #chat-modal:not(.v3-empty) .v3-hello { display: none; }
+  #chat-modal:not(.v3-empty) .chat-head.v3-head .sheet-title { margin-left: 42px; }
+  #chat-modal.v3-empty .ai-page .ai-top { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0; margin: 0; padding: 0 0 24px; overflow: hidden; }
+  #chat-modal.v3-empty .ai-page .ai-mascot-wrap, body.kb-open #chat-modal.v3-empty .ai-page .ai-mascot-wrap { width: 108px; height: 108px; margin-bottom: 22px; }
+  #chat-modal.v3-empty .ai-page .ai-mascot-wrap .ai-mark, body.kb-open #chat-modal.v3-empty .ai-page .ai-mascot-wrap .ai-mark { width: 92px; height: 92px; }
+  #chat-modal.v3-empty .ai-page .ai-mascot-wrap::before { inset: -26px; opacity: .8; }
+  #chat-modal.v3-empty .chat-log { flex: 0 0 auto; min-height: 0; padding: 0; overflow: hidden; }
+  .v3-hello h2 { margin: 0; font: 700 29px/1.12 var(--display); letter-spacing: -.02em; color: var(--ai-ink); }
+  .v3-hello p { margin: 10px 0 0; font-size: 17px; color: var(--ai-moss); }
+  body.kb-open #chat-modal.v3-empty .v3-hello p { display: none; }
+  .ai-page .ai-statusline { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0; }
+  body.kb-open .ai-page .ai-statusline { display: block; }
+  /* no tone buttons any more */
+  .ai-page .ai-tone-row, #ai-modal .ai-tone-row, #ai-modal .ai-tone-h, body.kb-open .ai-page .ai-tone-row { display: none !important; }
+  .ai-page .chat-hint, .ai-page .ai-start, .ai-page .ai-start-h { display: none !important; }
+  #ai-modal.open { z-index: 70; }
+
+  /* conversation */
+  .ai-page .chat-log { gap: 0; padding: 4px 0 12px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px); mask-image: linear-gradient(to bottom, transparent 0, #000 16px); }
+  .ai-page .bubble, body:not(.ai-light) .ai-page .bubble { max-width: none; box-shadow: none; }
+  .ai-page .bubble.user, body:not(.ai-light) .ai-page .bubble.user { align-self: flex-end; max-width: 82%; margin: 14px 0 4px; padding: 11px 16px; border-radius: 22px 22px 6px 22px; background: var(--ai-user); color: var(--ai-user-ink); font-weight: 500; box-shadow: none; border: 0; }
+  .ai-page .bubble.ai, body:not(.ai-light) .ai-page .bubble.ai { position: relative; align-self: stretch; margin: 12px 0 4px; padding: 3px 0 0 40px; border: 0; border-radius: 0; background: transparent; color: var(--ai-ink); font-size: 16.5px; line-height: 1.5; }
+  .ai-page .bubble.ai::before { content: ''; position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 0deg, #5bb8ff, #9d8cff, #ff8a7a, #ffd166, #4fd1a5, #5bb8ff);
+    -webkit-mask: radial-gradient(circle, transparent 10.5px, #000 11.5px); mask: radial-gradient(circle, transparent 10.5px, #000 11.5px); }
+  .ai-page .bubble.ai.thinking { display: flex; gap: 6px; align-items: center; min-height: 32px; padding: 0 0 0 40px; }
+  .ai-page .bubble.ai.thinking::before { animation: v3spin 1.1s linear infinite; }
+  .ai-page .bubble.ai.thinking i, body:not(.ai-light) .ai-page .bubble.ai.thinking i { width: 7px; height: 7px; background: var(--ai-moss); }
+  @keyframes v3spin { to { transform: rotate(360deg); } }
+  .v3-w { display: inline-block; white-space: pre; opacity: 0; filter: blur(6px); transform: translateY(4px); animation: v3word .42s cubic-bezier(.22,1,.36,1) forwards; }
+  @keyframes v3word { to { opacity: 1; filter: none; transform: none; } }
+  .ai-page .bubble.ai .ai-mem { display: block; margin-top: 8px; font-size: 13.5px; }
+  .ai-page .open-btn { margin-top: 10px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ai-line); background: var(--ai-soft); color: var(--ai-ink); font: 700 14px var(--body); }
+
+  /* cards */
+  .ai-page .bubble.ai .prop-list { margin: 12px 0 0 -40px; display: grid; gap: 10px; }
+  .ai-page .bubble.ai .prop, body:not(.ai-light) .ai-page .bubble.ai .prop { --c: var(--ai-moss); position: relative; display: block; padding: 16px; border-radius: 24px; background: var(--ai-card); border: 1px solid var(--ai-line); overflow: hidden; }
+  body:not(.ai-light) .ai-page .bubble.ai .prop { background: linear-gradient(180deg, #1d2026, #16181d); border-color: rgba(255,255,255,0.09); }
+  body:not(.ai-light) .ai-page .bubble.ai .prop::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); }
+  .ai-page .bubble.ai .prop-cat, body:not(.ai-light) .ai-page .bubble.ai .prop-cat { display: flex; align-items: center; gap: 8px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ai-moss); }
+  .ai-page .bubble.ai .prop-cat::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+  .ai-page .prop-text { margin-top: 4px; font-size: 17px; font-weight: 600; color: var(--ai-ink); }
+  .v3-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ai-page .prop-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .ai-page .prop-btn, body:not(.ai-light) .ai-page .prop-btn { flex: 1; min-height: 48px; border-radius: 16px; font: 700 16px var(--body); transition: transform 140ms cubic-bezier(.22,1,.36,1); }
+  .ai-page .prop-btn:active { transform: scale(.97); }
+  .ai-page .prop-btn.add { order: 2; background: var(--ai-user); color: var(--ai-user-ink); border: 0; }
+  .ai-page .prop-btn.skip, body:not(.ai-light) .ai-page .prop-btn.skip { order: 1; background: transparent; color: var(--ai-ink); border: 1px solid var(--ai-line); }
+  .ai-page .prop-hint { margin: 2px 4px 0; font-size: 13px; color: var(--ai-moss); }
+  .ai-page .prop-all { min-height: 50px; border-radius: 16px; border: 0; background: var(--ai-user); color: var(--ai-user-ink); font: 700 16px var(--body); }
+  /* saved / skipped */
+  .ai-page .prop.is-done, body:not(.ai-light) .ai-page .prop.is-done { background: var(--ai-card); border-color: var(--ai-line); }
+  body:not(.ai-light) .ai-page .prop.is-done { background: linear-gradient(180deg, #1d2026, #16181d); border-color: rgba(255,255,255,0.09); }
+  .ai-page .prop.is-done .prop-actions, .ai-page .prop.is-off .prop-actions { position: relative; align-items: center; margin: 14px -16px -16px; padding: 12px 16px; border-top: 1px solid var(--ai-line); }
+  .ai-page .prop.is-done .prop-state, body:not(.ai-light) .ai-page .prop.is-done .prop-state { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 32px; color: var(--ai-ink); font-weight: 700; font-size: 15px; }
+  .ai-page .prop.is-done .prop-state::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(79,209,165,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='%234fd1a5' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
+  .ai-page .prop.is-off { opacity: .6; }
+  .ai-page .prop.is-off .prop-state { color: var(--ai-moss); font-weight: 600; }
+  .v3-undo { min-height: 44px; padding: 0 8px; border: 0; background: none; color: #5bb8ff; font: 700 16px var(--body); cursor: pointer; }
+  body.ai-light .v3-undo { color: #1f5fa8; }
+  .v3-undo-line { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #5bb8ff; transform-origin: left; animation: v3shrink linear forwards; }
+  @keyframes v3shrink { to { transform: scaleX(0); } }
+  /* art inside cards */
+  .v3-art { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+  .v3-art svg { width: auto; height: auto; stroke-width: 2; flex: none; }
+  .v3-big { flex: 1; min-width: 0; }
+  .v3-big b { display: block; font: 700 27px/1.1 var(--display); letter-spacing: -.01em; color: var(--ai-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v3-big small { display: block; margin-top: 4px; font-size: 14px; color: var(--ai-moss); }
+  .v3-glass { width: 54px !important; height: 72px !important; }
+  .v3-glass .v3-liq { transition: transform 1.3s cubic-bezier(.22,1,.36,1); }
+  .v3-glass .v3-wave { animation: v3wave 2.4s linear infinite; }
+  @keyframes v3wave { to { transform: translateX(-40px); } }
+  .v3-ring { position: relative; width: 66px; height: 66px; flex: none; }
+  .v3-ring svg { width: 66px !important; height: 66px !important; transform: rotate(-90deg); }
+  .v3-ring .v3-p { transition: stroke-dashoffset 1.3s cubic-bezier(.22,1,.36,1); }
+  .v3-ring span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px var(--display); color: var(--ai-ink); font-variant-numeric: tabular-nums; }
+  .v3-ic { flex: none; width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .v3-ic svg { width: 26px !important; height: 26px !important; color: var(--c); stroke-width: 2; }
+  .v3-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -2px 0 2px; }
+  .v3-chips span { padding: 7px 13px; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--ai-ink); font-weight: 600; font-size: 14.5px; }
+  .v3-anim .v3-chips span { opacity: 0; transform: scale(.6); animation: v3pop .42s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes v3pop { to { opacity: 1; transform: none; } }
+  .v3-pill { flex: none; width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .v3-pill svg { width: 46px !important; height: 46px !important; transform: rotate(-35deg); }
+  .v3-anim .v3-pill svg { animation: v3tumble .9s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes v3tumble { from { transform: rotate(-140deg) scale(.4); opacity: 0; } to { transform: rotate(-35deg); opacity: 1; } }
+  .v3-clock { width: 78px !important; height: 78px !important; }
+  .v3-clock .v3-h, .v3-clock .v3-m { transform-origin: 50px 50px; transition: transform 1.2s cubic-bezier(.22,1,.36,1); }
+  .v3-anim .v3-bell { display: inline-block; transform-origin: 50% 0; animation: v3ring 1s .8s; }
+  @keyframes v3ring { 20% { transform: rotate(18deg); } 40% { transform: rotate(-14deg); } 60% { transform: rotate(9deg); } 80% { transform: rotate(-5deg); } }
+  .v3-todo { gap: 14px; padding: 12px 14px; margin: 10px 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+  .v3-anim .v3-todo { animation: v3drop .7s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes v3drop { from { opacity: 0; transform: translateY(-30px) scale(.96); } }
+  .v3-cb { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ai-moss); }
+  .prop.is-done .v3-cb { border-color: var(--c); background: var(--c); }
+  .v3-todo b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--ai-ink); }
+  .v3-todo em { flex: none; font-style: normal; font-size: 13.5px; font-weight: 600; color: var(--ai-moss); display: inline-flex; align-items: center; gap: 5px; }
+  .v3-todo em svg { width: 15px !important; height: 15px !important; }
+  /* plan: a timeline */
+  .ai-page .prop.is-plan .prop-steps { position: relative; list-style: none; margin: 14px 0 2px; padding: 0 0 0 26px; counter-reset: none; }
+  .ai-page .prop.is-plan .prop-steps::before { content: ''; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: linear-gradient(#ffd166, rgba(255,209,102,.15)); }
+  .v3-anim.prop.is-plan .prop-steps::before { transform-origin: top; animation: v3grow 1.4s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes v3grow { from { transform: scaleY(0); } }
+  .ai-page .prop.is-plan .prop-steps li { position: relative; padding: 7px 0; font-size: 15.5px; color: var(--ai-ink); }
+  .ai-page .prop.is-plan .prop-steps li::before { content: ''; position: absolute; left: -26px; top: 12px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; background: var(--ai-bg); border: 2px solid #ffd166; }
+  .v3-anim.prop.is-plan .prop-steps li { opacity: 0; animation: v3slide .45s cubic-bezier(.22,1,.36,1) forwards; }
+  @keyframes v3slide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  /* action card: old -> new */
+  .ai-page .prop-old, body:not(.ai-light) .ai-page .prop-old { color: var(--ai-moss); }
+  .ai-page .prop-new { font: 700 22px var(--display); }
+  /* several things at once: one list with Save all */
+  .ai-page .prop-list.v3-multi { gap: 0; padding: 16px; border-radius: 24px; background: var(--ai-card); border: 1px solid var(--ai-line); }
+  body:not(.ai-light) .ai-page .prop-list.v3-multi { background: linear-gradient(180deg, #1d2026, #16181d); border-color: rgba(255,255,255,0.09); }
+  .v3-multi-h { margin: 0 0 8px; font: 700 12px/1.3 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--ai-moss); }
+  .ai-page .v3-multi .prop, body:not(.ai-light) .ai-page .v3-multi .prop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border: 0; border-bottom: 1px dashed var(--ai-line); border-radius: 0; background: none; overflow: visible; }
+  body:not(.ai-light) .ai-page .v3-multi .prop::after { display: none; }
+  .ai-page .v3-multi .prop .v3-art, .ai-page .v3-multi .prop .v3-chips { display: none; }
+  .ai-page .v3-multi .prop .prop-text.v3-sr { position: static !important; width: auto; height: auto; clip: auto; white-space: normal; }
+  .ai-page .v3-multi .prop-main { flex: 1 1 60%; min-width: 0; }
+  .ai-page .v3-multi .prop-actions, .ai-page .v3-multi .prop.is-done .prop-actions, .ai-page .v3-multi .prop.is-off .prop-actions { margin: 0; padding: 0; border: 0; flex: 0 0 auto; gap: 6px; }
+  .ai-page .v3-multi .prop-btn { flex: none; min-width: 64px; padding: 0 12px; min-height: 44px; font-size: 14.5px; }
+  .ai-page .v3-multi .prop.is-done .prop-state { font-size: 0; gap: 0; }
+  .ai-page .v3-multi .prop-hint { margin: 10px 0 0; }
+  .ai-page .v3-multi .prop-all { margin-top: 12px; }
+  .v3-anim.prop .v3-glass, .v3-anim.prop .v3-ring { animation: v3rise .5s cubic-bezier(.22,1,.36,1) both; }
+  .ai-page .prop.v3-anim, .ai-page .prop-list.v3-anim { animation: v3rise .5s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes v3rise { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+
+  /* suggestions above the typing box: one row, hidden while you type */
+  .ai-page .ai-chips { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; margin: 0; }
+  .ai-page .ai-chips::-webkit-scrollbar { display: none; }
+  .ai-page .ai-chip, body:not(.ai-light) .ai-page .ai-chip { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--ai-line); background: var(--ai-card); color: var(--ai-ink); font: 600 15px var(--body); white-space: nowrap; }
+  body:not(.ai-light) .ai-page .ai-chip { background: #15171c; border-color: rgba(255,255,255,0.14); }
+  .ai-chip .v3-ci { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c, #5bb8ff) 18%, transparent); }
+  .ai-chip .v3-ci svg { width: 14px; height: 14px; color: var(--c, #5bb8ff); stroke-width: 2.4; }
+  #chat-modal.v3-typing .ai-chips, #chat-modal.v3-nosugg.v3-empty .ai-chips { display: none; }
+  /* typing box */
+  .ai-page .chat-input-row, body:not(.ai-light) .ai-page .chat-input-row { gap: 8px; margin-top: 0; padding: 6px; border-radius: 28px; }
+  body:not(.ai-light) .ai-page .chat-input-row { background: #15171c; border-color: rgba(255,255,255,0.14); }
+  body:not(.ai-light) .ai-page .chat-input-row:focus-within { border-color: rgba(255,255,255,0.3); box-shadow: 0 0 0 4px rgba(91,184,255,0.10); }
+  .ai-page .chat-field { height: 46px; font-size: 16.5px; padding: 0 6px 0 12px; }
+  .ai-page .chat-send, .ai-page .chat-mic, body:not(.ai-light) .ai-page .chat-mic { width: 46px; min-width: 46px; height: 46px; }
+  body:not(.ai-light) .ai-page .chat-mic { background: #242833; color: #fff; }
+  .ai-page .chat-send.empty { opacity: .45; transform: none; }
+  .ai-page .chat-input-row:has(.chat-mic:not([hidden])) .chat-send.empty { display: none; }
+  .ai-page .chat-input-row:has(.chat-send:not(.empty)) .chat-mic:not(.live) { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .v3-w, .v3-anim *, .v3-anim, .ai-page .bubble.ai.thinking::before, .v3-glass .v3-wave, .v3-undo-line { animation: none !important; opacity: 1; filter: none; transform: none; }
+    .v3-glass .v3-liq, .v3-ring .v3-p, .v3-clock .v3-h, .v3-clock .v3-m { transition: none !important; }
+  }
+</style>
+<script id="ai-v3">
+/* AI page v3: header with Back and a ... menu (Plan mode, Clear chat, AI settings), a greeting when the chat is empty,
+   AI words that fade in, and custom cards drawn from each card's own data. The cards keep their Add, Skip and Add all
+   buttons, which run the same code as before. One addition: a single water card is saved by itself (it presses Add
+   for you) with 5 seconds to undo; Settings > AI settings > "Save water right away" turns this off. */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var cm = $('chat-modal'), log = $('chat-log'), inp = $('chat-input'), chipsBox = $('ai-chips');
+  if (!cm || !log || !inp) return;
+  var sheet = cm.querySelector('.ai-page'), head = sheet.querySelector('.chat-head'), topBox = sheet.querySelector('.ai-top');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var S = function (p) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; };
+  var IC = {
+    back: S('<path d="m15 18-6-6 6-6"/>'), more: S('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),
+    plan: S('<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>'),
+    clear: S('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),
+    gear: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+    drop: S('<path d="M12 3c3 4 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 3-7 6-11z"/>'),
+    bowl: S('<path d="M3 11h18a9 9 0 0 1-18 0zM7 7c0-1.5 1-2 1-3M12 7c0-1.5 1-2 1-3M17 7c0-1.5 1-2 1-3"/>'),
+    sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+    bell: S('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),
+    list: S('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),
+    chart: S('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>')
+  };
+  var COL = { water: '#5bb8ff', food: '#ffb35c', todo: '#9d8cff', reminder: '#ff8a7a', medicines: '#4fd1a5', fibre: '#4fd1a5', gudlax: '#4fd1a5', plan: '#ffd166', action: '#c9cbd1', symptoms: '#ff8a7a', sleep: '#9d8cff', weight: '#ffd166', stool: '#c8a27a', notes: '#c9cbd1' };
+
+  // ---- header: Back, AI, ... menu ----
+  head.classList.add('v3-head');
+  var title = head.querySelector('.sheet-title'); if (title) title.textContent = 'AI';
+  head.insertAdjacentHTML('afterbegin', '<button type="button" id="ai-back" class="v3-ib" aria-label="Back">' + IC.back + '</button>');
+  if (title) title.insertAdjacentHTML('afterend', '<button type="button" id="ai-planpill" hidden aria-label="Plan mode is on. Tap to turn it off">Plan mode ×</button>');
+  head.insertAdjacentHTML('beforeend', '<button type="button" id="ai-menu-btn" class="v3-ib" aria-label="More" aria-haspopup="menu" aria-expanded="false">' + IC.more + '</button>');
+  sheet.insertAdjacentHTML('beforeend', '<div id="ai-menu" role="menu">' +
+    '<button type="button" role="menuitem" data-v3="plan">' + IC.plan + 'Plan mode<em id="ai-menu-plan">Off</em></button>' +
+    '<button type="button" role="menuitem" data-v3="clear">' + IC.clear + 'Clear chat</button>' +
+    '<button type="button" role="menuitem" data-v3="settings">' + IC.gear + 'AI settings</button></div>');
+  var menu = $('ai-menu'), menuBtn = $('ai-menu-btn');
+  function menuOpen(on) { menu.classList.toggle('open', on); menuBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  $('ai-back').addEventListener('click', function () { menuOpen(false); $('chat-close-btn').click(); });
+  menuBtn.addEventListener('click', function (e) { e.stopPropagation(); menuOpen(!menu.classList.contains('open')); });
+  $('ai-planpill').addEventListener('click', function () { if (window.__setPlanMode) window.__setPlanMode(false); else $('chat-plan-btn').click(); draw(); });
+  menu.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-v3]'); if (!b) return; menuOpen(false);
+    if (b.dataset.v3 === 'plan') { if (window.__setPlanMode) window.__setPlanMode(!window.__planMode); else $('chat-plan-btn').click(); if (typeof renderChat === 'function') renderChat(); }
+    else if (b.dataset.v3 === 'clear') $('chat-clear-btn').click();
+    else if (b.dataset.v3 === 'settings') { var o = $('open-ai-btn'); if (o) o.click(); }
+    draw();
+  });
+  document.addEventListener('click', function (e) { if (menu.classList.contains('open') && !e.target.closest('#ai-menu')) menuOpen(false); });
+  cm.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('open')) { e.stopPropagation(); menuOpen(false); menuBtn.focus(); } });
+
+  // ---- greeting in the middle when the chat is empty ----
+  if (topBox) topBox.insertAdjacentHTML('beforeend', '<div class="v3-hello"><h2 id="ai-hello-h"></h2><p id="ai-hello-p"></p></div>');
+  var st = $('ai-status-line'); if (st) st.classList.add('v3-sr');
+  function hist() { return typeof chatHistory !== 'undefined' ? chatHistory : []; }
+  function busy() { return typeof chatBusy !== 'undefined' && !!chatBusy; }
+  function hello() {
+    var h = new Date().getHours(), nm = ((window.SETTINGS && SETTINGS.name) || '').trim();
+    var g = h < 4 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    $('ai-hello-h').textContent = g + (nm ? ', ' + nm : '');
+    $('ai-hello-p').textContent = window.__planMode ? 'Tell me a big goal, and I will plan the steps.' : 'What happened today?';
+  }
+
+  // ---- AI words fade in, once, for each new reply ----
+  var shown = new WeakSet();
+  hist().forEach(function (m) { shown.add(m); });
+  function fadeWords(bubble) {
+    var i = 0, nodes = [];
+    bubble.childNodes.forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) nodes.push(n); });
+    nodes.forEach(function (n) {
+      var f = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(function (w) { if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(w)); return; } var s = document.createElement('span'); s.className = 'v3-w'; s.style.animationDelay = Math.min(i++ * 26, 900) + 'ms'; s.textContent = w; f.appendChild(s); });
+      n.parentNode.replaceChild(f, n);
+    });
+  }
+
+  // ---- cards ----
+  var seen = new Set();
+  function todayMl() {
+    var t = 0; try { (getDayEntries(activeDateKey) || []).forEach(function (e) { if (e.cat === 'water') t += extractWaterMl(e.text) || 0; }); } catch (e) {} return t;
+  }
+  function target() { return (typeof WATER_TARGET_ML !== 'undefined' && WATER_TARGET_ML) || 2500; }
+  function fmt(n) { return Math.round(n).toLocaleString('en-IN'); }
+  function t12(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return ''; var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'am' : 'pm'); }
+  function meal(t) { var h = +(String(t || '').split(':')[0]); if (isNaN(h)) h = new Date().getHours(); return h < 11 ? 'Breakfast' : h < 16 ? 'Lunch' : h < 19 ? 'Snack' : 'Dinner'; }
+  function chips(text) { return String(text || '').split(/\s*(?:,|\+|&|\band\b|\bwith\b)\s*/i).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6).map(function (x, i) { return '<span style="animation-delay:' + (0.12 + i * 0.08) + 's">' + esc(x) + '</span>'; }).join(''); }
+  function glass(frac, anim) {
+    var y = 70 - 62 * Math.max(0, Math.min(1, frac));
+    return '<svg class="v3-glass" viewBox="0 0 60 80" aria-hidden="true"><defs><clipPath id="v3gc"><path d="M7 5h46l-5 67a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z"/></clipPath>' +
+      '<linearGradient id="v3wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad6ff"/><stop offset="1" stop-color="#2f7fe0"/></linearGradient></defs>' +
+      '<g clip-path="url(#v3gc)"><g class="v3-liq" data-y="' + y.toFixed(1) + '" style="transform:translateY(' + (anim ? 78 : y).toFixed(1) + 'px)"><path class="v3-wave" d="M0 4 Q10 -2 20 4 T40 4 T60 4 T80 4 T100 4 V90 H0z" fill="url(#v3wg)" stroke="none"/></g></g>' +
+      '<path d="M7 5h46l-5 67a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="none" stroke="rgba(160,170,185,.55)" stroke-width="2"/></svg>';
+  }
+  function ring(before, after, anim) {
+    var C = 2 * Math.PI * 27, f = function (v) { return (C * (1 - Math.max(0, Math.min(1, v / target())))).toFixed(1); };
+    return '<div class="v3-ring"><svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="27" fill="none" stroke="rgba(150,160,175,.18)" stroke-width="6"/>' +
+      '<circle class="v3-p" cx="33" cy="33" r="27" fill="none" stroke="#5bb8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" data-to="' + f(after) + '" stroke-dashoffset="' + (anim ? f(before) : f(after)) + '"/></svg>' +
+      '<span data-count="' + Math.round(after) + '" data-from="' + Math.round(anim ? before : after) + '">' + fmt(anim ? before : after) + '</span></div>';
+  }
+  function clock(t) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''), h = m ? +m[1] : 9, mi = m ? +m[2] : 0, ha = (h % 12) * 30 + mi * 0.5 + 360, ma = mi * 6 + 360;
+    var ticks = ''; for (var i = 0; i < 12; i++) ticks += '<line x1="50" y1="10" x2="50" y2="' + (i % 3 ? 14 : 17) + '" stroke="rgba(160,170,185,.6)" stroke-width="' + (i % 3 ? 1.5 : 2.5) + '" transform="rotate(' + i * 30 + ' 50 50)"/>';
+    return '<svg class="v3-clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="rgba(255,138,122,.10)" stroke="rgba(255,138,122,.55)" stroke-width="2.5"/>' + ticks +
+      '<line class="v3-h" data-a="' + ha + '" x1="50" y1="50" x2="50" y2="29" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<line class="v3-m" data-a="' + ma + '" x1="50" y1="50" x2="50" y2="18" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="currentColor" stroke="none"/></svg>';
+  }
+  var PILL = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="22" width="48" height="20" rx="10" fill="#e8fff6" stroke="none"/><path d="M32 22h14a10 10 0 0 1 0 20H32z" fill="#4fd1a5" stroke="none"/><rect x="13" y="25" width="13" height="4" rx="2" fill="#fff" stroke="none"/></svg>';
+  function art(el, p, mi, pi, auto) {
+    var key = (p.id || '') + '|' + mi + '|' + pi, anim = !seen.has(key); seen.add(key);
+    el.style.setProperty('--c', COL[p.cat] || COL.notes);
+    if (anim) el.classList.add('v3-anim');
+    var main = el.querySelector('.prop-main'), txt = el.querySelector('.prop-text'); if (!main || main.querySelector('.v3-art,.v3-chips')) return;
+    var cat = p.cat, html = '';
+    if (cat === 'water') {
+      var ml = extractWaterMl(p.text) || 0, tot = todayMl(), after = p.status === 'added' ? tot : p.status === 'pending' ? tot + ml : tot, before = p.status === 'added' ? Math.max(0, tot - ml) : tot;
+      html = '<div class="v3-art">' + glass(after / target(), anim) + '<div class="v3-big"><b>+<span data-count="' + ml + '" data-from="' + (anim ? 0 : ml) + '">' + fmt(anim ? 0 : ml) + '</span> ml</b><small>' + fmt(after) + ' of ' + fmt(target()) + ' ml today</small></div>' + ring(before, after, anim) + '</div>';
+      if (txt) txt.classList.add('v3-sr');
+    } else if (cat === 'food') {
+      html = '<div class="v3-art"><span class="v3-ic">' + IC.bowl + '</span><div class="v3-big"><b>' + meal(p.time) + '</b><small>' + esc(t12(p.time) || 'now') + (p.day === 'yesterday' ? ' · yesterday' : '') + '</small></div></div><div class="v3-chips">' + chips(p.text) + '</div>';
+      if (txt) txt.classList.add('v3-sr');
+    } else if (cat === 'medicines' || cat === 'fibre' || cat === 'gudlax') {
+      html = '<div class="v3-art"><span class="v3-pill">' + PILL + '</span><div class="v3-big"><b style="white-space:normal;font-size:22px">' + esc(p.text) + '</b><small>' + esc(t12(p.time) || 'now') + (p.day === 'yesterday' ? ' · yesterday' : '') + '</small></div></div>';
+      if (txt) txt.classList.add('v3-sr');
+    } else if (cat === 'todo') {
+      html = '<div class="v3-art v3-todo"><span class="v3-cb"></span><b>' + esc(p.text) + '</b>' + (p.time ? '<em>' + IC.bell + esc(t12(p.time) || p.time) + '</em>' : '') + '</div>';
+      if (txt) txt.classList.add('v3-sr');
+    } else if (cat === 'reminder' && !p.remove) {
+      html = '<div class="v3-art">' + clock(p.time) + '<div class="v3-big"><b>' + esc(t12(p.time) || p.time || '') + ' <span class="v3-bell">🔔</span></b><small>' + esc(p.text) + '</small></div></div>';
+      if (txt) txt.classList.add('v3-sr');
+    }
+    if (html) main.insertAdjacentHTML(cat === 'food' || cat === 'todo' ? 'beforeend' : 'afterbegin', html);
+    if (cat === 'todo' || cat === 'food') { var c = main.querySelector('.prop-cat'); if (c) main.insertBefore(c, main.firstChild); }
+    if (p.cat === 'plan') el.querySelectorAll('.prop-steps li').forEach(function (li, i) { li.style.animationDelay = (0.2 + i * 0.14) + 's'; });
+    if (anim) requestAnimationFrame(function () { requestAnimationFrame(function () { play(el); }); });
+  }
+  function play(el) {
+    el.querySelectorAll('.v3-liq').forEach(function (g) { g.style.transform = 'translateY(' + g.dataset.y + 'px)'; });
+    el.querySelectorAll('.v3-p').forEach(function (c) { c.style.strokeDashoffset = c.dataset.to; });
+    el.querySelectorAll('.v3-h,.v3-m').forEach(function (l) { l.style.transform = 'rotate(' + l.dataset.a + 'deg)'; });
+    el.querySelectorAll('[data-count]').forEach(function (n) {
+      var from = +n.dataset.from, to = +n.dataset.count, t0 = performance.now(), dur = 1100;
+      if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { n.textContent = fmt(to); return; }
+      (function f(t) { var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); n.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0);
+    });
+  }
+
+  // ---- save water right away, with 5 seconds to undo ----
+  var autoDone = new WeakMap(), handled = new WeakSet();
+  hist().forEach(function (m) { handled.add(m); });
+  function autoOn() { return !window.SETTINGS || SETTINGS.aiAutoWater !== false; }
+  function maybeAuto() {
+    var H = hist(), mi = H.length - 1, m = H[mi];
+    if (!m || handled.has(m) || m.role !== 'model' || busy()) return;
+    handled.add(m);
+    if (!autoOn() || !cm.classList.contains('open') || (typeof viewingPastDay !== 'undefined' && viewingPastDay)) return;
+    var P = m.proposals || []; if (P.length !== 1 || P[0].cat !== 'water' || P[0].status !== 'pending' || P[0].day === 'yesterday') return;
+    var p = P[0];
+    setTimeout(function () {
+      if (hist()[mi] !== m || p.status !== 'pending' || busy()) return;
+      var b = log.querySelector('.prop-btn.add[data-m="' + mi + '"][data-p="0"]'); if (!b) return;
+      var key = activeDateKey; b.click();
+      if (p.status !== 'added') return;
+      var list = (typeof allData !== 'undefined' && allData[key]) || [], e = list[list.length - 1];
+      if (!e || e.text !== p.text) return;
+      autoDone.set(p, { key: key, id: e.id, until: Date.now() + 5000 });
+      setTimeout(function () { if (typeof renderChat === 'function' && cm.classList.contains('open')) renderChat(); }, 5100);
+      draw();
+    }, 650);
+  }
+  function undoBtns() {
+    var H = hist();
+    H.forEach(function (m, mi) {
+      (m.proposals || []).forEach(function (p, pi) {
+        var a = autoDone.get(p); if (!a || p.status !== 'added' || Date.now() >= a.until) return;
+        var b = log.children[mi], el = b && b.querySelectorAll('.prop')[pi], acts = el && el.querySelector('.prop-actions'); if (!acts || acts.querySelector('.v3-undo')) return;
+        var st = acts.querySelector('.prop-state'); if (st) st.textContent = '✓ Saved';
+        acts.insertAdjacentHTML('beforeend', '<button type="button" class="v3-undo" data-v3undo="' + mi + ':' + pi + '">Undo</button><span class="v3-undo-line" style="animation-duration:' + (a.until - Date.now()) + 'ms"></span>');
+      });
+    });
+  }
+  log.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-v3undo]'); if (!b) return;
+    var ix = b.dataset.v3undo.split(':'), m = hist()[+ix[0]], p = m && m.proposals && m.proposals[+ix[1]], a = p && autoDone.get(p); if (!a) return;
+    if (Array.isArray(allData[a.key])) allData[a.key] = allData[a.key].filter(function (x) { return x.id !== a.id; });
+    p.status = 'undone'; autoDone.delete(p);
+    try { saveData(); renderMain(); showToast('Undone. Nothing was saved.'); } catch (x) {}
+    renderChat();
+  });
+
+  // ---- suggestion chips get a small icon ----
+  function chipIcons() {
+    if (!chipsBox) return;
+    chipsBox.querySelectorAll('.ai-chip').forEach(function (c) {
+      if (c.querySelector('.v3-ci')) return;
+      var t = c.textContent, k = /skip/i.test(t) ? null : /water|ml/i.test(t) ? ['drop', '#5bb8ff'] : /plan|goal|kg|sleep/i.test(t) ? ['sun', '#ffd166'] : /remind/i.test(t) ? ['bell', '#ff8a7a'] : /yes/i.test(t) ? ['check', '#4fd1a5'] : /log|what did/i.test(t) ? ['list', '#9d8cff'] : /now|time/i.test(t) ? ['bell', '#ff8a7a'] : ['chart', '#5bb8ff'];
+      if (k) { c.style.setProperty('--c', k[1]); c.insertAdjacentHTML('afterbegin', '<i class="v3-ci">' + IC[k[0]] + '</i>'); }
+    });
+  }
+
+  // ---- draw after every chat render ----
+  function draw() {
+    var H = hist(), empty = !H.length && !busy();
+    cm.classList.toggle('v3-empty', empty);
+    cm.classList.toggle('v3-nosugg', !!(window.SETTINGS && SETTINGS.aiStarters === false));
+    hello();
+    var pp = $('ai-planpill'); if (pp) pp.hidden = !window.__planMode;
+    var mp = $('ai-menu-plan'); if (mp) mp.textContent = window.__planMode ? 'On' : 'Off';
+    if (empty) return;
+    H.forEach(function (m, mi) {
+      var b = log.children[mi]; if (!b || !b.classList.contains('bubble')) return;
+      if (m.role !== 'model') return;
+      if (!shown.has(m)) { shown.add(m); fadeWords(b); }
+      var props = b.querySelectorAll('.prop'), P = m.proposals || [];
+      var list = b.querySelector('.prop-list');
+      if (list && P.length > 1 && !list.classList.contains('v3-multi')) {
+        list.classList.add('v3-multi'); var k = 'L|' + mi + '|' + (P[0].id || ''); if (!seen.has(k)) { seen.add(k); list.classList.add('v3-anim'); }
+        list.insertAdjacentHTML('afterbegin', '<p class="v3-multi-h">' + P.length + ' things to save</p>');
+      }
+      props.forEach(function (el, pi) { if (P[pi]) art(el, P[pi], mi, pi); });
+      if (P.length > 1) props.forEach(function (el) { el.classList.remove('v3-anim'); });
+    });
+    undoBtns();
+    maybeAuto();
+  }
+  new MutationObserver(function () { draw(); }).observe(log, { childList: true });
+  if (chipsBox) new MutationObserver(chipIcons).observe(chipsBox, { childList: true });
+  inp.addEventListener('input', function () { cm.classList.toggle('v3-typing', !!inp.value.trim()); });
+  new MutationObserver(function () { if (!cm.classList.contains('open')) { menuOpen(false); cm.classList.remove('v3-typing'); } else draw(); }).observe(cm, { attributes: true, attributeFilter: ['class'] });
+  // the old Close / Plan / Clear buttons stay in the page (hidden) so everything that used them still works
+  if (window.SETTINGS && SETTINGS.aiTone && SETTINGS.aiTone !== 'calm') { SETTINGS.aiTone = 'calm'; try { saveSettings(); } catch (e) {} }
+  draw(); chipIcons();
+  window.__aiV3 = { draw: draw, autoOn: autoOn };
 })();
 </script>
 <style id="bottle-pace-css">

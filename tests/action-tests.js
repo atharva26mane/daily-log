@@ -102,6 +102,7 @@ const BLOCKED = ['sign_out', 'delete_account', 'delete_data', 'backup_import', '
   pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
   await pg.waitForTimeout(1500);
+  await pg.evaluate(() => { SETTINGS.aiAutoWater = false; }); // these tests check the cards themselves
   await pg.evaluate(HELPERS);
   // The helpers use `make(T)` with functions; send them as source text each time.
   // The "Hey assistant," start keeps the local command parser out, so these tests exercise the AI route (mocked).
