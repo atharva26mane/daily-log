@@ -12709,7 +12709,7 @@
   new MutationObserver(function () { draw(); }).observe(log, { childList: true });
   if (chipsBox) new MutationObserver(chipIcons).observe(chipsBox, { childList: true });
   inp.addEventListener('input', function () { cm.classList.toggle('v3-typing', !!inp.value.trim()); });
-  new MutationObserver(function () { if (!cm.classList.contains('open')) { menuOpen(false); cm.classList.remove('v3-typing'); } else draw(); }).observe(cm, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(function () { if (!cm.classList.contains('open')) { if (menu.classList.contains('open')) menuOpen(false); if (cm.classList.contains('v3-typing')) cm.classList.toggle('v3-typing', false); } else draw(); }).observe(cm, { attributes: true, attributeFilter: ['class'] });
   // the old Close / Plan / Clear buttons stay in the page (hidden) so everything that used them still works
   if (window.SETTINGS && SETTINGS.aiTone && SETTINGS.aiTone !== 'calm') { SETTINGS.aiTone = 'calm'; try { saveSettings(); } catch (e) {} }
   draw(); chipIcons();
