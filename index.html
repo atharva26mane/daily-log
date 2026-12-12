@@ -12476,6 +12476,23 @@
   .ai-page .chat-send.empty { opacity: .45; transform: none; }
   .ai-page .chat-input-row:has(.chat-mic:not([hidden])) .chat-send.empty { display: none; }
   .ai-page .chat-input-row:has(.chat-send:not(.empty)) .chat-mic:not(.live) { display: none; }
+
+  .ai-page .prop-state[data-v3] { font-size: 0 !important; }
+  .ai-page .prop-state[data-v3]::after { content: attr(data-v3); font-size: 15px; }
+  #chat-modal .ai-page .chat-head .v3-ib { background: transparent; border: 0; box-shadow: none; border-radius: 16px; padding: 0; min-width: 48px; min-height: 48px; color: var(--ai-ink); }
+  #chat-modal .ai-page .chat-head #ai-planpill { min-height: 32px; min-width: 0; padding: 0 12px; background: #ffd166; color: #2a2006; border: 0; border-radius: 999px; }
+  #chat-log .prop-list.v3-multi .prop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 0; margin: 0; border: 0; border-bottom: 1px dashed var(--ai-line); border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  #chat-log .prop-list.v3-multi .prop:last-of-type { border-bottom: 0; }
+  #chat-log .prop-list.v3-multi .prop::after { display: none; }
+  #chat-log .prop-list.v3-multi .prop-main { flex: 1 1 0; min-width: 0; }
+  #chat-log .prop-list.v3-multi .prop-text { margin-top: 2px; font-size: 16px; }
+  #chat-log .prop-list.v3-multi .prop-actions { flex: none; margin: 0; padding: 0; border: 0; gap: 6px; }
+  #chat-log .prop-list.v3-multi .prop-btn { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; font-size: 14.5px; border-radius: 14px; }
+  #chat-log .prop-list.v3-multi .prop-btn.skip { width: 44px; padding: 0; font-size: 0; }
+  #chat-log .prop-list.v3-multi .prop-btn.skip::before { content: '×'; font-size: 22px; line-height: 1; }
+  #chat-log .prop-list.v3-multi .prop.is-done .prop-state { font-size: 0 !important; }
+  #chat-log .prop-list.v3-multi .prop.is-done .prop-state::after { content: none; }
+  #chat-log .prop-list.v3-multi .prop.is-off .prop-state { font-size: 13px; }
   @media (prefers-reduced-motion: reduce) {
     .v3-w, .v3-anim *, .v3-anim, .ai-page .bubble.ai.thinking::before, .v3-glass .v3-wave, .v3-undo-line { animation: none !important; opacity: 1; filter: none; transform: none; }
     .v3-glass .v3-liq, .v3-ring .v3-p, .v3-clock .v3-h, .v3-clock .v3-m { transition: none !important; }
@@ -12539,7 +12556,7 @@
   function hist() { return typeof chatHistory !== 'undefined' ? chatHistory : []; }
   function busy() { return typeof chatBusy !== 'undefined' && !!chatBusy; }
   function hello() {
-    var h = new Date().getHours(), nm = ((window.SETTINGS && SETTINGS.name) || '').trim();
+    var h = new Date().getHours(), nm = ((typeof SETTINGS !== 'undefined' && SETTINGS.name) || '').trim();
     var g = h < 4 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
     $('ai-hello-h').textContent = g + (nm ? ', ' + nm : '');
     $('ai-hello-p').textContent = window.__planMode ? 'Tell me a big goal, and I will plan the steps.' : 'What happened today?';
@@ -12581,12 +12598,12 @@
       '<circle class="v3-p" cx="33" cy="33" r="27" fill="none" stroke="#5bb8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" data-to="' + f(after) + '" stroke-dashoffset="' + (anim ? f(before) : f(after)) + '"/></svg>' +
       '<span data-count="' + Math.round(after) + '" data-from="' + Math.round(anim ? before : after) + '">' + fmt(anim ? before : after) + '</span></div>';
   }
-  function clock(t) {
+  function clock(t, anim) {
     var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''), h = m ? +m[1] : 9, mi = m ? +m[2] : 0, ha = (h % 12) * 30 + mi * 0.5 + 360, ma = mi * 6 + 360;
     var ticks = ''; for (var i = 0; i < 12; i++) ticks += '<line x1="50" y1="10" x2="50" y2="' + (i % 3 ? 14 : 17) + '" stroke="rgba(160,170,185,.6)" stroke-width="' + (i % 3 ? 1.5 : 2.5) + '" transform="rotate(' + i * 30 + ' 50 50)"/>';
     return '<svg class="v3-clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="rgba(255,138,122,.10)" stroke="rgba(255,138,122,.55)" stroke-width="2.5"/>' + ticks +
-      '<line class="v3-h" data-a="' + ha + '" x1="50" y1="50" x2="50" y2="29" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>' +
-      '<line class="v3-m" data-a="' + ma + '" x1="50" y1="50" x2="50" y2="18" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="currentColor" stroke="none"/></svg>';
+      '<line class="v3-h" data-a="' + ha + '"' + (anim ? '' : ' style="transform:rotate(' + ha + 'deg)"') + ' x1="50" y1="50" x2="50" y2="29" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<line class="v3-m" data-a="' + ma + '"' + (anim ? '' : ' style="transform:rotate(' + ma + 'deg)"') + ' x1="50" y1="50" x2="50" y2="18" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="currentColor" stroke="none"/></svg>';
   }
   var PILL = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="22" width="48" height="20" rx="10" fill="#e8fff6" stroke="none"/><path d="M32 22h14a10 10 0 0 1 0 20H32z" fill="#4fd1a5" stroke="none"/><rect x="13" y="25" width="13" height="4" rx="2" fill="#fff" stroke="none"/></svg>';
   function art(el, p, mi, pi, auto) {
@@ -12609,11 +12626,12 @@
       html = '<div class="v3-art v3-todo"><span class="v3-cb"></span><b>' + esc(p.text) + '</b>' + (p.time ? '<em>' + IC.bell + esc(t12(p.time) || p.time) + '</em>' : '') + '</div>';
       if (txt) txt.classList.add('v3-sr');
     } else if (cat === 'reminder' && !p.remove) {
-      html = '<div class="v3-art">' + clock(p.time) + '<div class="v3-big"><b>' + esc(t12(p.time) || p.time || '') + ' <span class="v3-bell">🔔</span></b><small>' + esc(p.text) + '</small></div></div>';
+      html = '<div class="v3-art">' + clock(p.time, anim) + '<div class="v3-big"><b>' + esc(t12(p.time) || p.time || '') + ' <span class="v3-bell">🔔</span></b><small>' + esc(p.text) + '</small></div></div>';
       if (txt) txt.classList.add('v3-sr');
     }
     if (html) main.insertAdjacentHTML(cat === 'food' || cat === 'todo' ? 'beforeend' : 'afterbegin', html);
-    if (cat === 'todo' || cat === 'food') { var c = main.querySelector('.prop-cat'); if (c) main.insertBefore(c, main.firstChild); }
+    var c = main.querySelector('.prop-cat'); if (c && main.firstChild !== c) main.insertBefore(c, main.firstChild);
+    var ps = el.querySelector('.prop-state'); if (ps && /^✓ /.test(ps.textContent) && !ps.dataset.v3) ps.dataset.v3 = ps.textContent.replace(/^✓ (Added|Saved)$/, 'Saved').replace(/^✓ /, '');
     if (p.cat === 'plan') el.querySelectorAll('.prop-steps li').forEach(function (li, i) { li.style.animationDelay = (0.2 + i * 0.14) + 's'; });
     if (anim) requestAnimationFrame(function () { requestAnimationFrame(function () { play(el); }); });
   }
@@ -12629,9 +12647,9 @@
   }
 
   // ---- save water right away, with 5 seconds to undo ----
-  var autoDone = new WeakMap(), handled = new WeakSet();
+  var autoDone = new WeakMap(), handled = new WeakSet(), autoMsgs = new WeakSet();
   hist().forEach(function (m) { handled.add(m); });
-  function autoOn() { return !window.SETTINGS || SETTINGS.aiAutoWater !== false; }
+  function autoOn() { return typeof SETTINGS === 'undefined' || SETTINGS.aiAutoWater !== false; }
   function maybeAuto() {
     var H = hist(), mi = H.length - 1, m = H[mi];
     if (!m || handled.has(m) || m.role !== 'model' || busy()) return;
@@ -12647,6 +12665,7 @@
       var list = (typeof allData !== 'undefined' && allData[key]) || [], e = list[list.length - 1];
       if (!e || e.text !== p.text) return;
       autoDone.set(p, { key: key, id: e.id, until: Date.now() + 5000 });
+      autoMsgs.add(m);
       setTimeout(function () { if (typeof renderChat === 'function' && cm.classList.contains('open')) renderChat(); }, 5100);
       draw();
     }, 650);
@@ -12657,7 +12676,7 @@
       (m.proposals || []).forEach(function (p, pi) {
         var a = autoDone.get(p); if (!a || p.status !== 'added' || Date.now() >= a.until) return;
         var b = log.children[mi], el = b && b.querySelectorAll('.prop')[pi], acts = el && el.querySelector('.prop-actions'); if (!acts || acts.querySelector('.v3-undo')) return;
-        var st = acts.querySelector('.prop-state'); if (st) st.textContent = '✓ Saved';
+        var st = acts.querySelector('.prop-state'); if (st) st.dataset.v3 = 'Saved';
         acts.insertAdjacentHTML('beforeend', '<button type="button" class="v3-undo" data-v3undo="' + mi + ':' + pi + '">Undo</button><span class="v3-undo-line" style="animation-duration:' + (a.until - Date.now()) + 'ms"></span>');
       });
     });
@@ -12685,7 +12704,7 @@
   function draw() {
     var H = hist(), empty = !H.length && !busy();
     cm.classList.toggle('v3-empty', empty);
-    cm.classList.toggle('v3-nosugg', !!(window.SETTINGS && SETTINGS.aiStarters === false));
+    cm.classList.toggle('v3-nosugg', !!(typeof SETTINGS !== 'undefined' && SETTINGS.aiStarters === false));
     hello();
     var pp = $('ai-planpill'); if (pp) pp.hidden = !window.__planMode;
     var mp = $('ai-menu-plan'); if (mp) mp.textContent = window.__planMode ? 'On' : 'Off';
@@ -12693,6 +12712,11 @@
     H.forEach(function (m, mi) {
       var b = log.children[mi]; if (!b || !b.classList.contains('bubble')) return;
       if (m.role !== 'model') return;
+      if (autoMsgs.has(m) && !b.querySelector('.v3-autotext')) {
+        [].slice.call(b.childNodes).forEach(function (n) { if ((n.nodeType === 3 && n.nodeValue.trim()) || (n.classList && n.classList.contains('v3-w'))) n.remove(); });
+        var ml = extractWaterMl(((m.proposals || [])[0] || {}).text) || 0;
+        b.insertAdjacentHTML('afterbegin', '<span class="v3-autotext">' + esc('Saved ' + fmt(ml) + ' ml of water.') + '</span>');
+      }
       if (!shown.has(m)) { shown.add(m); fadeWords(b); }
       var props = b.querySelectorAll('.prop'), P = m.proposals || [];
       var list = b.querySelector('.prop-list');
@@ -12711,7 +12735,7 @@
   inp.addEventListener('input', function () { cm.classList.toggle('v3-typing', !!inp.value.trim()); });
   new MutationObserver(function () { if (!cm.classList.contains('open')) { if (menu.classList.contains('open')) menuOpen(false); if (cm.classList.contains('v3-typing')) cm.classList.toggle('v3-typing', false); } else draw(); }).observe(cm, { attributes: true, attributeFilter: ['class'] });
   // the old Close / Plan / Clear buttons stay in the page (hidden) so everything that used them still works
-  if (window.SETTINGS && SETTINGS.aiTone && SETTINGS.aiTone !== 'calm') { SETTINGS.aiTone = 'calm'; try { saveSettings(); } catch (e) {} }
+  if (typeof SETTINGS !== 'undefined' && SETTINGS.aiTone && SETTINGS.aiTone !== 'calm') { SETTINGS.aiTone = 'calm'; try { saveSettings(); } catch (e) {} }
   draw(); chipIcons();
   window.__aiV3 = { draw: draw, autoOn: autoOn };
 })();
