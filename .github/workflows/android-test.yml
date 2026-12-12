@@ -41,6 +41,7 @@ jobs:
           rm -rf www && mkdir www
           cp ../index.html ../sw.js ../manifest.webmanifest ../gsap.min.js ../ScrollTrigger.min.js www/
           cp ../*.png ../*.webp www/
+          mkdir -p www/design && cp -r ../design/tokens.css ../design/components.css ../design/icons.js ../design/components.js ../design/fonts www/design/
           python3 - <<'PY'
           import json
           c = json.load(open('capacitor.config.json'))
