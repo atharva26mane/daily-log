@@ -201,7 +201,7 @@
   .sugg { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 10px; transition: .25s var(--ease); max-height: 70px; }
   .sugg::-webkit-scrollbar { display: none; }
   .sugg.hide { opacity: 0; max-height: 0; padding: 0; pointer-events: none; transform: translateY(8px); }
-  .sg { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line2); background: var(--s1); font-weight: 600; font-size: 15px; animation: rise .45s var(--ease) both; }
+  .sg { flex: 1 0 auto; justify-content: center; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 9px; border-radius: 999px; border: 1px solid var(--line2); background: var(--s1); font-weight: 600; font-size: 15px; animation: rise .45s var(--ease) both; }
   .sg:active { transform: scale(.97); background: var(--s2); }
   .sg i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, transparent); }
   .sg i svg { width: 14px; height: 14px; fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -274,9 +274,9 @@ const IC = {
 // time-aware suggestions
 function suggestions() {
   const h = new Date().getHours();
-  const s = h < 11 ? [['food', 'Log breakfast', 'bowl', '--food'], ['water', 'Drank 500 ml', 'drop', '--water'], ['plan', 'Plan my day', 'sun', '--plan']]
-    : h < 16 ? [['food', 'Log lunch', 'bowl', '--food'], ['water', 'Drank 500 ml', 'drop', '--water'], ['chart', 'How is my water?', 'chart', '--water']]
-    : [['food', 'Log dinner', 'bowl', '--food'], ['chart', 'How was today?', 'chart', '--water'], ['plan', 'Plan tomorrow', 'sun', '--plan']];
+  const s = h < 11 ? [['food', 'Breakfast', 'bowl', '--food'], ['water', '500 ml water', 'drop', '--water'], ['plan', 'Plan day', 'sun', '--plan']]
+    : h < 16 ? [['food', 'Lunch', 'bowl', '--food'], ['water', '500 ml water', 'drop', '--water'], ['chart', 'My water', 'chart', '--water']]
+    : [['food', 'Dinner', 'bowl', '--food'], ['chart', 'My day', 'chart', '--water'], ['plan', 'Tomorrow', 'sun', '--plan']];
   sugg.innerHTML = s.map((x, i) => `<button class="sg" style="--c:var(${x[3]});animation-delay:${.1 + i * .07}s" data-k="${x[0]}"><i><svg viewBox="0 0 24 24">${IC[x[2]]}</svg></i>${x[1]}</button>`).join('');
   $('greet').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Badshah';
 }
