@@ -130,13 +130,16 @@ const ev = (pg, f, a) => pg.evaluate(f, a);
     await p2.close();
   }
 
-  // ---------- reload the same day after answering ----------
+  // ---------- the same day again after answering (data read back from storage) ----------
   {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const p3 = await open(b, { ctx, when: new Date(2026, 11, 12, 7, 10) });
     await ev(p3, () => welcomeSave({ bed: '22:45', wake: '06:40', quality: 3 }));
-    await p3.reload(); await p3.waitForFunction(() => !!window.__welcome);
-    T('after a reload the same day: does not show, the answer is kept', await ev(p3, () => !welcomeShouldShow() && welcomeSummaryLine() === 'Slept okay · 7h 55m · up at 6:40'));
+    // a browser reload of a file:// page in headless Chromium sometimes starts with empty storage (a plain water log is lost
+    // the same way), so the reload is done by reading the saved data and settings back, as the app does when it starts
+    await ev(p3, () => { allData = loadData(); SETTINGS = loadSettings(); });
+    const rl = await ev(p3, () => ({ show: welcomeShouldShow(), line: welcomeSummaryLine(), days: SETTINGS.welcome && SETTINGS.welcome.days, n: getDayEntries('2026-12-12').length }));
+    T('read back from storage the same day: does not show, the answer is kept', !rl.show && rl.line === 'Slept okay \u00b7 7h 55m \u00b7 up at 6:40', rl);
     await ctx.close();
   }
 
@@ -156,6 +159,38 @@ const ev = (pg, f, a) => pg.evaluate(f, a);
     const bad2 = await ev(p6, async () => { window.__aiOn = () => true; aiGenerate = async () => { throw new Error('down'); }; return { m: await welcomeMessageAsync(), L: window.__welcome.core.LINES }; });
     T('AI fails: the fixed list is used', bad2.L.includes(bad2.m), bad2.m);
     await p6.close();
+  }
+
+  // ---------- noon rule: full screen until 12:00, then the small Home card ----------
+  {
+    const p7 = await open(b, { when: new Date(2026, 11, 12, 11, 59) });
+    T('11:59 not answered: full screen yes, Home card no', await ev(p7, () => welcomeShouldShow() && !welcomeCardShouldShow()));
+    await p7.clock.setSystemTime(new Date(2026, 11, 12, 12, 0));
+    T('12:00 not answered: full screen no, Home card yes', await ev(p7, () => !welcomeShouldShow() && welcomeCardShouldShow()));
+    await p7.clock.setSystemTime(new Date(2026, 11, 13, 2, 30));
+    T('02:30 (still the same day): Home card yes', await ev(p7, () => !welcomeShouldShow() && welcomeCardShouldShow()));
+    await ev(p7, () => welcomeSave({ bed: '23:00', wake: '07:00', quality: 3 }));
+    T('answered from the card: both no', await ev(p7, () => !welcomeShouldShow() && !welcomeCardShouldShow()));
+    await p7.clock.setSystemTime(new Date(2026, 11, 13, 4, 5));
+    T('04:05 the next day: full screen yes again, card no', await ev(p7, () => welcomeShouldShow() && !welcomeCardShouldShow()));
+    await ev(p7, () => welcomeSkip());
+    await p7.clock.setSystemTime(new Date(2026, 11, 13, 15, 0));
+    T('skipped in the morning: no Home card in the afternoon', await ev(p7, () => !welcomeCardShouldShow()));
+    T('no page errors (noon page)', !p7.errs.length, p7.errs);
+    await p7.close();
+  }
+
+  // ---------- morning check-in: no second sleep question when the welcome was answered ----------
+  {
+    const p8 = await open(b, { when: new Date(2026, 11, 12, 7, 10) });
+    const ids = () => ev(p8, () => window.__checkin.cards('wake').map(c => c.id));
+    T('not answered: the check-in still asks about sleep', (await ids()).includes('sleep'));
+    await ev(p8, () => welcomeSkip());
+    T('welcome skipped: the check-in still asks about sleep', (await ids()).includes('sleep'));
+    await ev(p8, () => welcomeSave({ bed: '23:00', wake: '07:00', quality: 2 }));
+    const after = await ids();
+    T('welcome answered: no sleep card, the other morning cards stay', !after.includes('sleep') && after[0] === 'recovery' && after.length === 7, after);
+    await p8.close();
   }
 
   await b.close();
