@@ -1,0 +1,309 @@
+/* =====================================================================
+   Daily Log design tokens
+   ---------------------------------------------------------------------
+   Every colour, font, size, space, radius, shadow and motion value lives
+   here. Components only ever use var(--token).
+
+   How it fits together
+     <html data-theme="forest|volcano|himalaya" data-mode="light|dark|device">
+
+     1. :root                 base scale (space, radius, type, motion)
+     2. [data-theme="…"]      each theme's palette, light (--l-*) and dark
+                              (--d-*) side by side, so one place to edit
+     3. mode mapping          picks --l-* or --d-* into the role names
+                              (--bg, --surface, --text, --accent …).
+                              "device" follows prefers-color-scheme.
+
+   To change a colour: edit the --l-… or --d-… line in the theme block.
+   ===================================================================== */
+
+/* ---------- Fonts (local files, so they work offline in the APK) ---------- */
+@font-face { font-family: "Manrope"; src: url("fonts/manrope.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/plus-jakarta-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+
+/* =====================================================================
+   1. Base scale
+   ===================================================================== */
+:root {
+  /* Type */
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: 12px;     /* captions, tab labels, badges */
+  --fs-sm: 14px;     /* secondary text, chips */
+  --fs-md: 16px;     /* body, buttons, inputs (16 stops iOS zoom) */
+  --fs-lg: 18px;     /* card titles */
+  --fs-xl: 22px;     /* section / sheet titles */
+  --fs-2xl: 30px;    /* page titles */
+  --fs-hero: 56px;   /* the big number, e.g. 1,250 ml */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --lh-tight: 1.1;
+  --lh-snug: 1.3;
+  --lh-body: 1.45;
+  --ls-tight: -0.02em;
+  --ls-hero: -0.035em;
+
+  /* Spacing scale: the only allowed gaps, paddings and margins */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Radius */
+  --r-sm: 10px;      /* small controls, tiles' icon box */
+  --r-md: 14px;      /* inputs, list rows, tiles */
+  --r-lg: 20px;      /* cards */
+  --r-xl: 28px;      /* sheets, tab bar */
+  --r-pill: 999px;   /* chips, pills, switches */
+
+  /* Sizes */
+  --tap: 44px;       /* minimum tap target */
+  --ctl-h: 48px;     /* buttons and inputs */
+  --ctl-h-sm: 36px;  /* small chips (still padded to 44px tap area) */
+  --icon-sm: 18px;
+  --icon-md: 22px;
+  --icon-lg: 28px;
+  --tabbar-h: 64px;
+  --fab: 52px;
+  --line-w: 1px;
+  --focus-w: 3px;
+  --page-max: 560px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+
+  /* Layers */
+  --z-tabbar: 30;
+  --z-toast: 40;
+  --z-sheet: 50;
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-med: 220ms;
+  --dur-slow: 380ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-scale: 0.97;
+  --motion: 1;       /* 0 under reduced motion: multiply every movement by this */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0; --press-scale: 1; --ease-spring: var(--ease-out); }
+}
+
+/* =====================================================================
+   2. Theme palettes. --l-* = light, --d-* = dark.
+   Every theme fills every role.
+   ===================================================================== */
+
+/* ---------- Forest: forest green on warm paper ---------- */
+:root, [data-theme="forest"] {
+  --l-bg: #f2f0e6;          --d-bg: #121811;
+  --l-surface: #fdfcf6;     --d-surface: #1c241a;
+  --l-surface-2: #e9e7da;   --d-surface-2: #283226;
+  --l-surface-press: #e0dece; --d-surface-press: #323d2f;
+  --l-text: #24301f;        --d-text: #eef0e4;
+  --l-text-2: #56634d;      --d-text-2: #b3bea6;
+  --l-text-3: #7d8873;      --d-text-3: #838e78;
+  --l-accent: #40513b;      --d-accent: #a6c793;
+  --l-on-accent: #fdfcf6;   --d-on-accent: #16200f;
+  --l-accent-press: #33422f; --d-accent-press: #93b880;
+  --l-accent-soft: #e1e8d4; --d-accent-soft: #2b3a27;
+  --l-line: #dcd9cb;        --d-line: #313c2e;
+  --l-good: #3f7f46;        --d-good: #8fc48f;
+  --l-warn: #a8551d;        --d-warn: #e5a066;
+  --l-bad: #a8392f;         --d-bad: #ec8577;
+  --l-water: #3f7891;       --d-water: #8cc3da;
+  --l-water-soft: #dce9ee;  --d-water-soft: #1d3440;
+  --l-overlay: rgba(20, 26, 18, 0.42); --d-overlay: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Volcano: ember orange on warm stone ---------- */
+[data-theme="volcano"] {
+  --l-bg: #f6eee7;          --d-bg: #150d0a;
+  --l-surface: #fffaf5;     --d-surface: #21150f;
+  --l-surface-2: #f0e3d8;   --d-surface-2: #2e1f17;
+  --l-surface-press: #e8d7c9; --d-surface-press: #3a281e;
+  --l-text: #2a1a12;        --d-text: #ffeadb;
+  --l-text-2: #6b4a38;      --d-text-2: #d9b8a0;
+  --l-text-3: #977b6b;      --d-text-3: #9c7f6d;
+  --l-accent: #c24d12;      --d-accent: #ff7a2f;
+  --l-on-accent: #fffaf5;   --d-on-accent: #1f120c;
+  --l-accent-press: #a8410e; --d-accent-press: #e8641a;
+  --l-accent-soft: #fbe0cf; --d-accent-soft: #3f2316;
+  --l-line: #e9d9cc;        --d-line: #3b2a20;
+  --l-good: #3d7a47;        --d-good: #8fd19e;
+  --l-warn: #a86a12;        --d-warn: #ffb347;
+  --l-bad: #b3362b;         --d-bad: #ff7f6e;
+  --l-water: #2d7aa0;       --d-water: #6cc3ef;
+  --l-water-soft: #dcebf2;  --d-water-soft: #15313e;
+  --l-overlay: rgba(31, 18, 12, 0.42); --d-overlay: rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- Himalaya: mountain blue on cold snow ---------- */
+[data-theme="himalaya"] {
+  --l-bg: #edf0f3;          --d-bg: #0e141c;
+  --l-surface: #ffffff;     --d-surface: #17202b;
+  --l-surface-2: #e2e7ed;   --d-surface-2: #212c39;
+  --l-surface-press: #d5dce5; --d-surface-press: #2b3847;
+  --l-text: #1b2633;        --d-text: #e8eef5;
+  --l-text-2: #4b5a6b;      --d-text-2: #a8b6c5;
+  --l-text-3: #7a8796;      --d-text-3: #76848f;
+  --l-accent: #2f5f8a;      --d-accent: #8fbbe1;
+  --l-on-accent: #ffffff;   --d-on-accent: #0e1a26;
+  --l-accent-press: #254d71; --d-accent-press: #7aa8d0;
+  --l-accent-soft: #dae5f0; --d-accent-soft: #1f3347;
+  --l-line: #d6dde5;        --d-line: #2a3646;
+  --l-good: #4a7a41;        --d-good: #8fc884;
+  --l-warn: #a8621c;        --d-warn: #e7a866;
+  --l-bad: #b23b3b;         --d-bad: #f08a8a;
+  --l-water: #17809c;       --d-water: #6fd0e6;
+  --l-water-soft: #d6ecf1;  --d-water-soft: #123440;
+  --l-overlay: rgba(14, 22, 32, 0.42); --d-overlay: rgba(0, 0, 0, 0.6);
+}
+
+/* Category colours (dots on chips and rows). Shared by all themes,
+   one value for light, one for dark. */
+:root {
+  --l-cat-water: var(--l-water); --d-cat-water: var(--d-water);
+  --l-cat-food: #b7791f;    --d-cat-food: #e9b25c;
+  --l-cat-meds: #8a4fb0;    --d-cat-meds: #c59be0;
+  --l-cat-move: #2f8a5b;    --d-cat-move: #7fd2a4;
+  --l-cat-sleep: #4f5fb8;   --d-cat-sleep: #a2adf0;
+  --l-cat-mood: #c0507a;    --d-cat-mood: #ef9cbc;
+  --l-cat-body: #8a6a4a;    --d-cat-body: #d2b18f;
+
+  /* Soft status backgrounds (alert cards, status chips) */
+  --l-good-soft: #e2efdf;   --d-good-soft: #1d3320;
+  --l-warn-soft: #f7e8d3;   --d-warn-soft: #3a2a14;
+  --l-bad-soft: #f6dfdb;    --d-bad-soft: #3d1c19;
+
+  /* Soft shadows. Dark mode needs deeper, darker ones to read at all. */
+  --l-sh-1: 0 1px 2px rgba(20, 24, 18, 0.05), 0 2px 8px rgba(20, 24, 18, 0.05);
+  --d-sh-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --l-sh-2: 0 4px 12px rgba(20, 24, 18, 0.08), 0 12px 32px rgba(20, 24, 18, 0.1);
+  --d-sh-2: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* =====================================================================
+   3. Mode mapping: role name -> light or dark value.
+   Written once for all themes.
+   ===================================================================== */
+:root, [data-mode="light"] {
+  color-scheme: light;
+  --bg: var(--l-bg);
+  --surface: var(--l-surface);
+  --surface-2: var(--l-surface-2);
+  --surface-press: var(--l-surface-press);
+  --text: var(--l-text);
+  --text-2: var(--l-text-2);
+  --text-3: var(--l-text-3);
+  --accent: var(--l-accent);
+  --on-accent: var(--l-on-accent);
+  --accent-press: var(--l-accent-press);
+  --accent-soft: var(--l-accent-soft);
+  --line: var(--l-line);
+  --good: var(--l-good);
+  --warn: var(--l-warn);
+  --bad: var(--l-bad);
+  --water: var(--l-water);
+  --water-soft: var(--l-water-soft);
+  --overlay: var(--l-overlay);
+  --good-soft: var(--l-good-soft);
+  --warn-soft: var(--l-warn-soft);
+  --bad-soft: var(--l-bad-soft);
+  --cat-water: var(--l-cat-water);
+  --cat-food: var(--l-cat-food);
+  --cat-meds: var(--l-cat-meds);
+  --cat-move: var(--l-cat-move);
+  --cat-sleep: var(--l-cat-sleep);
+  --cat-mood: var(--l-cat-mood);
+  --cat-body: var(--l-cat-body);
+  --sh-1: var(--l-sh-1);
+  --sh-2: var(--l-sh-2);
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: var(--d-bg);
+  --surface: var(--d-surface);
+  --surface-2: var(--d-surface-2);
+  --surface-press: var(--d-surface-press);
+  --text: var(--d-text);
+  --text-2: var(--d-text-2);
+  --text-3: var(--d-text-3);
+  --accent: var(--d-accent);
+  --on-accent: var(--d-on-accent);
+  --accent-press: var(--d-accent-press);
+  --accent-soft: var(--d-accent-soft);
+  --line: var(--d-line);
+  --good: var(--d-good);
+  --warn: var(--d-warn);
+  --bad: var(--d-bad);
+  --water: var(--d-water);
+  --water-soft: var(--d-water-soft);
+  --overlay: var(--d-overlay);
+  --good-soft: var(--d-good-soft);
+  --warn-soft: var(--d-warn-soft);
+  --bad-soft: var(--d-bad-soft);
+  --cat-water: var(--d-cat-water);
+  --cat-food: var(--d-cat-food);
+  --cat-meds: var(--d-cat-meds);
+  --cat-move: var(--d-cat-move);
+  --cat-sleep: var(--d-cat-sleep);
+  --cat-mood: var(--d-cat-mood);
+  --cat-body: var(--d-cat-body);
+  --sh-1: var(--d-sh-1);
+  --sh-2: var(--d-sh-2);
+}
+
+/* "device" = follow the phone. Light is the default above; switch to dark
+   when the phone asks for it. Same list as [data-mode="dark"]. */
+@media (prefers-color-scheme: dark) {
+  [data-mode="device"] {
+    color-scheme: dark;
+    --bg: var(--d-bg);
+    --surface: var(--d-surface);
+    --surface-2: var(--d-surface-2);
+    --surface-press: var(--d-surface-press);
+    --text: var(--d-text);
+    --text-2: var(--d-text-2);
+    --text-3: var(--d-text-3);
+    --accent: var(--d-accent);
+    --on-accent: var(--d-on-accent);
+    --accent-press: var(--d-accent-press);
+    --accent-soft: var(--d-accent-soft);
+    --line: var(--d-line);
+    --good: var(--d-good);
+    --warn: var(--d-warn);
+    --bad: var(--d-bad);
+    --water: var(--d-water);
+    --water-soft: var(--d-water-soft);
+    --overlay: var(--d-overlay);
+  --good-soft: var(--d-good-soft);
+  --warn-soft: var(--d-warn-soft);
+  --bad-soft: var(--d-bad-soft);
+    --cat-water: var(--d-cat-water);
+    --cat-food: var(--d-cat-food);
+    --cat-meds: var(--d-cat-meds);
+    --cat-move: var(--d-cat-move);
+    --cat-sleep: var(--d-cat-sleep);
+    --cat-mood: var(--d-cat-mood);
+    --cat-body: var(--d-cat-body);
+    --sh-1: var(--d-sh-1);
+    --sh-2: var(--d-sh-2);
+  }
+}
+
+/* Derived roles: built from the roles above, so they follow theme and mode.
+   Put data-theme and data-mode on the same element (normally <html>). */
+:root, [data-theme], [data-mode] {
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 calc(var(--focus-w) + 2px) var(--accent);
+}
