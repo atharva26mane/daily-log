@@ -72,5 +72,22 @@ const snap = (pg, name) => pg.screenshot({ path: path.join(OUT, name + '.jpg'), 
     await pg.evaluate(() => document.querySelector('#ts-bar .ts-save').click()); await pg.waitForTimeout(700);
     await snap(pg, 'signal-tips'); await pg.context().close();
   });
+  // The AI screen mockup (ai-mockup.html): empty screen, typing, and each result card.
+  const MOCK = 'file://' + path.resolve(__dirname, '../ai-mockup.html');
+  const openMock = async () => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const pg = await ctx.newPage(); await pg.clock.setFixedTime(new Date(2026, 11, 12, 9, 5));
+    await pg.goto(MOCK); await pg.waitForTimeout(1800); return pg;
+  };
+  await shot('mock-empty', async () => { const pg = await openMock(); await snap(pg, 'mock-0-empty'); await pg.context().close(); });
+  await shot('mock-typing', async () => { const pg = await openMock(); await pg.click('#ta'); await pg.keyboard.type('Drank 500 ml and had poha'); await pg.waitForTimeout(500); await snap(pg, 'mock-0-typing'); await pg.context().close(); });
+  for (const [i, k] of ['water', 'food', 'todo', 'rem', 'med', 'plan', 'multi', 'chart'].entries()) {
+    await shot('mock-' + k, async () => {
+      const pg = await openMock(); await pg.evaluate(k => run(k), k); await pg.waitForTimeout(4200);
+      await snap(pg, 'mock-' + (i + 1) + '-' + k);
+      if (k === 'food' || k === 'multi') { await pg.evaluate(() => { const b = document.querySelector('[data-save],[data-multi]'); b && b.click(); }); await pg.waitForTimeout(1500); await snap(pg, 'mock-' + (i + 1) + '-' + k + '-saved'); }
+      await pg.context().close();
+    });
+  }
   await b.close();
 })();
