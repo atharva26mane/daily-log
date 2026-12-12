@@ -206,11 +206,14 @@ const CONTRAST = `(sel) => { const el = document.querySelector(sel); if (!el) re
   {
     const pg = await open(b, 'forest', { autoWater: true }); await openChat(pg);
     const before = await pg.evaluate(() => getDayEntries(activeDateKey).filter(e => e.cat === 'water').length);
-    await send(pg, 'water 250'); await pg.waitForTimeout(1300);
-    const w = await pg.evaluate(() => ({ glass: !!document.querySelector('#chat-log .prop.cat-water .v3-glass, #chat-log .prop .v3-glass'), ring: !!document.querySelector('#chat-log .v3-ring'), st: chatHistory[chatHistory.length - 1].proposals[0].status, n: getDayEntries(activeDateKey).filter(e => e.cat === 'water').length, undo: !!document.querySelector('#chat-log .v3-undo'), words: document.querySelectorAll('#chat-log .bubble.ai .v3-w').length }));
+    await send(pg, 'water 250');
+    const words = await pg.evaluate(() => document.querySelectorAll('#chat-log .bubble.ai .v3-w').length);
+    await pg.waitForTimeout(1300);
+    const w = await pg.evaluate(() => ({ glass: !!document.querySelector('#chat-log .prop.cat-water .v3-glass, #chat-log .prop .v3-glass'), ring: !!document.querySelector('#chat-log .v3-ring'), st: chatHistory[chatHistory.length - 1].proposals[0].status, n: getDayEntries(activeDateKey).filter(e => e.cat === 'water').length, undo: !!document.querySelector('#chat-log .v3-undo'), said: (document.querySelector('#chat-log .v3-autotext') || {}).textContent }));
     ok(w.glass && w.ring, 'water card shows a glass and a ring', JSON.stringify(w));
     ok(w.st === 'added' && w.n === before + 1 && w.undo, 'water is saved by itself, with Undo on the card', JSON.stringify(w));
-    ok(w.words > 0, 'the AI reply fades in word by word', JSON.stringify(w));
+    ok(words > 0, 'the AI reply fades in word by word', String(words));
+    ok(w.said === 'Saved 250 ml of water.', 'after saving by itself the reply says so', JSON.stringify(w));
     const ub = await pg.$eval('#chat-log .v3-undo', e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
     ok(ub[0] >= 44 && ub[1] >= 44, 'the Undo button is at least 44 px', ub.join('x'));
     await pg.click('#chat-log .v3-undo'); await pg.waitForTimeout(300);
