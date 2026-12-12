@@ -1787,6 +1787,8 @@
   <link rel="stylesheet" href="design/components.css" />
   <script src="design/icons.js"></script>
   <script src="design/components.js"></script>
+  <link rel="stylesheet" href="design/faces/mood-shape.css" />
+  <script src="design/faces/mood-shape.js"></script>
   <script>
     // Theme and light / dark for the kit: the theme follows the app's theme (daily_log_theme_v1), the mode is the kit's own
     // saved choice (daily_log_ds_v1). Light until someone picks dark, because only Home is on the kit so far.
@@ -2900,7 +2902,7 @@
     var el = $('hx-morning'), line = '';
     try { line = typeof window.welcomeSummaryLine === 'function' ? window.welcomeSummaryLine() || '' : ''; } catch (e) { line = ''; }
     fill(el, line ? ic('moon') + '<span>' + esc(line) + '</span>' : ''); el.hidden = !line;
-    var wc = $('hx-welcome-card'); if (wc) { var want = false; try { want = typeof window.welcomeCardShouldShow === 'function' && !!window.welcomeCardShouldShow(); } catch (e) {} wc.dataset.want = want ? '1' : ''; wc.hidden = !want || !wc.firstChild; }
+    var wc = $('hx-welcome-card'); if (wc) { var want = false; try { want = typeof window.welcomeCardShouldShow === 'function' && !!window.welcomeCardShouldShow(); } catch (e) {} wc.dataset.want = want ? '1' : ''; if (want && !wc.firstChild && window.__welcomeUI) wc.innerHTML = window.__welcomeUI.cardHtml(); if (!want) wc.innerHTML = ''; wc.hidden = !want || !wc.firstChild; }
   }
   // Check-in: the swipe cards open over Home at their times. While one is open here, this card brings it back.
   function drawCheckin() {
@@ -11673,6 +11675,197 @@
   window.welcomeSummaryLine = summaryLine; window.welcomeRecord = record; window.welcomeMessage = message; window.welcomeMessageAsync = messageAsync;
 })();
 </script>
+<style id="welcome-ui-css">
+  /* Morning welcome, Part B: full-screen welcome built from the design kit (design/RULES.md). Tokens only. */
+  .mw { position: fixed; inset: 0; z-index: calc(var(--z-sheet) + 10); background: var(--bg); color: var(--text); font-family: var(--font); display: flex; flex-direction: column; padding: calc(var(--sp-3) + var(--safe-top)) var(--sp-4) calc(var(--sp-6) + var(--safe-bottom)); overflow-y: auto; }
+  .mw[hidden] { display: none; }
+  .mw.overlay, .mw.overlay.open { display: flex; align-items: stretch; justify-content: flex-start; background: var(--bg); animation: none; }
+  .mw.overlay[hidden] { display: none; }
+  .mw-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--tap); }
+  .mw-dots { display: flex; gap: var(--sp-2); }
+  .mw-dots i { width: var(--sp-2); height: var(--sp-2); border-radius: var(--r-pill); background: var(--line); transition: width var(--dur-med) var(--ease-out), background var(--dur-med) var(--ease-out); }
+  .mw-dots i.on { width: var(--sp-6); background: var(--accent); }
+  .mw-body { flex: 1; display: flex; flex-direction: column; max-width: var(--page-max); width: 100%; margin: 0 auto; }
+  .mw-step { display: none; flex: 1; flex-direction: column; gap: var(--sp-5); padding-top: var(--sp-6); }
+  .mw-step.on { display: flex; animation: mw-in var(--dur-slow) var(--ease-out) both; }
+  .mw-step.on.back { animation-name: mw-in-back; }
+  @keyframes mw-in { from { opacity: 0; transform: translateX(var(--sp-6)); } to { opacity: 1; transform: none; } }
+  @keyframes mw-in-back { from { opacity: 0; transform: translateX(calc(var(--sp-6) * -1)); } to { opacity: 1; transform: none; } }
+  .mw-art { width: min(200px, 52vw); aspect-ratio: 1; margin: var(--sp-4) auto 0; color: var(--warn); }
+  .mw-art .ds-icon { width: 100%; height: 100%; }
+  .mw-hi { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); }
+  .mw-msg { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-medium); line-height: var(--lh-snug); color: var(--text-2); }
+  .mw-q { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); text-align: center; }
+  .mw-grow { flex: 1; }
+  .mw-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .mw .ds-input { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .mw-times { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+  .mw-hours { margin: 0; padding: var(--sp-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 var(--line-w) var(--card-edge); display: flex; align-items: baseline; gap: var(--sp-2); }
+  .mw-hours b { font-size: var(--fs-hero); font-weight: var(--fw-heavy); letter-spacing: var(--ls-hero); line-height: 1; }
+  .mw-hours span { color: var(--text-2); font-size: var(--fs-sm); }
+  .mw-err { margin: 0; color: var(--bad); font-size: var(--fs-sm); min-height: 1.2em; }
+  .mw-done { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-4); text-align: center; }
+  .mw-done.on { display: flex; animation: mw-pop var(--dur-slow) var(--ease-spring) both; }
+  .mw-done .ds-badge-ic { width: calc(var(--tap) * 2); height: calc(var(--tap) * 2); --ic-c: var(--good); }
+  .mw-done .ds-badge-ic .ds-icon { width: 50%; height: 50%; }
+  @keyframes mw-pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes mw-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mw-in-back { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mw-pop { from { opacity: 0; } to { opacity: 1; } }
+    .mw-dots i { transition: none; }
+  }
+  body.mw-open { overflow: hidden; }
+</style>
+<div id="mw" class="mw overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mw-h1">
+  <div class="mw-top">
+    <div class="mw-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <button type="button" class="ds-btn ds-btn--ghost" id="mw-skip">Skip</button>
+  </div>
+  <div class="mw-body">
+    <section class="mw-step on" data-step="1">
+      <div class="mw-art" id="mw-sun"></div>
+      <h1 class="mw-hi" id="mw-h1">Good morning</h1>
+      <p class="mw-msg" id="mw-msg"></p>
+      <div class="mw-grow"></div>
+      <div class="mw-actions"><button type="button" class="ds-btn ds-btn--primary ds-btn--block" data-mw-go="2">Continue</button></div>
+    </section>
+    <section class="mw-step" data-step="2" aria-labelledby="mw-h2">
+      <h2 class="mw-q" id="mw-h2">How did you sleep?</h2>
+      <div id="mw-mood"></div>
+      <div class="mw-grow"></div>
+      <div class="mw-actions">
+        <button type="button" class="ds-btn ds-btn--primary ds-btn--block" data-mw-go="3">Next</button>
+        <button type="button" class="ds-btn ds-btn--ghost ds-btn--block" data-mw-go="1" id="mw-back2">Back</button>
+      </div>
+    </section>
+    <section class="mw-step" data-step="3" aria-labelledby="mw-h3">
+      <h2 class="mw-q" id="mw-h3">Your night</h2>
+      <div class="mw-times">
+        <label class="ds-field"><span class="ds-label">Bedtime</span><input class="ds-input" type="time" id="mw-bed" /></label>
+        <label class="ds-field"><span class="ds-label">Wake time</span><input class="ds-input" type="time" id="mw-wake" /></label>
+      </div>
+      <p class="mw-hours" aria-live="polite"><b id="mw-hrs">8h</b><span>of sleep</span></p>
+      <p class="mw-err" id="mw-err" role="alert"></p>
+      <div class="mw-grow"></div>
+      <div class="mw-actions">
+        <button type="button" class="ds-btn ds-btn--primary ds-btn--block" id="mw-save">Save</button>
+        <button type="button" class="ds-btn ds-btn--ghost ds-btn--block" data-mw-go="2">Back</button>
+      </div>
+    </section>
+    <section class="mw-done" aria-live="polite">
+      <span class="ds-badge-ic" id="mw-done-ic"></span>
+      <h2 class="mw-hi" id="mw-done-t">Saved</h2>
+      <p class="mw-msg" id="mw-done-s"></p>
+    </section>
+  </div>
+</div>
+<script id="welcome-ui">
+/* Morning welcome, Part B: the screen. Uses the Part A functions (window.__welcome) and the approved mood shape
+   (design/faces/mood-shape.js, DS.moodPicker).
+   - Full screen when welcomeShouldShow() (first open after 4 AM, until noon, not answered or skipped).
+   - From noon, Home shows a small "Log last night's sleep" card (welcomeCardShouldShow()) that opens this at step 2.
+   - It never stacks on the check-in cards: it waits while they are open, and has class "overlay open" while shown so
+     the check-in waits for it.
+   - Browser automation (navigator.webdriver) does not get the automatic pop-up, so other test suites are not covered by it;
+     tests/welcome-ui-tests.js turns it on with localStorage dl_welcome_test = '1'. Opening it by hand always works. */
+(function () {
+  var W = window.__welcome, root = document.getElementById('mw'); if (!W || !root || !window.DS) return;
+  if (root.parentNode !== document.body) document.body.appendChild(root); // full screen: never inside a moved or clipped container
+  var $ = function (id) { return document.getElementById(id); };
+  var step = 1, picker = null, quality = 3, opening = false, startStep = 1;
+  var core = W.core;
+  function name() { try { return (SETTINGS.name || '').trim(); } catch (e) { return ''; } }
+  function hello() {
+    var h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return g + (name() ? ', ' + name() : '');
+  }
+  function dots() { Array.prototype.forEach.call(root.querySelectorAll('.mw-dots i'), function (d, i) { d.classList.toggle('on', i === step - 1); }); }
+  function go(n, quiet) {
+    var back = n < step; step = n;
+    Array.prototype.forEach.call(root.querySelectorAll('.mw-step'), function (s) { var on = +s.dataset.step === n; s.classList.toggle('on', on); s.classList.toggle('back', on && back); });
+    dots(); if (!quiet) DS.haptic('tap');
+    if (n === 3) hours();
+  }
+  function hours() {
+    var h = core.hoursBetween($('mw-bed').value, $('mw-wake').value);
+    $('mw-hrs').textContent = h ? core.fmtHours(h) : '–'; $('mw-err').textContent = '';
+  }
+  function blocked() {
+    if (document.body.classList.contains('ck-open')) return true;
+    var g = $('auth-gate'); if (g && getComputedStyle(g).display !== 'none' && g.offsetParent !== null) return true;
+    try { if (!SETTINGS.onboarded) return true; } catch (e) { return true; }
+    return false;
+  }
+  function open(at) {
+    if (!root.hidden || opening) return;
+    opening = true;
+    try { openNow(at); } finally { opening = false; }
+  }
+  function openNow(at) {
+    var d = W.defaults() || {};
+    $('mw-bed').value = d.bed || '22:30'; $('mw-wake').value = d.wake || '06:30';
+    quality = d.quality || 3;
+    if (!picker) picker = DS.moodPicker($('mw-mood'), { value: quality, labels: ['Very bad', 'Bad', 'Okay', 'Good', 'Great'], ariaLabel: 'How did you sleep', onChange: function (v) { quality = v; } });
+    else picker.set(quality);
+    var msg = W.message(), hi = hello();
+    if (/^good (morning|afternoon|evening)/i.test(msg)) hi = name() ? 'Hi, ' + name() : 'Hello';
+    $('mw-h1').textContent = hi;
+    $('mw-sun').innerHTML = DS.icon('sun', { fill: true });
+    $('mw-msg').textContent = msg;
+    W.messageAsync().then(function (t) { if (t && step === 1) $('mw-msg').textContent = t; }).catch(function () {});
+    root.querySelector('.mw-done').classList.remove('on');
+    startStep = at || 1;
+    $('mw-back2').hidden = startStep === 2;
+    root.hidden = false; root.classList.add('open'); document.body.classList.add('mw-open');
+    go(startStep, true);
+  }
+  function close() {
+    root.hidden = true; root.classList.remove('open'); document.body.classList.remove('mw-open');
+    try { renderMain(); } catch (e) {}
+    setTimeout(function () { try { window.__checkin && window.__checkin.auto(); } catch (e) {} }, 400);
+  }
+  function save() {
+    var r = W.save({ bed: $('mw-bed').value, wake: $('mw-wake').value, quality: picker ? picker.value() : quality });
+    if (!r || !r.ok) { $('mw-err').textContent = (r && r.err) || 'Could not save'; DS.haptic('warn'); return; }
+    Array.prototype.forEach.call(root.querySelectorAll('.mw-step'), function (s) { s.classList.remove('on'); });
+    $('mw-done-ic').innerHTML = DS.icon('check', { fill: true });
+    $('mw-done-t').textContent = 'Saved';
+    $('mw-done-s').textContent = W.summaryLine() || '';
+    var dn = root.querySelector('.mw-done'); dn.classList.add('on'); if (DS.pop) DS.pop($('mw-done-ic'));
+    DS.haptic('success');
+    setTimeout(close, 1100);
+  }
+  function auto() {
+    try {
+      if (navigator.webdriver && localStorage.getItem('dl_welcome_test') !== '1') return;
+      if (!root.hidden || blocked()) return;
+      if (typeof viewingPastDay !== 'undefined' && viewingPastDay) return;
+      if (W.shouldShow()) open(1);
+    } catch (e) {}
+  }
+  root.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-mw-go]'); if (g) { go(+g.getAttribute('data-mw-go')); return; }
+  });
+  $('mw-skip').addEventListener('click', function () { W.skip(); DS.haptic('tap'); close(); });
+  $('mw-save').addEventListener('click', save);
+  $('mw-bed').addEventListener('input', hours); $('mw-wake').addEventListener('input', hours);
+  root.addEventListener('keydown', function (e) { if (e.key === 'Escape') { W.skip(); close(); } });
+  document.addEventListener('click', function (e) { var c = e.target.closest('[data-wl="card"]'); if (c) { DS.haptic('tap'); open(2); } });
+
+  window.__welcomeUI = {
+    open: open, close: close, auto: auto, step: function () { return step; },
+    cardHtml: function () {
+      return '<button type="button" class="ds-row-card" data-wl="card"><span class="ds-badge-ic" style="--ic-c: var(--cat-sleep)">' + DS.icon('moon') +
+        '</span><span class="ds-row-main"><span class="ds-row-title">Log last night\'s sleep</span><span class="ds-row-sub">Two quick taps. It keeps your water plan right.</span></span><span class="ds-row-end">' + DS.icon('caret-right', { size: 'sm' }) + '</span></button>';
+    }
+  };
+  setTimeout(auto, 700);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(auto, 300); });
+  setInterval(auto, 60000);
+})();
+</script>
+
 <script id="wp2-ui">
 /* Dynamic water plan (WP2): Home plan card, Body Signals card, morning check-in, Settings switch, reminders.
    Reads the diary and settings; adds only SETTINGS.wp2 (switch, signals, check-in answers). Signals are NOT diary entries. */

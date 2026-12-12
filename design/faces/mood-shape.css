@@ -1,7 +1,8 @@
 /* Mood shape and picker. Tokens only. */
 .ds-mood { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); width: 100%; }
 .ds-mood-art { width: min(240px, 64vw); aspect-ratio: 1; }
-.ds-mood-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ds-mood-svg { width: 100%; height: 100%; display: block; overflow: visible; fill: none; stroke: none; stroke-width: 0; flex-shrink: 1; }
+.ds-mood-body { stroke: none; } /* the app has a global svg stroke rule; the shape has no outline */
 .ds-mood-face path, .ds-mood-face ellipse { transition: opacity var(--dur-fast) var(--ease-out); }
 .ds-mood-label { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); color: var(--text); text-align: center; min-height: 1.3em; }
 .ds-mood-range { --p: 0.5; width: 100%; display: flex; flex-direction: column; gap: var(--sp-2); }
