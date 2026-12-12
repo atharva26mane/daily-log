@@ -11291,7 +11291,7 @@
    - A skip writes no diary entry (it would only be an empty line in the log). It is kept, with the show-once mark and the
      message history, in SETTINGS.welcome, which syncs with the other settings:
        SETTINGS.welcome = { days: { 'YYYY-MM-DD': { s: 'done' | 'skip', at } }, hist: [{ k: day, i: line }], msg: { k, text, i, ai } }
-   Functions for the screen (also on window): welcomeShouldShow(), welcomeDefaults(), welcomeSave({ bed, wake, quality }),
+   Functions for the screen (also on window): welcomeShouldShow(), welcomeCardShouldShow(), welcomeDefaults(), welcomeSave({ bed, wake, quality }),
    welcomeSkip(), welcomeSummaryLine(), welcomeRecord(day), welcomeMessage(), welcomeMessageAsync(). */
 (function () {
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -11463,13 +11463,17 @@
   function usual() { var p = SETTINGS.profile || {}; return { wake: normT(p.wake) || '06:30', bed: normT(p.bed) || '22:30' }; }
 
   // ---------- the functions the screen calls ----------
-  // Opens once per day: the first time the app is opened after the 4 AM rollover, until it is answered or skipped.
-  function shouldShow() {
+  // Not answered or skipped yet today (4 AM day). Also counts as answered when the answer came from another phone by sync.
+  function open_() {
     var key = getTodayKey(), d = (Wr().days || {})[key];
     if (d && (d.s === 'done' || d.s === 'skip')) return false;
-    if (sleepEntry(key)) return false; // answered on another phone and synced here
-    return true;
+    return !sleepEntry(key);
   }
+  var FULL_UNTIL = 12 * 60; // the full-screen welcome is a morning thing: from the 4 AM rollover until 12:00 noon
+  // Full screen: the first time the app is opened after the 4 AM rollover, until answered or skipped, and only before noon.
+  function shouldShow() { var n = nowDayMin(); return n < FULL_UNTIL && open_(); }
+  // Small Home card "Log last night's sleep": from noon until the next 4 AM rollover, while still not answered or skipped.
+  function cardShouldShow() { var n = nowDayMin(); return n >= FULL_UNTIL && open_(); }
   function defaults() {
     var key = getTodayKey(), today = record(key);
     if (today && !today.skipped) return { bed: today.bed, wake: today.wake, hours: today.hours, quality: today.quality, src: { bed: 'today', wake: 'today' } };
@@ -11560,12 +11564,12 @@
   }
 
   var api = {
-    shouldShow: shouldShow, defaults: defaults, save: save, skip: skip, summaryLine: summaryLine, record: record,
+    shouldShow: shouldShow, cardShouldShow: cardShouldShow, defaults: defaults, save: save, skip: skip, summaryLine: summaryLine, record: record,
     message: message, messageAsync: messageAsync, planWake: planWake,
     core: { hoursBetween: hoursBetween, fmtHours: fmtHours, summaryOf: summaryOf, pickDefaults: pickDefaults, pickLine: pickLine, cleanAiLine: cleanAiLine, keyDays: keyDays, LINES: LINES, NO_REPEAT_DAYS: NO_REPEAT_DAYS }
   };
   window.__welcome = api;
-  window.welcomeShouldShow = shouldShow; window.welcomeDefaults = defaults; window.welcomeSave = save; window.welcomeSkip = skip;
+  window.welcomeShouldShow = shouldShow; window.welcomeCardShouldShow = cardShouldShow; window.welcomeDefaults = defaults; window.welcomeSave = save; window.welcomeSkip = skip;
   window.welcomeSummaryLine = summaryLine; window.welcomeRecord = record; window.welcomeMessage = message; window.welcomeMessageAsync = messageAsync;
 })();
 </script>
@@ -12151,7 +12155,7 @@
   function cards(slot) {
     var m = meals(), C = [];
     if (slot === 'wake') {
-      C.push({ id: 'sleep', t: 'faces', ic: I.moon, eb: 'Sleep', q: 'How did you sleep?', sub: 'Poor sleep makes you thirstier, so the plan adds a little water.' });
+      if (!welcomeSleep()) C.push({ id: 'sleep', t: 'faces', ic: I.moon, eb: 'Sleep', q: 'How did you sleep?', sub: 'Poor sleep makes you thirstier, so the plan adds a little water.' }); // answered in the morning welcome: not asked twice
       C.push({ id: 'recovery', t: 'battery', ic: I.bolt, eb: 'Recovery', q: 'How recovered do you feel?', sub: 'Tap the battery to match your energy.' });
       C.push({ id: 'wakeups', t: 'stepper', ic: I.eye, eb: 'Night', q: 'How many times did you wake up?', sub: 'Count the times you got up or lay awake.' });
       C.push({ id: 'urine', t: 'swatch', ic: I.drop, eb: 'Urine colour', q: 'What colour was your first pee?', sub: 'The easiest sign of how much water you need.' });
@@ -12171,6 +12175,8 @@
     }
     return C;
   }
+  // today's answered morning welcome (a skipped one does not count, the card then still asks)
+  function welcomeSleep() { try { var r = window.__welcome && window.__welcome.record(getTodayKey()); return r && !r.skipped ? r : null; } catch (e) { return null; } }
   function eaten(meal) {
     var a = day()[meal === 'dinner' ? 'sleep' : meal === 'breakfast' ? 'lunch' : 'dinner'];
     if (a && a['food_' + meal]) return true;
@@ -12273,6 +12279,8 @@
     try {
       if (slot === 'wake') {
         var ci = {};
+        var ws = a.sleep == null ? welcomeSleep() : null;
+        if (ws && ws.quality) a.sleep = 5 - ws.quality; // welcome quality 5 (great) .. 1 (bad) = face 0 .. 4, so the plan still hears about poor sleep
         if (a.sleep != null) ci.sleep = a.sleep <= 1 ? 0 : a.sleep === 2 ? 1 : 2;
         if (a.urine != null) ci.urine = URINE_TO_PLAN[a.urine];
         if (a.thirst != null) ci.thirst = a.thirst;
