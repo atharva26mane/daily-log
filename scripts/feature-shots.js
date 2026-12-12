@@ -81,6 +81,7 @@ const snap = (pg, name) => pg.screenshot({ path: path.join(OUT, name + '.jpg'), 
   };
   await shot('mock-empty', async () => { const pg = await openMock(); await snap(pg, 'mock-0-empty'); await pg.context().close(); });
   await shot('mock-typing', async () => { const pg = await openMock(); await pg.click('#ta'); await pg.keyboard.type('Drank 500 ml and had poha'); await pg.waitForTimeout(500); await snap(pg, 'mock-0-typing'); await pg.context().close(); });
+  await shot('mock-menu', async () => { const pg = await openMock(); await pg.click('#more'); await pg.waitForTimeout(500); await snap(pg, 'mock-0-menu'); await pg.context().close(); });
   for (const [i, k] of ['water', 'food', 'todo', 'rem', 'med', 'plan', 'multi', 'chart'].entries()) {
     await shot('mock-' + k, async () => {
       const pg = await openMock(); await pg.evaluate(k => run(k), k); await pg.waitForTimeout(4200);
