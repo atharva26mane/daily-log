@@ -80,3 +80,6 @@ jobs:
 
       - name: Track signal page
         run: node tests/track-signal-tests.js
+
+      - name: Design system (tokens, component kit, gallery)
+        run: node tests/design-tests.js
