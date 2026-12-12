@@ -14136,6 +14136,7 @@
   body.hx-home .hx-bell { border-radius: var(--r-pill); }
 
   .hx-week-card { padding: var(--sp-2); }
+  @media (max-width: 359px) { .hx-week-card { padding: var(--sp-2) 0; } }
   .hx-morning { display: flex; align-items: center; gap: var(--sp-2); margin: 0; padding: 0 var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-2); }
   .hx-morning .ds-icon { color: var(--cat-sleep); }
 
@@ -14209,21 +14210,18 @@
     var on = t.getAttribute('aria-checked') !== 'true', row = t.closest('.ds-swipe');
     t.setAttribute('aria-checked', String(on)); if (row) row.classList.toggle('is-done', on);
     DS.haptic(on ? 'success' : 'tap'); DS.pop(t);
+    setTimeout(redraw, 700); // the to-do list saves it after its own short animation (620 ms)
   }, true);
 
   // Swipe rows: the kit sends ds-edit, ds-delete and ds-undo
-  var box = $('hx'), pending = {};
-  if (box) {
-    box.addEventListener('ds-edit', function (e) { var r = e.target.closest('#hx-todos .ds-swipe'); if (r && window.__todoSwipe) window.__todoSwipe.edit(r.dataset.id); });
-    box.addEventListener('ds-delete', function (e) {
-      var r = e.target.closest('#hx-todos .ds-swipe'); if (!r || !window.__todoSwipe) return;
-      lock(900); pending[r.dataset.id] = window.__todoSwipe.remove(r.dataset.id);
-    });
-    box.addEventListener('ds-undo', function (e) {
-      var r = e.target.closest('#hx-todos .ds-swipe'); if (!r || !window.__todoSwipe) return;
-      var u = pending[r.dataset.id]; delete pending[r.dataset.id]; lock(0); window.__todoSwipe.restore(u); setTimeout(redraw, 30);
-    });
-  }
+  // (#hx is made at DOMContentLoaded, after this runs, so these listen on the document)
+  document.addEventListener('ds-edit', function (e) { var r = e.target.closest('#hx-todos .ds-swipe'); if (r && window.__todoSwipe) window.__todoSwipe.edit(r.dataset.id); });
+  document.addEventListener('ds-delete', function (e) {
+    var r = e.target.closest('#hx-todos .ds-swipe'); if (!r || !window.__todoSwipe) return;
+    lock(900); var u = window.__todoSwipe.remove(r.dataset.id);
+    // the list may be drawn again before Undo is tapped, so the undo listener sits on the row itself
+    r.addEventListener('ds-undo', function () { lock(0); window.__todoSwipe.restore(u); setTimeout(redraw, 30); }, { once: true });
+  });
   function lock(ms) { try { window.__hx.lockTodos(ms); } catch (e) {} if (ms) setTimeout(redraw, ms + 30); }
   redraw();
 })();
