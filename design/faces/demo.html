@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="forest" data-mode="device">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mood shape</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../components.css" />
+  <link rel="stylesheet" href="mood-shape.css" />
+  <style>
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+    .wrap { max-width: 420px; margin: 0 auto; padding: calc(var(--sp-6) + var(--safe-top)) var(--sp-4) var(--sp-12); display: flex; flex-direction: column; gap: var(--sp-6); }
+    .bar { display: grid; gap: var(--sp-2); }
+    .q { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); text-align: center; }
+    .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-2); }
+    .row figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--text-2); }
+    .row .ds-mood-art-s { width: 100%; aspect-ratio: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <div class="ds-seg" id="theme"><button aria-checked="true" value="forest">Forest</button><button value="volcano">Volcano</button><button value="himalaya">Himalaya</button></div>
+      <div class="ds-seg" id="mode"><button value="light">Light</button><button value="dark">Dark</button><button aria-checked="true" value="device">Device</button></div>
+    </div>
+    <p class="q">How did you sleep?</p>
+    <div id="picker"></div>
+    <div class="row" id="row"></div>
+  </div>
+  <script src="../components.js"></script>
+  <script src="mood-shape.js"></script>
+  <script>
+    var picker = DS.moodPicker(document.getElementById('picker'), { value: 3, ariaLabel: 'How did you sleep' });
+    var row = document.getElementById('row');
+    DS.moodShape.labels.forEach(function (l, i) {
+      var f = document.createElement('figure'), a = document.createElement('div');
+      a.className = 'ds-mood-art-s'; f.appendChild(a);
+      var c = document.createElement('figcaption'); c.textContent = l; f.appendChild(c);
+      row.appendChild(f); DS.moodShape(a, { value: i + 1, label: l });
+    });
+    function seg(id, attr) {
+      document.getElementById(id).addEventListener('change', function (e) { document.documentElement.setAttribute(attr, e.detail.value); });
+    }
+    DS.init();
+    seg('theme', 'data-theme'); seg('mode', 'data-mode');
+    var q = new URLSearchParams(location.search);
+    ['theme', 'mode'].forEach(function (k) {
+      var v = q.get(k); if (!v) return;
+      document.documentElement.setAttribute('data-' + k, v);
+      var sg = document.getElementById(k), b = sg.querySelector('button[value="' + v + '"]'); if (b) DS.seg(sg, b, true);
+    });
+    if (q.get('v')) picker.set(+q.get('v'));
+  </script>
+</body>
+</html>
