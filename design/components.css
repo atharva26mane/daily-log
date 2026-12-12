@@ -16,7 +16,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ds-body *, .ds-body *::before, .ds-body *::after { box-sizing: border-box; }
-.ds-body button, .ds-body input { font: inherit; color: inherit; }
+:where(.ds-body) button, :where(.ds-body) input { font: inherit; color: inherit; }
+:where(.ds-body) a.ds-chip { text-decoration: none; }
+.ds-body [hidden] { display: none !important; }
 .ds-icon { width: var(--icon-md); height: var(--icon-md); flex: none; display: inline-block; vertical-align: middle; fill: currentColor; }
 .ds-icon--sm { width: var(--icon-sm); height: var(--icon-sm); }
 .ds-icon--lg { width: var(--icon-lg); height: var(--icon-lg); }
@@ -152,12 +154,13 @@
 .ds-alert--warn { --alert-c: var(--warn); --alert-bg: var(--warn-soft); }
 .ds-alert--bad { --alert-c: var(--bad); --alert-bg: var(--bad-soft); }
 .ds-alert--water { --alert-c: var(--water); --alert-bg: var(--water-soft); }
-.ds-alert > .ds-icon { color: var(--alert-c); margin-top: 2px; }
+.ds-alert > .ds-icon { color: var(--alert-c); }
 .ds-alert-body { flex: 1; min-width: 0; }
 .ds-alert-title { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); }
 .ds-alert-text { margin: var(--sp-1) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
 .ds-alert-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
-.ds-alert-actions .ds-btn { min-height: var(--ctl-h-sm); padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); }
+.ds-alert .ds-btn--secondary { background: var(--surface); }
+.ds-alert-actions .ds-btn { min-height: var(--tap); padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); }
 .ds-alert-close {
   flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap);
   margin: calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0 0;
@@ -174,6 +177,7 @@
   text-align: left; cursor: pointer;
 }
 .ds-row-card:active, .ds-row-card.is-pressed { background: var(--surface-2); }
+.ds-row-card:active .ds-badge-ic, .ds-row-card.is-pressed .ds-badge-ic { background: var(--surface); }
 .ds-badge-ic {
   --ic-c: var(--accent);
   position: relative; flex: none; display: grid; place-items: center;
@@ -182,7 +186,7 @@
 }
 .ds-row-main { flex: 1; min-width: 0; }
 .ds-row-title { display: block; font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-snug); }
-.ds-row-sub { display: block; margin-top: 2px; font-size: var(--fs-sm); color: var(--text-2); line-height: var(--lh-snug); }
+.ds-row-sub { display: block; margin-top: 0; font-size: var(--fs-sm); color: var(--text-2); line-height: var(--lh-snug); }
 .ds-row-end { flex: none; display: flex; align-items: center; gap: var(--sp-2); color: var(--text-3); font-size: var(--fs-sm); }
 
 /* =====================================================================
@@ -266,7 +270,7 @@
 }
 .ds-switch-track::after {
   content: ""; position: absolute; top: var(--sp-1); left: var(--sp-1); width: 24px; height: 24px; border-radius: var(--r-pill);
-  background: var(--surface); box-shadow: var(--sh-1);
+  background: var(--knob); box-shadow: var(--sh-1);
   transition: transform var(--dur-med) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
 }
 .ds-switch input:checked + .ds-switch-track { background: var(--accent); }
@@ -282,27 +286,27 @@
 .ds-stepper button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--text); box-shadow: var(--sh-1); cursor: pointer; }
 .ds-stepper button:active, .ds-stepper button.is-pressed { background: var(--surface-press); }
 .ds-stepper output { min-width: 72px; text-align: center; font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; display: inline-block; }
-.ds-stepper output small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-2); margin-left: 2px; }
+.ds-stepper output small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-2); margin-left: var(--sp-1); }
 
 /* Slider: <div class="ds-slider"><input type="range"></div>, fill from --p (0..1) */
-.ds-slider { --p: 0.5; position: relative; display: flex; flex-direction: column; gap: var(--sp-2); }
+.ds-slider { --p: 0.5; --track-h: 8px; --thumb: 28px; position: relative; display: flex; flex-direction: column; gap: var(--sp-2); }
 .ds-slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
 .ds-slider-top output { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .ds-slider input[type="range"] {
   -webkit-appearance: none; appearance: none; width: 100%; height: var(--tap); margin: 0; background: transparent; cursor: pointer;
 }
 .ds-slider input[type="range"]::-webkit-slider-runnable-track {
-  height: 8px; border-radius: var(--r-pill);
+  height: var(--track-h); border-radius: var(--r-pill);
   background: linear-gradient(90deg, var(--accent) 0 calc(var(--p) * 100%), var(--surface-2) calc(var(--p) * 100%) 100%);
 }
 .ds-slider input[type="range"]::-moz-range-track { height: 8px; border-radius: var(--r-pill); background: var(--surface-2); }
 .ds-slider input[type="range"]::-moz-range-progress { height: 8px; border-radius: var(--r-pill); background: var(--accent); }
 .ds-slider input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: var(--r-pill);
-  background: var(--surface); border: 0; box-shadow: var(--sh-2), inset 0 0 0 2px var(--accent);
+  -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: calc((var(--track-h) - var(--thumb)) / 2); border-radius: var(--r-pill);
+  background: var(--knob); border: 0; box-shadow: var(--sh-2), inset 0 0 0 2px var(--accent);
   transition: transform var(--dur-fast) var(--ease-out);
 }
-.ds-slider input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: var(--r-pill); background: var(--surface); border: 2px solid var(--accent); box-shadow: var(--sh-2); }
+.ds-slider input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: var(--r-pill); background: var(--knob); border: 2px solid var(--accent); box-shadow: var(--sh-2); }
 .ds-slider input[type="range"]:active::-webkit-slider-thumb { transform: scale(calc(1 + 0.12 * var(--motion))); }
 .ds-slider input[type="range"]:focus-visible { outline: none; }
 .ds-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
@@ -370,6 +374,7 @@
   height: var(--line-w); background: var(--line);
 }
 .ds-set-row:active, .ds-set-row.is-pressed { background: var(--surface-2); transform: none; }
+.ds-set-row:focus-visible, .ds-set-row.is-focus { box-shadow: inset 0 0 0 var(--focus-w) var(--accent); }
 .ds-set-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--r-pill); background: var(--row-c); color: var(--surface); }
 .ds-set-ic .ds-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .ds-set-label { flex: 1; min-width: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
@@ -395,7 +400,7 @@
   box-shadow: var(--sh-2), inset 0 0 0 var(--line-w) var(--card-edge);
 }
 .ds-tab {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1);
   height: var(--tabbar-h); min-width: var(--tap); padding: 0; border: 0; border-radius: var(--r-lg);
   background: transparent; color: var(--text-3);
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: 1.1; cursor: pointer;
@@ -471,7 +476,7 @@
 /* =====================================================================
    9. Week strip
    ===================================================================== */
-.ds-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-1); }
+.ds-week { display: grid; grid-template-columns: repeat(7, minmax(var(--tap), 1fr)); gap: 0; }
 .ds-day {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
   min-height: 72px; padding: var(--sp-2) 0; border: 0; border-radius: var(--r-md);
@@ -516,7 +521,7 @@
    ===================================================================== */
 .ds-badge {
   position: absolute; top: -4px; right: -8px;
-  min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill);
+  min-width: 18px; height: 18px; padding: 0 var(--sp-1); border-radius: var(--r-pill);
   display: grid; place-items: center;
   background: var(--bad); color: var(--surface); box-shadow: 0 0 0 2px var(--surface);
   font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 1; font-variant-numeric: tabular-nums;

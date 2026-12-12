@@ -160,7 +160,7 @@
   };
   /* <i data-icon="drop" data-fill data-size="sm"></i> -> inline svg */
   DS.mountIcons = function (ctx) {
-    $$('[data-icon]', ctx).forEach(function (el) {
+    $$('i[data-icon]', ctx).forEach(function (el) {
       el.outerHTML = DS.icon(el.getAttribute('data-icon'), { fill: el.hasAttribute('data-fill'), size: el.getAttribute('data-size'), cls: el.getAttribute('data-class'), label: el.getAttribute('data-label') });
     });
   };
@@ -452,7 +452,6 @@
   /* ---------- Enhance markup already on the page ---------- */
   DS.enhance = function (ctx) {
     DS.mountIcons(ctx);
-    $$('.ds-tab svg', ctx).forEach(function (svg) { var tab = svg.closest('.ds-tab'); if (tab && tab.dataset.icon) svg.setAttribute('data-name', tab.dataset.icon); });
     $$('.ds-tab[aria-current="page"] svg[data-name]', ctx).forEach(function (svg) { setIconFill(svg, true); });
     $$('.ds-ring[data-p]', ctx).forEach(function (r) { if (!r.querySelector('svg')) DS.ring(r, +r.getAttribute('data-p')); });
     $$('.ds-stepper', ctx).forEach(function (s) { stepperSet(s, +s.dataset.value || 0, true); });

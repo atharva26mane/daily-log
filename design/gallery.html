@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="forest" data-mode="device">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Daily Log design kit</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="components.css" />
+  <style>
+    /* Gallery layout only. Tokens only, like the kit. */
+    .g-wrap { max-width: 760px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-12); }
+    .g-top { padding: calc(var(--sp-4) + var(--safe-top)) 0 var(--sp-2); }
+    .g-top .ds-title { margin-bottom: var(--sp-1); }
+    .g-switches { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); }
+    .g-switch { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: var(--sp-3); }
+    .g-switch > span { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--text-2); }
+    .g-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); margin: 0 calc(var(--sp-4) * -1); background: var(--bg); box-shadow: 0 var(--line-w) 0 var(--line); }
+    .g-nav .ds-chips { flex: 1; min-width: 0; }
+    .g-sec { padding-top: var(--sp-8); scroll-margin-top: 64px; }
+    .g-sec > .ds-h2 { margin-bottom: var(--sp-1); }
+    .g-sec > .ds-text-2 { margin-bottom: var(--sp-4); }
+    .g-sub { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--text-2); }
+    .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+    .g-states { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3) var(--sp-3); align-items: end; }
+    .g-state { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+    .g-state > small { font-size: var(--fs-xs); color: var(--text-3); font-weight: var(--fw-semibold); }
+    .g-state--wide { grid-column: 1 / -1; }
+    .g-two { display: grid; gap: var(--sp-3); }
+    @media (min-width: 640px) { .g-two { grid-template-columns: 1fr 1fr; } }
+
+    /* swatches */
+    .g-sw { position: relative; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 var(--line-w) var(--card-edge); }
+    .g-sw i { width: var(--tap); height: var(--tap); border-radius: var(--r-sm); flex: none; box-shadow: inset 0 0 0 var(--line-w) var(--line); }
+    .g-sw b { display: block; font-size: var(--fs-sm); }
+    .g-sw > span { min-width: 0; }
+    .g-sw code { font-size: var(--fs-xs); color: var(--text-3); overflow-wrap: anywhere; }
+    .g-sw input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+    .g-sw.is-changed { box-shadow: var(--sh-1), inset 0 0 0 2px var(--accent); }
+    .g-out { white-space: pre-wrap; font-size: var(--fs-xs); background: var(--surface-2); border-radius: var(--r-md); padding: var(--sp-3); margin: var(--sp-3) 0 0; color: var(--text-2); }
+    .g-type > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--line-w) solid var(--line); }
+    .g-type code, .g-spc code { font-size: var(--fs-xs); color: var(--text-3); flex: none; }
+    .g-spc { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .g-spc div { display: flex; align-items: center; gap: var(--sp-3); }
+    .g-spc i { display: block; height: var(--sp-3); background: var(--accent); border-radius: var(--r-pill); }
+    .g-rad { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+    .g-rad div { width: 72px; height: 72px; background: var(--accent-soft); display: grid; place-items: center; font-size: var(--fs-xs); color: var(--text-2); box-shadow: inset 0 0 0 2px var(--accent); }
+    .g-shadow { display: flex; gap: var(--sp-4); }
+    .g-shadow div { flex: 1; height: 88px; border-radius: var(--r-card); background: var(--surface); display: grid; place-items: center; font-size: var(--fs-sm); color: var(--text-2); }
+    .g-fonts { display: grid; gap: var(--sp-3); }
+    .g-font { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+    .g-font b { font-size: var(--fs-hero); font-weight: var(--fw-heavy); letter-spacing: var(--ls-hero); line-height: 1; font-variant-numeric: tabular-nums; }
+    .g-font span { font-size: var(--fs-sm); color: var(--text-2); }
+    .g-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--sp-2); }
+    .g-icons div { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-2) var(--sp-1); border-radius: var(--r-md); background: var(--surface); color: var(--text); font-size: var(--fs-2xs); text-align: center; overflow-wrap: anywhere; }
+    .g-icons div span { display: flex; gap: var(--sp-1); color: var(--accent); }
+    .g-icons small { color: var(--text-3); }
+
+    /* phone mock for Home */
+    .g-phone { position: relative; max-width: 390px; margin: 0 auto; border-radius: var(--r-xl); background: var(--bg); overflow: hidden; box-shadow: var(--sh-2), inset 0 0 0 var(--line-w) var(--line); }
+    .g-phone-in { padding: 0 var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); min-height: 760px; }
+    .g-phone .ds-tabbar { margin-top: auto; }
+    .g-phone .ds-toasts--static { bottom: calc(var(--tabbar-h) + var(--sp-4) + var(--sp-3)); }
+    .g-hero-art { flex: none; width: 112px; height: 112px; }
+    .g-hero-art .ds-ring-in { font-size: var(--fs-md); }
+    .g-mini-swatch { display: flex; gap: var(--sp-1); }
+  </style>
+</head>
+<body class="ds-body">
+<div class="g-wrap">
+
+  <!-- ===== Top bar: theme / mode / font ===== -->
+  <header class="g-top" id="top">
+    <h1 class="ds-title">Daily Log design kit</h1>
+    <p class="ds-text-2">Every component, every state. Built only from <code>tokens.css</code>. Change a token and everything follows.</p>
+    <div class="g-switches">
+      <div class="g-switch"><span id="lbl-theme">Theme</span>
+        <div class="ds-seg" id="sw-theme" aria-labelledby="lbl-theme"><button value="forest">Forest</button><button value="volcano">Volcano</button><button value="himalaya">Himalaya</button></div></div>
+      <div class="g-switch"><span id="lbl-mode">Mode</span>
+        <div class="ds-seg" id="sw-mode" aria-labelledby="lbl-mode"><button value="light">Light</button><button value="dark">Dark</button><button value="device">Device</button></div></div>
+      <div class="g-switch"><span id="lbl-font">Font</span>
+        <div class="ds-seg" id="sw-font" aria-labelledby="lbl-font"><button value="manrope">Manrope</button><button value="jakarta">Jakarta</button><button value="inter">Inter</button></div></div>
+    </div>
+  </header>
+
+  <nav class="g-nav" aria-label="Sections">
+    <button class="ds-icon-btn" id="cycle-theme" aria-label="Next theme"><i data-icon="palette"></i></button>
+    <button class="ds-icon-btn" id="cycle-mode" aria-label="Next mode"><i data-icon="sun"></i></button>
+    <div class="ds-chips ds-chips--scroll">
+      <a class="ds-chip" href="#tokens">Tokens</a><a class="ds-chip" href="#icons">Icons</a><a class="ds-chip" href="#buttons">Buttons</a>
+      <a class="ds-chip" href="#cards">Cards</a><a class="ds-chip" href="#chips">Chips</a><a class="ds-chip" href="#inputs">Inputs</a>
+      <a class="ds-chip" href="#controls">Controls</a><a class="ds-chip" href="#tiles">Tiles</a><a class="ds-chip" href="#settings">Settings rows</a>
+      <a class="ds-chip" href="#layout">Layout</a><a class="ds-chip" href="#week">Week strip</a><a class="ds-chip" href="#swipe">Swipe row</a>
+      <a class="ds-chip" href="#badge">Count dot</a><a class="ds-chip" href="#motion">Motion</a><a class="ds-chip" href="#home">Home mock</a>
+    </div>
+  </nav>
+
+  <!-- ===== Tokens ===== -->
+  <section class="g-sec" id="tokens">
+    <h2 class="ds-h2">Tokens</h2>
+    <p class="ds-text-2">Colour roles for the current theme and mode. Tap a swatch to try a new colour; the CSS to paste into <code>tokens.css</code> appears below.</p>
+    <div class="g-grid" id="swatches"></div>
+    <div id="changes" hidden>
+      <pre class="g-out" id="changes-css"></pre>
+      <div class="ds-row" style="margin-top: var(--sp-3)">
+        <button class="ds-btn ds-btn--secondary" id="copy-css"><i data-icon="copy"></i>Copy CSS</button>
+        <button class="ds-btn ds-btn--ghost" id="reset-css">Reset colours</button>
+      </div>
+    </div>
+
+    <h3 class="g-sub">Font candidates (pick one in the top bar)</h3>
+    <div class="ds-card g-fonts">
+      <div class="g-font" style="font-family: 'Manrope'"><b>1,250 ml</b><span>Manrope. Good morning, 08:45</span></div>
+      <hr class="ds-divider" />
+      <div class="g-font" style="font-family: 'Plus Jakarta Sans'"><b>1,250 ml</b><span>Plus Jakarta Sans. Good morning, 08:45</span></div>
+      <hr class="ds-divider" />
+      <div class="g-font" style="font-family: 'Inter'"><b>1,250 ml</b><span>Inter. Good morning, 08:45</span></div>
+    </div>
+
+    <h3 class="g-sub">Type scale</h3>
+    <div class="ds-card g-type">
+      <div><span style="font-size: var(--fs-hero); font-weight: var(--fw-heavy); letter-spacing: var(--ls-hero); line-height: 1" class="ds-num">1,250</span><code>--fs-hero 56</code></div>
+      <div><span class="ds-title">Good morning</span><code>--fs-2xl 30</code></div>
+      <div><span class="ds-h2">Water today</span><code>--fs-xl 22</code></div>
+      <div><span class="ds-h3">Next up</span><code>--fs-lg 18</code></div>
+      <div><span class="ds-text">Body text for most things</span><code>--fs-md 16</code></div>
+      <div><span class="ds-text-2">Secondary text</span><code>--fs-sm 14</code></div>
+      <div style="border: 0"><span class="ds-caption">Caption and hints</span><code>--fs-xs 12</code></div>
+    </div>
+
+    <h3 class="g-sub">Spacing (the only allowed values)</h3>
+    <div class="ds-card g-spc" id="spacing"></div>
+
+    <h3 class="g-sub">Radius</h3>
+    <div class="g-rad">
+      <div style="border-radius: var(--r-sm)">r-sm</div><div style="border-radius: var(--r-md)">r-md</div>
+      <div style="border-radius: var(--r-lg)">r-lg</div><div style="border-radius: var(--r-xl)">r-xl</div><div style="border-radius: var(--r-pill)">r-pill</div>
+    </div>
+
+    <h3 class="g-sub">Shadow</h3>
+    <div class="g-shadow"><div style="box-shadow: var(--sh-1)">sh-1</div><div style="box-shadow: var(--sh-2)">sh-2</div></div>
+  </section>
+
+  <!-- ===== Icons ===== -->
+  <section class="g-sec" id="icons">
+    <h2 class="ds-h2">Icons</h2>
+    <p class="ds-text-2">Phosphor, regular weight by default and fill for active or selected. They follow the text colour.</p>
+    <div class="g-icons" id="icon-grid"></div>
+  </section>
+
+  <!-- ===== Buttons ===== -->
+  <section class="g-sec" id="buttons">
+    <h2 class="ds-h2">Buttons</h2>
+    <p class="ds-text-2">The gallery shows many primaries side by side; a real screen has only one.</p>
+
+    <h3 class="g-sub">Primary</h3>
+    <div class="g-states">
+      <div class="g-state"><small>Default</small><button class="ds-btn ds-btn--primary">Save</button></div>
+      <div class="g-state"><small>Pressed</small><button class="ds-btn ds-btn--primary is-pressed">Save</button></div>
+      <div class="g-state"><small>Focus</small><button class="ds-btn ds-btn--primary is-focus">Save</button></div>
+      <div class="g-state"><small>Disabled</small><button class="ds-btn ds-btn--primary" disabled>Save</button></div>
+      <div class="g-state"><small>Loading (tap)</small><button class="ds-btn ds-btn--primary" id="load-demo">Save</button></div>
+      <div class="g-state"><small>With icon</small><button class="ds-btn ds-btn--primary"><i data-icon="plus"></i>Add water</button></div>
+      <div class="g-state g-state--wide"><small>Full width</small><button class="ds-btn ds-btn--primary ds-btn--block">Log 250 ml</button></div>
+    </div>
+
+    <h3 class="g-sub">Secondary, outline, ghost, danger</h3>
+    <div class="g-states">
+      <div class="g-state"><small>Secondary</small><button class="ds-btn ds-btn--secondary">Cancel</button></div>
+      <div class="g-state"><small>Pressed</small><button class="ds-btn ds-btn--secondary is-pressed">Cancel</button></div>
+      <div class="g-state"><small>Disabled</small><button class="ds-btn ds-btn--secondary" disabled>Cancel</button></div>
+      <div class="g-state"><small>Outline</small><button class="ds-btn ds-btn--outline">See all</button></div>
+      <div class="g-state"><small>Pressed</small><button class="ds-btn ds-btn--outline is-pressed">See all</button></div>
+      <div class="g-state"><small>Focus</small><button class="ds-btn ds-btn--outline is-focus">See all</button></div>
+      <div class="g-state"><small>Ghost</small><button class="ds-btn ds-btn--ghost">Edit</button></div>
+      <div class="g-state"><small>Pressed</small><button class="ds-btn ds-btn--ghost is-pressed">Edit</button></div>
+      <div class="g-state"><small>Danger</small><button class="ds-btn ds-btn--danger"><i data-icon="trash"></i>Delete</button></div>
+      <div class="g-state"><small>Loading</small><button class="ds-btn ds-btn--secondary is-loading" aria-busy="true">Cancel</button></div>
+    </div>
+
+    <h3 class="g-sub">Icon button and FAB</h3>
+    <div class="g-states">
+      <div class="g-state"><small>Icon</small><button class="ds-icon-btn" aria-label="Settings"><i data-icon="settings"></i></button></div>
+      <div class="g-state"><small>Pressed</small><button class="ds-icon-btn is-pressed" aria-label="Settings"><i data-icon="settings"></i></button></div>
+      <div class="g-state"><small>Focus</small><button class="ds-icon-btn is-focus" aria-label="Settings"><i data-icon="settings"></i></button></div>
+      <div class="g-state"><small>Disabled</small><button class="ds-icon-btn" disabled aria-label="Settings"><i data-icon="settings"></i></button></div>
+      <div class="g-state"><small>Plain</small><button class="ds-icon-btn ds-icon-btn--plain" aria-label="More"><i data-icon="more"></i></button></div>
+      <div class="g-state"><small>Accent</small><button class="ds-icon-btn ds-icon-btn--accent" aria-label="Send"><i data-icon="send" data-fill></i></button></div>
+      <div class="g-state"><small>FAB</small><button class="ds-fab" aria-label="Add" aria-expanded="false" id="fab-demo"><i data-icon="plus" data-size="lg"></i></button></div>
+      <div class="g-state"><small>FAB pressed</small><button class="ds-fab is-pressed" aria-label="Add"><i data-icon="plus" data-size="lg"></i></button></div>
+      <div class="g-state"><small>FAB open</small><button class="ds-fab" aria-label="Close" aria-expanded="true"><i data-icon="plus" data-size="lg"></i></button></div>
+    </div>
+  </section>
+
+  <!-- ===== Cards ===== -->
+  <section class="g-sec" id="cards">
+    <h2 class="ds-h2">Cards</h2>
+    <p class="ds-text-2">One surface level. Inside a card, group with space or a divider, never another card.</p>
+    <div class="g-two">
+      <div class="ds-card">
+        <div class="ds-card-head"><h3 class="ds-h3">Base card</h3><button class="ds-btn ds-btn--ghost">Edit</button></div>
+        <p class="ds-text-2">A title, some content and at most one quiet action.</p>
+        <hr class="ds-divider" />
+        <p class="ds-text-2">A divider groups the second part.</p>
+      </div>
+      <div class="ds-card">
+        <div class="ds-hero">
+          <div class="ds-hero-main">
+            <p class="ds-hero-label">Water today</p>
+            <p class="ds-hero-num" id="hero-num">1,250<small>ml</small></p>
+            <p class="ds-hero-sub">of 2,500 ml. Half way there.</p>
+          </div>
+          <span class="ds-ring ds-ring--water g-hero-art" data-p="0.5" data-stroke="3.5"><span class="ds-ring-in" id="hero-pct">50%</span></span>
+        </div>
+        <div class="ds-hero-actions"><button class="ds-chip ds-chip--amount" data-add="150">+150</button><button class="ds-chip ds-chip--amount" data-add="250">+250</button><button class="ds-chip ds-chip--amount" data-add="500">+500</button></div>
+      </div>
+    </div>
+
+    <h3 class="g-sub">Hero number card, no ring</h3>
+    <div class="ds-card"><p class="ds-hero-label">Steps</p><p class="ds-hero-num">6,420</p><p class="ds-hero-sub">3,580 to go</p></div>
+
+    <h3 class="g-sub">Alert cards (tap × to dismiss)</h3>
+    <div class="ds-stack" id="alerts">
+      <div class="ds-alert ds-alert--water" role="status"><i data-icon="drop" data-fill></i><div class="ds-alert-body"><p class="ds-alert-title">You are behind on water</p><p class="ds-alert-text">About 500 ml under your usual pace for 2 pm.</p><div class="ds-alert-actions"><button class="ds-btn ds-btn--secondary">Log 250 ml</button></div></div><button class="ds-alert-close" aria-label="Dismiss"><i data-icon="x" data-size="sm"></i></button></div>
+      <div class="ds-alert ds-alert--good" role="status"><i data-icon="check-circle" data-fill></i><div class="ds-alert-body"><p class="ds-alert-title">Goal reached</p><p class="ds-alert-text">Three days in a row.</p></div><button class="ds-alert-close" aria-label="Dismiss"><i data-icon="x" data-size="sm"></i></button></div>
+      <div class="ds-alert ds-alert--warn" role="status"><i data-icon="warning" data-fill></i><div class="ds-alert-body"><p class="ds-alert-title">Backup is 9 days old</p><p class="ds-alert-text">Export a backup so nothing is lost.</p></div><button class="ds-alert-close" aria-label="Dismiss"><i data-icon="x" data-size="sm"></i></button></div>
+      <div class="ds-alert ds-alert--bad" role="alert"><i data-icon="warning" data-fill></i><div class="ds-alert-body"><p class="ds-alert-title">Could not save</p><p class="ds-alert-text">Check the connection and try again.</p></div><button class="ds-alert-close" aria-label="Dismiss"><i data-icon="x" data-size="sm"></i></button></div>
+      <button class="ds-btn ds-btn--outline" id="alerts-back" hidden>Bring the alerts back</button>
+    </div>
+
+    <h3 class="g-sub">List-row cards</h3>
+    <div class="ds-stack">
+      <button class="ds-row-card"><span class="ds-badge-ic" style="--ic-c: var(--cat-meds)"><i data-icon="pill"></i></span><span class="ds-row-main"><span class="ds-row-title">Vitamin D</span><span class="ds-row-sub">Due at 2:00 pm, after lunch</span></span><span class="ds-row-end"><i data-icon="caret-right" data-size="sm"></i></span></button>
+      <button class="ds-row-card is-pressed"><span class="ds-badge-ic" style="--ic-c: var(--cat-water)"><i data-icon="drop"></i></span><span class="ds-row-main"><span class="ds-row-title">Pressed state</span><span class="ds-row-sub">A long subtitle that wraps onto a second line instead of being cut off</span></span><span class="ds-row-end">2</span></button>
+      <button class="ds-row-card is-focus"><span class="ds-badge-ic"><i data-icon="note"></i></span><span class="ds-row-main"><span class="ds-row-title">Focus state</span></span><span class="ds-row-end"><i data-icon="caret-right" data-size="sm"></i></span></button>
+      <button class="ds-row-card" aria-disabled="true"><span class="ds-badge-ic"><i data-icon="lock"></i></span><span class="ds-row-main"><span class="ds-row-title">Disabled</span><span class="ds-row-sub">Not available yet</span></span></button>
+    </div>
+  </section>
+
+  <!-- ===== Chips ===== -->
+  <section class="g-sec" id="chips">
+    <h2 class="ds-h2">Chips</h2>
+    <h3 class="g-sub">Amount</h3>
+    <div class="ds-chips"><button class="ds-chip ds-chip--amount">+150</button><button class="ds-chip ds-chip--amount">+250</button><button class="ds-chip ds-chip--amount is-pressed">+500 pressed</button><button class="ds-chip ds-chip--amount is-focus">+750 focus</button><button class="ds-chip ds-chip--amount" disabled>+1000</button></div>
+    <h3 class="g-sub">Category</h3>
+    <div class="ds-chips">
+      <button class="ds-chip"><span class="ds-dot" style="--dot: var(--cat-water)"></span>Water</button>
+      <button class="ds-chip"><span class="ds-dot" style="--dot: var(--cat-food)"></span>Food</button>
+      <button class="ds-chip"><span class="ds-dot" style="--dot: var(--cat-meds)"></span>Medicine</button>
+      <button class="ds-chip"><span class="ds-dot" style="--dot: var(--cat-move)"></span>Walk</button>
+      <button class="ds-chip"><span class="ds-dot" style="--dot: var(--cat-sleep)"></span>Sleep</button>
+      <button class="ds-chip"><span class="ds-dot" style="--dot: var(--cat-mood)"></span>Mood</button>
+      <button class="ds-chip"><span class="ds-dot" style="--dot: var(--cat-body)"></span>Body</button>
+    </div>
+    <h3 class="g-sub">Suggestion</h3>
+    <div class="ds-chips ds-chips--scroll"><button class="ds-chip ds-chip--suggest"><i data-icon="sparkle"></i>Water 250 at 9 am</button><button class="ds-chip ds-chip--suggest"><i data-icon="sparkle"></i>Idli 3 with sambar</button><button class="ds-chip ds-chip--suggest is-pressed"><i data-icon="sparkle"></i>Pressed</button><button class="ds-chip ds-chip--suggest" disabled>Disabled</button></div>
+    <h3 class="g-sub">Selectable (one at a time, tap to change)</h3>
+    <div class="ds-chips" data-single><button class="ds-chip" aria-pressed="true">Today</button><button class="ds-chip" aria-pressed="false">Week</button><button class="ds-chip" aria-pressed="false">Month</button><button class="ds-chip" aria-pressed="false" disabled>Year</button></div>
+    <h3 class="g-sub">Selectable (many)</h3>
+    <div class="ds-chips"><button class="ds-chip" aria-pressed="true"><span class="ds-dot" style="--dot: var(--cat-food)"></span>Food</button><button class="ds-chip" aria-pressed="false"><span class="ds-dot" style="--dot: var(--cat-meds)"></span>Medicine</button><button class="ds-chip is-focus" aria-pressed="false">Focus</button></div>
+  </section>
+
+  <!-- ===== Inputs ===== -->
+  <section class="g-sec" id="inputs">
+    <h2 class="ds-h2">Inputs</h2>
+    <div class="ds-stack">
+      <label class="ds-field"><span class="ds-label">Name</span><input class="ds-input" placeholder="For example, Vitamin D" /><span class="ds-help">Shown on the reminder.</span></label>
+      <label class="ds-field"><span class="ds-label">Focus</span><input class="ds-input is-focus" value="Morning walk" /></label>
+      <label class="ds-field is-error"><span class="ds-label">Amount</span><input class="ds-input" value="25000" inputmode="numeric" /><span class="ds-help">That is more than 5,000 ml. Check the number.</span></label>
+      <label class="ds-field"><span class="ds-label">Disabled</span><input class="ds-input" value="Can not change" disabled /></label>
+      <div class="ds-field"><span class="ds-label">Search</span>
+        <div class="ds-search"><i data-icon="search"></i><input class="ds-input" type="search" placeholder="Search your log" value="idli" aria-label="Search your log" /><button class="ds-icon-btn" aria-label="Clear"><i data-icon="close-circle" data-fill data-size="sm"></i></button></div></div>
+      <div class="ds-field"><span class="ds-label">AI input bar (type to enable send, tap the mic)</span>
+        <div class="ds-ai-bar" id="ai-bar"><input placeholder="Tell me what you had" aria-label="Tell me what you had" /><button class="ds-icon-btn ds-ai-mic" aria-label="Speak" aria-pressed="false"><i data-icon="mic"></i></button><button class="ds-icon-btn ds-ai-send" aria-label="Send" data-haptic="success"><i data-icon="send" data-fill></i></button></div></div>
+      <div class="ds-field"><span class="ds-label">AI bar, listening</span>
+        <div class="ds-ai-bar"><input value="Two glasses of water and" aria-label="Message" /><button class="ds-icon-btn ds-ai-mic is-listening" aria-label="Stop" aria-pressed="true"><i data-icon="mic" data-fill></i></button><button class="ds-icon-btn ds-ai-send" aria-label="Send"><i data-icon="send" data-fill></i></button></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Controls ===== -->
+  <section class="g-sec" id="controls">
+    <h2 class="ds-h2">Controls</h2>
+    <h3 class="g-sub">Switch</h3>
+    <div class="g-states">
+      <div class="g-state"><small>Off</small><label class="ds-switch"><input type="checkbox" role="switch" aria-label="Off" /><span class="ds-switch-track"></span></label></div>
+      <div class="g-state"><small>On</small><label class="ds-switch"><input type="checkbox" role="switch" checked aria-label="On" /><span class="ds-switch-track"></span></label></div>
+      <div class="g-state"><small>Focus</small><label class="ds-switch is-focus"><input type="checkbox" role="switch" checked aria-label="Focus" /><span class="ds-switch-track"></span></label></div>
+      <div class="g-state"><small>Pressed</small><label class="ds-switch is-pressed"><input type="checkbox" role="switch" checked aria-label="Pressed" /><span class="ds-switch-track"></span></label></div>
+      <div class="g-state"><small>Disabled</small><label class="ds-switch"><input type="checkbox" role="switch" disabled aria-label="Disabled" /><span class="ds-switch-track"></span></label></div>
+      <div class="g-state"><small>Disabled on</small><label class="ds-switch"><input type="checkbox" role="switch" checked disabled aria-label="Disabled on" /><span class="ds-switch-track"></span></label></div>
+    </div>
+    <h3 class="g-sub">Stepper</h3>
+    <div class="g-states">
+      <div class="g-state g-state--wide"><small>Glass size</small><div class="ds-stepper" data-value="250" data-step="50" data-min="50" data-max="1000" data-unit="ml"><button data-step="-1" aria-label="Less"><i data-icon="minus"></i></button><output aria-live="polite"></output><button data-step="1" aria-label="More"><i data-icon="plus"></i></button></div></div>
+      <div class="g-state g-state--wide"><small>At minimum</small><div class="ds-stepper" data-value="1" data-min="1" data-max="9"><button data-step="-1" aria-label="Less"><i data-icon="minus"></i></button><output aria-live="polite"></output><button data-step="1" aria-label="More"><i data-icon="plus"></i></button></div></div>
+    </div>
+    <h3 class="g-sub">Slider (a tick on each step)</h3>
+    <div class="ds-card ds-stack">
+      <div class="ds-slider" data-unit="ml"><div class="ds-slider-top"><span class="ds-label" id="goal-l">Daily water goal</span><output></output></div><input type="range" min="1500" max="4000" step="250" value="2500" aria-labelledby="goal-l" /><div class="ds-slider-ticks" aria-hidden="true"><span>1.5 l</span><span>4 l</span></div></div>
+      <hr class="ds-divider" />
+      <div class="ds-slider"><div class="ds-slider-top"><span class="ds-label" id="dis-l">Disabled</span><output></output></div><input type="range" min="0" max="10" value="3" disabled aria-labelledby="dis-l" /></div>
+    </div>
+    <h3 class="g-sub">Segmented control (2, 3 and 4 options)</h3>
+    <div class="ds-stack">
+      <div class="ds-seg" aria-label="Unit"><button>ml</button><button>Glasses</button></div>
+      <div class="ds-seg" aria-label="Range"><button>Day</button><button aria-checked="true">Week</button><button>Month</button></div>
+      <div class="ds-seg" aria-label="Meal"><button>Breakfast</button><button>Lunch</button><button>Snack</button><button>Dinner</button></div>
+      <div class="ds-seg is-focus" aria-label="Focus"><button>Focus</button><button>State</button></div>
+    </div>
+  </section>
+
+  <!-- ===== Tiles ===== -->
+  <section class="g-sec" id="tiles">
+    <h2 class="ds-h2">Tile grid</h2>
+    <p class="ds-text-2">Used in the + sheet and in Settings. Labels wrap; they are never cut off.</p>
+    <div class="ds-tiles">
+      <button class="ds-tile" style="--tile-c: var(--cat-water)"><span class="ds-tile-ic"><i data-icon="drop"></i></span>Water</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-food)"><span class="ds-tile-ic"><i data-icon="food"></i></span>Food</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-meds)"><span class="ds-tile-ic"><i data-icon="pill"></i></span>Medicine</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-move)"><span class="ds-tile-ic"><i data-icon="walk"></i></span>Walk</button>
+      <button class="ds-tile is-pressed" style="--tile-c: var(--cat-sleep)"><span class="ds-tile-ic"><i data-icon="moon"></i></span>Pressed</button>
+      <button class="ds-tile is-focus" style="--tile-c: var(--cat-mood)"><span class="ds-tile-ic"><i data-icon="mood"></i></span>Focus</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-body)" disabled><span class="ds-tile-ic"><i data-icon="scale"></i></span>Disabled</button>
+      <button class="ds-tile"><span class="ds-tile-ic"><i data-icon="note"></i></span>Note<small>long label wraps</small></button>
+    </div>
+  </section>
+
+  <!-- ===== Settings rows ===== -->
+  <section class="g-sec" id="settings">
+    <h2 class="ds-h2">Settings rows</h2>
+    <div class="ds-group">
+      <h3 class="ds-group-title">Look and feel</h3>
+      <div class="ds-group-body">
+        <button class="ds-set-row" style="--row-c: var(--accent)"><span class="ds-set-ic"><i data-icon="palette"></i></span><span class="ds-set-label">Theme</span><span class="ds-set-val" id="set-theme-val">Forest<i data-icon="caret-right"></i></span></button>
+        <button class="ds-set-row" style="--row-c: var(--cat-sleep)"><span class="ds-set-ic"><i data-icon="moon"></i></span><span class="ds-set-label">Dark mode</span><span class="ds-set-val" id="set-mode-val">Device<i data-icon="caret-right"></i></span></button>
+        <label class="ds-set-row" style="--row-c: var(--cat-move)"><span class="ds-set-ic"><i data-icon="vibrate"></i></span><span class="ds-set-label">Vibration<small>A light tap on every action</small></span><span class="ds-switch"><input type="checkbox" role="switch" checked aria-label="Vibration" /><span class="ds-switch-track"></span></span></label>
+        <label class="ds-set-row" style="--row-c: var(--cat-water)"><span class="ds-set-ic"><i data-icon="speaker"></i></span><span class="ds-set-label">Water sound</span><span class="ds-switch"><input type="checkbox" role="switch" aria-label="Water sound" /><span class="ds-switch-track"></span></span></label>
+      </div>
+    </div>
+    <div class="ds-group">
+      <h3 class="ds-group-title">Data</h3>
+      <div class="ds-group-body">
+        <button class="ds-set-row" style="--row-c: var(--cat-food)"><span class="ds-set-ic"><i data-icon="download"></i></span><span class="ds-set-label">Export backup</span><span class="ds-set-val">9 days ago<i data-icon="caret-right"></i></span></button>
+        <button class="ds-set-row is-pressed" style="--row-c: var(--cat-meds)"><span class="ds-set-ic"><i data-icon="cloud"></i></span><span class="ds-set-label">Pressed row</span><span class="ds-set-val"><i data-icon="caret-right"></i></span></button>
+        <button class="ds-set-row is-focus" style="--row-c: var(--cat-body)"><span class="ds-set-ic"><i data-icon="lock"></i></span><span class="ds-set-label">Focus row</span><span class="ds-set-val"><i data-icon="caret-right"></i></span></button>
+        <button class="ds-set-row" aria-disabled="true" style="--row-c: var(--text-3)"><span class="ds-set-ic"><i data-icon="user"></i></span><span class="ds-set-label">Disabled row</span></button>
+        <button class="ds-set-row ds-set-row--danger"><span class="ds-set-ic"><i data-icon="trash"></i></span><span class="ds-set-label">Clear today</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Layout ===== -->
+  <section class="g-sec" id="layout">
+    <h2 class="ds-h2">Layout</h2>
+    <h3 class="g-sub">Page header</h3>
+    <div class="ds-header"><div class="ds-header-main"><h1 class="ds-title">History</h1><p class="ds-text-2">Last 30 days</p></div><div class="ds-header-actions"><button class="ds-icon-btn" aria-label="Search"><i data-icon="search"></i></button></div></div>
+    <div class="ds-header"><div class="ds-header-main"><h1 class="ds-title">A longer page title that wraps onto two lines</h1></div></div>
+
+    <h3 class="g-sub">Tab bar (tap the tabs)</h3>
+    <nav class="ds-tabbar ds-tabbar--static" aria-label="Main">
+      <div class="ds-tabbar-in">
+        <button class="ds-tab" data-tab="home" aria-current="page"><span class="ds-tab-ic"><i data-icon="home"></i></span>Home</button>
+        <button class="ds-tab" data-tab="history"><span class="ds-tab-ic"><i data-icon="history"></i></span>History</button>
+        <button class="ds-fab" aria-label="Add" data-sheet-open="add-sheet"><i data-icon="plus" data-size="lg"></i></button>
+        <button class="ds-tab" data-tab="ai"><span class="ds-tab-ic"><i data-icon="sparkle"></i><span class="ds-badge ds-badge--dot"></span></span>AI</button>
+        <button class="ds-tab" data-tab="settings"><span class="ds-tab-ic"><i data-icon="settings"></i></span>Settings</button>
+      </div>
+    </nav>
+
+    <h3 class="g-sub">Bottom sheet and toast</h3>
+    <div class="ds-row">
+      <button class="ds-btn ds-btn--secondary" data-sheet-open="add-sheet">Open the + sheet</button>
+      <button class="ds-btn ds-btn--outline" id="toast-demo">Show a toast</button>
+      <button class="ds-btn ds-btn--outline" id="toast-undo">Toast with undo</button>
+    </div>
+    <p class="ds-caption" style="margin-top: var(--sp-2)">Drag the sheet down by its handle to close it. Toasts sit above the tab bar.</p>
+
+    <h3 class="g-sub">Empty state</h3>
+    <div class="ds-card">
+      <div class="ds-empty">
+        <div class="ds-empty-art" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="56" style="fill: var(--accent-soft)" />
+            <path d="M42 34h36l-4 52a6 6 0 0 1-6 5.5H52a6 6 0 0 1-6-5.5z" style="fill: var(--surface); stroke: var(--text-2); stroke-width: 3; stroke-linejoin: round" />
+            <path d="M45.6 62c6-3 11-3 15 0s9 3 13.8 0L72 86a4 4 0 0 1-4 3.5H52a4 4 0 0 1-4-3.5z" style="fill: var(--water)" />
+            <circle cx="88" cy="36" r="4" style="fill: var(--water)" /><circle cx="30" cy="48" r="3" style="fill: var(--water)" />
+          </svg>
+        </div>
+        <h3 class="ds-h3">Nothing logged yet</h3>
+        <p class="ds-text-2">Your first glass of water today will show up here.</p>
+        <button class="ds-btn ds-btn--primary"><i data-icon="plus"></i>Log water</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Week strip ===== -->
+  <section class="g-sec" id="week">
+    <h2 class="ds-h2">Week strip</h2>
+    <p class="ds-text-2">Each ring is that day's water goal. Today is marked; tap a day to pick it.</p>
+    <div class="ds-card"><div class="ds-week" id="week-demo"></div></div>
+  </section>
+
+  <!-- ===== Swipe row ===== -->
+  <section class="g-sec" id="swipe">
+    <h2 class="ds-h2">Swipe row</h2>
+    <p class="ds-text-2">Swipe right to edit, left to delete. Delete shows an undo toast. With a keyboard: Enter edits, Delete deletes.</p>
+    <div class="ds-swipe-list" id="swipe-demo">
+      <div class="ds-swipe" data-deleted="Water 250 ml deleted"><div class="ds-swipe-act ds-swipe-act--edit"><i data-icon="edit"></i>Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete<i data-icon="trash"></i></div>
+        <div class="ds-swipe-front"><span class="ds-badge-ic" style="--ic-c: var(--cat-water)"><i data-icon="drop"></i></span><span class="ds-row-main"><span class="ds-row-title">Water 250 ml</span><span class="ds-row-sub">Glass</span></span><span class="ds-swipe-time">08:10</span></div></div>
+      <div class="ds-swipe" data-deleted="Breakfast deleted"><div class="ds-swipe-act ds-swipe-act--edit"><i data-icon="edit"></i>Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete<i data-icon="trash"></i></div>
+        <div class="ds-swipe-front"><span class="ds-badge-ic" style="--ic-c: var(--cat-food)"><i data-icon="food"></i></span><span class="ds-row-main"><span class="ds-row-title">Idli 3 with sambar</span><span class="ds-row-sub">Breakfast</span></span><span class="ds-swipe-time">09:05</span></div></div>
+      <div class="ds-swipe" data-deleted="Medicine deleted"><div class="ds-swipe-act ds-swipe-act--edit"><i data-icon="edit"></i>Edit</div><div class="ds-swipe-act ds-swipe-act--delete">Delete<i data-icon="trash"></i></div>
+        <div class="ds-swipe-front"><span class="ds-badge-ic" style="--ic-c: var(--cat-meds)"><i data-icon="pill"></i></span><span class="ds-row-main"><span class="ds-row-title">Vitamin D</span><span class="ds-row-sub">1 tablet</span></span><span class="ds-swipe-time">10:30</span></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Count dot ===== -->
+  <section class="g-sec" id="badge">
+    <h2 class="ds-h2">Count dot</h2>
+    <div class="ds-row">
+      <button class="ds-icon-btn" aria-label="Reminders, 3 new"><span class="ds-tab-ic"><i data-icon="bell"></i><span class="ds-badge" id="badge-demo">3</span></span></button>
+      <button class="ds-icon-btn" aria-label="Messages, new"><span class="ds-tab-ic"><i data-icon="sparkle"></i><span class="ds-badge ds-badge--dot"></span></span></button>
+      <button class="ds-icon-btn" aria-label="Many"><span class="ds-tab-ic"><i data-icon="list"></i><span class="ds-badge">99+</span></span></button>
+      <button class="ds-btn ds-btn--outline" id="badge-plus">Add one</button>
+    </div>
+  </section>
+
+  <!-- ===== Motion and haptics ===== -->
+  <section class="g-sec" id="motion">
+    <h2 class="ds-h2">Motion and haptics</h2>
+    <p class="ds-text-2">Every action has a short animation and a haptic. With reduced motion on, things fade instead of moving. Vibration works on Android, not on iPhone browsers.</p>
+    <div class="ds-row">
+      <button class="ds-btn ds-btn--secondary" data-haptic="tap">Tap</button>
+      <button class="ds-btn ds-btn--secondary" data-haptic="tick">Tick</button>
+      <button class="ds-btn ds-btn--secondary" data-haptic="success" id="pop-demo">Success pop</button>
+      <button class="ds-btn ds-btn--secondary" data-haptic="warn">Warn</button>
+      <button class="ds-btn ds-btn--outline" id="enter-demo">List enter</button>
+    </div>
+    <div class="ds-stack" id="enter-list" style="margin-top: var(--sp-3)"></div>
+  </section>
+
+  <!-- ===== Home mock ===== -->
+  <section class="g-sec" id="home">
+    <h2 class="ds-h2">Home, built from the kit</h2>
+    <p class="ds-text-2">Static data. Only kit components. The + in the tab bar is the one main action. Tap the amount chips.</p>
+    <div class="g-phone" id="phone">
+      <div class="g-phone-in">
+        <header class="ds-header">
+          <div class="ds-header-main"><h1 class="ds-title">Good morning</h1><p class="ds-text-2">Saturday, 12 December</p></div>
+          <div class="ds-header-actions"><button class="ds-icon-btn" aria-label="Reminders, 2 new"><span class="ds-tab-ic"><i data-icon="bell"></i><span class="ds-badge">2</span></span></button></div>
+        </header>
+        <div class="ds-week" id="week-home"></div>
+        <div class="ds-card">
+          <div class="ds-hero">
+            <div class="ds-hero-main">
+              <p class="ds-hero-label">Water today</p>
+              <p class="ds-hero-num" id="m-num">1,250<small>ml</small></p>
+              <p class="ds-hero-sub" id="m-sub">1,250 ml to go</p>
+            </div>
+            <span class="ds-ring ds-ring--water g-hero-art" id="m-ring" data-p="0.5" data-stroke="3.5"><span class="ds-ring-in" id="m-pct">50%</span></span>
+          </div>
+          <div class="ds-hero-actions" id="m-chips"><button class="ds-chip ds-chip--amount" data-m="150">+150</button><button class="ds-chip ds-chip--amount" data-m="250">+250</button><button class="ds-chip ds-chip--amount" data-m="500">+500</button></div>
+        </div>
+        <div>
+          <h2 class="ds-h3" style="margin: 0 0 var(--sp-2)">Next up</h2>
+          <div class="ds-stack">
+            <button class="ds-row-card"><span class="ds-badge-ic" style="--ic-c: var(--cat-meds)"><i data-icon="pill"></i></span><span class="ds-row-main"><span class="ds-row-title">Vitamin D</span><span class="ds-row-sub">2:00 pm, after lunch</span></span><span class="ds-row-end"><i data-icon="caret-right" data-size="sm"></i></span></button>
+            <button class="ds-row-card"><span class="ds-badge-ic" style="--ic-c: var(--cat-move)"><i data-icon="walk"></i></span><span class="ds-row-main"><span class="ds-row-title">Evening walk</span><span class="ds-row-sub">6:30 pm, 20 minutes</span></span><span class="ds-row-end"><i data-icon="caret-right" data-size="sm"></i></span></button>
+          </div>
+        </div>
+        <nav class="ds-tabbar ds-tabbar--static" aria-label="Main">
+          <div class="ds-tabbar-in">
+            <button class="ds-tab" data-tab="home" aria-current="page"><span class="ds-tab-ic"><i data-icon="home"></i></span>Home</button>
+            <button class="ds-tab" data-tab="history"><span class="ds-tab-ic"><i data-icon="history"></i></span>History</button>
+            <button class="ds-fab" aria-label="Add" data-sheet-open="add-sheet"><i data-icon="plus" data-size="lg"></i></button>
+            <button class="ds-tab" data-tab="ai"><span class="ds-tab-ic"><i data-icon="sparkle"></i></span>AI</button>
+            <button class="ds-tab" data-tab="settings"><span class="ds-tab-ic"><i data-icon="settings"></i></span>Settings</button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== The + sheet ===== -->
+<div class="ds-scrim" id="add-sheet" hidden>
+  <section class="ds-sheet" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="ds-sheet-grab"><span class="ds-sheet-handle"></span></div>
+    <div class="ds-sheet-head"><h2 class="ds-h2" id="add-title">Add to today</h2><button class="ds-icon-btn" data-sheet-close aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="ds-ai-bar"><input placeholder="Tell me what you had" aria-label="Tell me what you had" /><button class="ds-icon-btn ds-ai-mic" aria-label="Speak" aria-pressed="false"><i data-icon="mic"></i></button><button class="ds-icon-btn ds-ai-send" aria-label="Send" data-haptic="success"><i data-icon="send" data-fill></i></button></div>
+    <div class="ds-chips ds-chips--scroll" style="margin: var(--sp-3) 0 var(--sp-5)"><button class="ds-chip ds-chip--suggest"><i data-icon="sparkle"></i>Water 250</button><button class="ds-chip ds-chip--suggest"><i data-icon="sparkle"></i>Tea with milk</button><button class="ds-chip ds-chip--suggest"><i data-icon="sparkle"></i>Walk 20 min</button></div>
+    <div class="ds-tiles">
+      <button class="ds-tile" style="--tile-c: var(--cat-water)" data-sheet-close data-haptic="success"><span class="ds-tile-ic"><i data-icon="drop"></i></span>Water</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-food)"><span class="ds-tile-ic"><i data-icon="food"></i></span>Food</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-meds)"><span class="ds-tile-ic"><i data-icon="pill"></i></span>Medicine</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-move)"><span class="ds-tile-ic"><i data-icon="walk"></i></span>Walk</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-sleep)"><span class="ds-tile-ic"><i data-icon="moon"></i></span>Sleep</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-mood)"><span class="ds-tile-ic"><i data-icon="mood"></i></span>Mood</button>
+      <button class="ds-tile" style="--tile-c: var(--cat-body)"><span class="ds-tile-ic"><i data-icon="scale"></i></span>Weight</button>
+      <button class="ds-tile"><span class="ds-tile-ic"><i data-icon="note"></i></span>Note</button>
+    </div>
+  </section>
+</div>
+
+<script src="icons.js"></script>
+<script src="components.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = DS.util.$, $$ = DS.util.$$;
+  DS.storeKey = 'ds_gallery_v1'; /* keep gallery choices apart from the app */
+  var p = DS.applyPrefs();
+  DS.init();
+
+  /* ----- top bar switches ----- */
+  function pick(seg, v) { var b = $$('button', seg).filter(function (x) { return x.value === v; })[0]; if (b) DS.seg(seg, b, true); }
+  var themeSeg = $('#sw-theme'), modeSeg = $('#sw-mode'), fontSeg = $('#sw-font');
+  function names() {
+    var t = document.documentElement.getAttribute('data-theme'), m = document.documentElement.getAttribute('data-mode');
+    $('#set-theme-val').firstChild.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    $('#set-mode-val').firstChild.textContent = m === 'device' ? 'Device (' + (DS.isDark() ? 'dark' : 'light') + ')' : m.charAt(0).toUpperCase() + m.slice(1);
+    $('#cycle-mode').innerHTML = DS.icon(DS.isDark() ? 'moon' : 'sun');
+    drawSwatches();
+  }
+  pick(themeSeg, p.theme || 'forest'); pick(modeSeg, p.mode || 'device'); pick(fontSeg, p.font || 'manrope');
+  themeSeg.addEventListener('change', function (e) { DS.setTheme(e.detail.value); applyOverrides(); names(); });
+  modeSeg.addEventListener('change', function (e) { DS.setMode(e.detail.value); names(); });
+  fontSeg.addEventListener('change', function (e) { DS.setFont(e.detail.value); });
+  $('#cycle-theme').addEventListener('click', function () { var t = DS.THEMES[(DS.THEMES.indexOf(document.documentElement.getAttribute('data-theme')) + 1) % 3]; DS.setTheme(t); pick(themeSeg, t); applyOverrides(); names(); });
+  $('#cycle-mode').addEventListener('click', function () { var m = DS.MODES[(DS.MODES.indexOf(document.documentElement.getAttribute('data-mode')) + 1) % 3]; DS.setMode(m); pick(modeSeg, m); names(); });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', names);
+
+  /* ----- colour swatches with live editing ----- */
+  var ROLES = [['bg', 'Page'], ['surface', 'Card'], ['surface-2', 'Subtle fill'], ['surface-press', 'Pressed fill'], ['text', 'Text'], ['text-2', 'Secondary'], ['text-3', 'Hint'],
+    ['accent', 'Accent'], ['on-accent', 'On accent'], ['accent-press', 'Accent pressed'], ['accent-soft', 'Accent soft'], ['line', 'Line'],
+    ['good', 'Good'], ['warn', 'Warn'], ['bad', 'Bad'], ['water', 'Water'], ['water-soft', 'Water soft'], ['overlay', 'Overlay']];
+  var OKEY = 'ds_gallery_colours_v1', over = {};
+  try { over = JSON.parse(localStorage.getItem(OKEY) || '{}') || {}; } catch (e) {}
+  function cur() { return document.documentElement.getAttribute('data-theme'); }
+  function pre() { return DS.isDark() ? 'd' : 'l'; }
+  function toHex(c) { var m = c.match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return '#000000'; return '#' + m.slice(0, 3).map(function (x) { return ('0' + Math.round(+x).toString(16)).slice(-2); }).join(''); }
+  function resolved(role) { var d = document.createElement('i'); d.style.color = 'var(--' + role + ')'; document.body.appendChild(d); var c = getComputedStyle(d).color; d.remove(); return c; }
+  function applyOverrides() {
+    var st = document.documentElement.style;
+    Array.prototype.slice.call(st).filter(function (k) { return /^--[ld]-/.test(k); }).forEach(function (k) { st.removeProperty(k); });
+    var o = over[cur()] || {}; Object.keys(o).forEach(function (k) { st.setProperty(k, o[k]); });
+    var keys = Object.keys(over).filter(function (t) { return Object.keys(over[t]).length; });
+    $('#changes').hidden = !keys.length;
+    $('#changes-css').textContent = keys.map(function (t) {
+      return '/* ' + t + ' */\n[data-theme="' + t + '"] {\n' + Object.keys(over[t]).map(function (k) { return '  ' + k + ': ' + over[t][k] + ';'; }).join('\n') + '\n}';
+    }).join('\n\n');
+  }
+  function drawSwatches() {
+    var box = $('#swatches');
+    box.innerHTML = ROLES.map(function (r) {
+      var c = resolved(r[0]), k = '--' + pre() + '-' + r[0], ch = (over[cur()] || {})[k];
+      return '<label class="g-sw' + (ch ? ' is-changed' : '') + '"><i style="background: var(--' + r[0] + ')"></i><span><b>' + r[1] + '</b><code>--' + r[0] + '<br>' + (/rgba/.test(c) ? c.replace(/\s/g, '') : toHex(c)) + '</code></span>' +
+        (r[0] === 'overlay' ? '' : '<input type="color" data-k="' + k + '" value="' + toHex(c) + '" aria-label="Change ' + r[1] + '" />') + '</label>';
+    }).join('');
+  }
+  $('#swatches').addEventListener('input', function (e) {
+    var k = e.target.getAttribute('data-k'); if (!k) return;
+    (over[cur()] = over[cur()] || {})[k] = e.target.value;
+    document.documentElement.style.setProperty(k, e.target.value);
+    e.target.closest('.g-sw').classList.add('is-changed');
+    localStorage.setItem(OKEY, JSON.stringify(over));
+    clearTimeout(drawSwatches._t); drawSwatches._t = setTimeout(applyOverrides, 150);
+  });
+  $('#swatches').addEventListener('change', function () { drawSwatches(); DS.haptic('tick'); });
+  $('#copy-css').addEventListener('click', function () { try { navigator.clipboard.writeText($('#changes-css').textContent); DS.toast('Copied. Paste it into tokens.css', { icon: 'check' }); } catch (e) {} });
+  $('#reset-css').addEventListener('click', function () { over = {}; localStorage.removeItem(OKEY); applyOverrides(); drawSwatches(); DS.toast('Colours reset'); });
+  applyOverrides(); names();
+
+  /* ----- spacing scale ----- */
+  $('#spacing').innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12].map(function (n) { return '<div><code style="width: 64px">--sp-' + n + '</code><i style="width: var(--sp-' + n + ')"></i><code>' + n * 4 + 'px</code></div>'; }).join('');
+
+  /* ----- icon grid ----- */
+  $('#icon-grid').innerHTML = Object.keys(DS_ICONS).map(function (k) { return '<div><span>' + DS.icon(k) + DS.icon(k, { fill: true }) + '</span><small>' + k + '</small></div>'; }).join('');
+
+  /* ----- demos ----- */
+  $('#load-demo').addEventListener('click', function () { var b = this; DS.loading(b, true); setTimeout(function () { DS.loading(b, false); DS.haptic('success'); DS.toast('Saved', { icon: 'check' }); }, 1400); });
+  $('#fab-demo').addEventListener('click', function () { this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); });
+
+  var water = 1250;
+  $$('[data-add]').forEach(function (b) { b.addEventListener('click', function () {
+    water = Math.min(5000, water + +b.dataset.add);
+    var n = $('#hero-num'); n.firstChild.textContent = water.toLocaleString('en-IN'); DS.pop(n);
+    DS.ring($('#hero-pct').parentNode, water / 2500); $('#hero-pct').textContent = Math.round(water / 25) + '%';
+    DS.haptic(water >= 2500 ? 'success' : 'tap');
+  }); });
+
+  document.addEventListener('ds-alert-dismiss', function () { if ($$('#alerts .ds-alert:not([hidden])').length === 0) $('#alerts-back').hidden = false; });
+  $('#alerts-back').addEventListener('click', function () { $$('#alerts .ds-alert').forEach(function (a) { a.hidden = false; }); DS.enter($$('#alerts .ds-alert')); this.hidden = true; });
+
+  $('#toast-demo').addEventListener('click', function () { DS.toast('Water reminder set for 3 pm', { icon: 'bell' }); });
+  $('#toast-undo').addEventListener('click', function () { DS.toast('Breakfast deleted', { action: 'Undo', icon: 'trash', onAction: function () { DS.toast('Breakfast is back', { icon: 'check' }); } }); });
+  $('#badge-plus').addEventListener('click', function () { var b = $('#badge-demo'); DS.badge(b, (+b.textContent || 0) + 1); });
+  $('#pop-demo').addEventListener('click', function () { DS.pop(this); });
+  $('#enter-demo').addEventListener('click', function () {
+    var l = $('#enter-list'); l.innerHTML = ['Water 250 ml', 'Tea with milk', 'Walk 20 minutes'].map(function (t) { return '<div class="ds-row-card">' + '<span class="ds-badge-ic">' + DS.icon('check') + '</span><span class="ds-row-main"><span class="ds-row-title">' + t + '</span></span></div>'; }).join('');
+    DS.enter(l.children);
+  });
+
+  $('#swipe-demo').addEventListener('ds-edit', function (e) { DS.toast('Edit ' + $('.ds-row-title', e.target).textContent, { icon: 'edit' }); });
+
+  /* week strips */
+  var DAYS = [['Mon', 7, 1], ['Tue', 8, 0.8], ['Wed', 9, 1], ['Thu', 10, 0.45], ['Fri', 11, 0.9], ['Sat', 12, 0.5, 1], ['Sun', 13, 0, 0, 1]].map(function (d) { return { name: d[0], date: d[1], p: d[2], today: !!d[3], future: !!d[4] }; });
+  DS.week($('#week-demo'), DAYS); DS.week($('#week-home'), DAYS);
+  $$('.ds-week .ds-day.is-today .ds-ring, .ds-week .ds-day:not(.is-met) .ds-ring').forEach(function (r) { r.classList.add('ds-ring--water'); });
+
+  /* home mock */
+  var mw = 1250;
+  function drawHome() {
+    $('#m-num').firstChild.textContent = mw.toLocaleString('en-IN');
+    $('#m-sub').textContent = mw >= 2500 ? 'Goal reached' : (2500 - mw).toLocaleString('en-IN') + ' ml to go';
+    $('#m-pct').textContent = Math.round(mw / 25) + '%'; DS.ring($('#m-ring'), mw / 2500);
+    var d = $('#week-home .is-today .ds-ring'); if (d) DS.ring(d, mw / 2500);
+  }
+  $('#m-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]'); if (!b) return;
+    var add = +b.dataset.m; mw = Math.min(5000, mw + add); drawHome(); DS.pop($('#m-num'));
+    if (mw >= 2500) DS.haptic('success');
+    DS.toast('Added ' + add + ' ml', { action: 'Undo', icon: 'drop', container: $('#phone'), onAction: function () { mw -= add; drawHome(); } });
+  });
+})();
+</script>
+</body>
+</html>

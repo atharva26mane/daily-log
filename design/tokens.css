@@ -240,6 +240,7 @@
   --sh-1: var(--l-sh-1);
   --sh-2: var(--l-sh-2);
   --card-edge: var(--l-card-edge);
+  --knob: var(--l-surface);
 }
 
 [data-mode="dark"] {
@@ -275,6 +276,7 @@
   --sh-1: var(--d-sh-1);
   --sh-2: var(--d-sh-2);
   --card-edge: var(--d-card-edge);
+  --knob: var(--d-text);
 }
 
 /* "device" = follow the phone. Light is the default above; switch to dark
@@ -313,6 +315,7 @@
     --sh-1: var(--d-sh-1);
     --sh-2: var(--d-sh-2);
   --card-edge: var(--d-card-edge);
+  --knob: var(--d-text);
   }
 }
 
