@@ -107,7 +107,7 @@
       </div>
     </div>
 
-    <h3 class="g-sub">Font candidates (pick one in the top bar)</h3>
+    <h3 class="g-sub">Font candidates (Plus Jakarta Sans chosen)</h3>
     <div class="ds-card g-fonts">
       <div class="g-font" style="font-family: 'Manrope'"><b>1,250 ml</b><span>Manrope. Good morning, 08:45</span></div>
       <hr class="ds-divider" />
@@ -521,7 +521,7 @@
     $('#cycle-mode').innerHTML = DS.icon(DS.isDark() ? 'moon' : 'sun');
     drawSwatches();
   }
-  pick(themeSeg, p.theme || 'forest'); pick(modeSeg, p.mode || 'device'); pick(fontSeg, p.font || 'manrope');
+  pick(themeSeg, p.theme || 'forest'); pick(modeSeg, p.mode || 'device'); pick(fontSeg, p.font || 'jakarta');
   themeSeg.addEventListener('change', function (e) { DS.setTheme(e.detail.value); applyOverrides(); names(); });
   modeSeg.addEventListener('change', function (e) { DS.setMode(e.detail.value); names(); });
   fontSeg.addEventListener('change', function (e) { DS.setFont(e.detail.value); });

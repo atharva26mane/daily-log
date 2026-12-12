@@ -27,7 +27,7 @@
    ===================================================================== */
 :root {
   /* Type */
-  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fs-2xs: 11px;    /* count badges only */
   --fs-xs: 12px;     /* captions, tab labels */
   --fs-sm: 14px;     /* secondary text, chips */

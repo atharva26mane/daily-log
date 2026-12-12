@@ -117,7 +117,7 @@
   DS.setTheme = function (t) { if (DS.THEMES.indexOf(t) < 0) t = 'forest'; doc.documentElement.setAttribute('data-theme', t); savePref('theme', t); return t; };
   DS.setMode = function (m) { if (DS.MODES.indexOf(m) < 0) m = 'device'; doc.documentElement.setAttribute('data-mode', m); savePref('mode', m); return m; };
   DS.setFont = function (f) {
-    if (!DS.FONTS[f]) f = 'manrope';
+    if (!DS.FONTS[f]) f = 'jakarta';
     doc.documentElement.style.setProperty('--font', DS.FONTS[f] + ', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif');
     savePref('font', f); return f;
   };
